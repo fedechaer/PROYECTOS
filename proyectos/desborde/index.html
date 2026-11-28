@@ -171,28 +171,42 @@
   footer{background:var(--green);color:#d5dccf;padding:26px 0;font-size:.88rem}
   footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
+  /* Pizza del mes */
+  #del-mes{padding:56px 0 0}
+  .mes{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:center;background:#fff;border:3px solid var(--red);border-radius:26px;padding:22px;position:relative}
+  .mes-ft{border-radius:18px;overflow:hidden;aspect-ratio:1/1;background:var(--cream2)}
+  .mes-ft img,.mes-ft svg{width:100%;height:100%;object-fit:cover;display:block;overflow:hidden}
+  .mes-tx p{color:var(--muted);font-size:1.05rem;margin:12px 0 16px;max-width:46ch}
+  .mes-pr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .mes-pr b{font-family:Archivo;font-weight:900;font-size:2rem}
+  .mes-pr span{color:var(--red);font-weight:700;font-size:.92rem}
+  /* Botones para derivar a WhatsApp o llamada */
+  .pedir{display:flex;gap:8px;flex-wrap:wrap}
+  .pedir .btn{flex:1 1 auto}
+  .btn.wa{background:var(--wa)}
+  .btn.wa:hover{background:#1ebe5a}
+  .btn.tel{background:transparent;color:var(--green);border:2px solid var(--green)}
+  .bar .btn.tel{color:#fff;border-color:#fff}
+  .bar small{display:block;color:#b9b3a6;font-size:.78rem}
   /* Pedido */
   .bar{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:50;width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-  .bar[hidden]{display:none}
   .bar b{font-family:Archivo;font-weight:900}
-  .drawer{position:fixed;inset:0;z-index:75;display:none}
-  .drawer.on{display:block}
-  .drawer .sh{position:absolute;inset:0;background:rgba(15,15,12,.6)}
-  .drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--cream);display:flex;flex-direction:column}
-  .drawer .hd{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
-  .drawer .hd h3{font-family:Archivo;font-weight:900;text-transform:uppercase}
-  .drawer .hd button{width:38px;height:38px;border-radius:50%;border:0;background:#fff}
-  .drawer .ls{flex:1;overflow-y:auto;padding:10px 20px}
-  .li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-  .li small{color:var(--muted);grid-column:1}
-  .li .qty{grid-row:span 2;align-self:center}
-  .li .qty button{width:30px;height:30px;font-size:1rem}
-  .drawer .ft2{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px;background:#fff}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .err{color:var(--red);font-weight:600;font-size:.88rem;min-height:1.2em}
-  .vacio{color:var(--muted);text-align:center;padding:40px 0}
-
-  @media(max-width:900px){nav ul{display:none}.hero .wrap,.metro,.plan,.zona{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.mb{grid-template-columns:1fr}.info3{grid-template-columns:1fr}.plan{padding:24px}}
+  @media(max-width:900px){nav ul{display:none}.hero .wrap,.metro,.plan,.zona,.mes{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.mb{grid-template-columns:1fr}.info3{grid-template-columns:1fr}.plan{padding:24px}}
+  @media(max-width:560px){
+    .menu{grid-template-columns:1fr;gap:12px}
+    .pz{display:grid;grid-template-columns:116px minmax(0,1fr)}
+    .pz .ft{aspect-ratio:auto;height:100%;min-height:150px}
+    .pz .ft .tg{font-size:.62rem;left:6px;top:6px;padding:2px 7px}
+    .pz .bd{padding:12px 12px 12px 14px;gap:4px}
+    .pz h3{font-size:1rem}
+    .pz p{font-size:.84rem}
+    .pz .pr{font-size:1.1rem}
+    .pz .pedir .btn{padding:8px 10px;font-size:.84rem}
+    .bar{padding:8px 8px 8px 12px}
+    .bar small{display:none}
+    .bar .pedir{flex-wrap:nowrap}
+    .bar .pedir .btn{padding:8px 10px;font-size:.84rem}
+  }
   @media(max-width:520px){section{padding:54px 0}.brand .script{display:none}.collage{aspect-ratio:4/3}.two{grid-template-columns:1fr}}
 </style>
 </head>
@@ -200,8 +214,8 @@
 
 <header><nav class="wrap">
   <a class="brand" href="#"><span class="mono" aria-hidden="true">D.</span><span><b>DESBORDE.</b><span class="script">pizza de barrio</span></span></a>
-  <ul><li><a href="#menu">Menú</a></li><li><a href="#metro">Al metro</a></li><li><a href="#plan">El plan</a></li><li><a href="#delivery">Delivery</a></li><li><a href="#mitos">Mitos</a></li></ul>
-  <a class="btn sm" href="#menu">Pedir</a>
+  <ul><li><a href="#del-mes">Del mes</a></li><li><a href="#menu">Menú</a></li><li><a href="#metro">Al metro</a></li><li><a href="#plan">El plan</a></li><li><a href="#delivery">Delivery</a></li><li><a href="#mitos">Mitos</a></li></ul>
+  <button type="button" class="btn sm" data-wa="¡Hola Desborde! 🍕 Quiero hacer un pedido.">Pedir</button>
 </nav></header>
 
 <main>
@@ -209,13 +223,24 @@
   <div>
     <span class="estado" id="estado"><i></i><span>—</span></span>
     <h1 class="tt">Pizza napolitana <em>&amp; al metro</em></h1>
-    <p>Hechas en horno de barro, para compartir. Delivery y take away de miércoles a domingos, de 20 a 00 h.</p>
-    <div class="acts"><a class="btn" href="#menu">Ver el menú</a><a class="btn light" href="#plan">Armá el plan</a></div>
+    <p>Hechas en horno de barro, para compartir. Delivery y take away de miércoles a domingos, de 20 a 00 h: pedí por WhatsApp o llamanos.</p>
+    <div class="acts"><a class="btn" href="#del-mes">La pizza del mes</a><a class="btn light" href="#menu">Ver el menú</a></div>
   </div>
   <div class="collage">
     <div id="col1"></div>
     <div id="col2"></div>
     <div id="col3"></div>
+  </div>
+</div></section>
+
+<section id="del-mes"><div class="wrap mes">
+  <div class="mes-ft" id="mesFt"></div>
+  <div class="mes-tx">
+    <span class="pill" id="mesPill">la pizza del mes</span>
+    <h2 class="tt" id="mesNom" style="margin-top:12px"></h2>
+    <p id="mesDesc"></p>
+    <div class="mes-pr"><b id="mesPr"></b><span id="mesHasta"></span></div>
+    <div class="pedir" id="mesPedir"></div>
   </div>
 </div></section>
 
@@ -231,7 +256,7 @@
 <section id="galeria"><div class="wrap">
   <span class="pill">recién salidas</span>
   <h2 class="tt" style="margin-top:12px">Así salen del horno</h2>
-  <p class="sub">Cada foto está unida a su pizza: tocala, mirala de cerca y sumala al pedido.</p>
+  <p class="sub">Cada foto está unida a su pizza: tocala, mirala de cerca y pedila.</p>
   <div class="gal" id="gal"></div>
 </div></section>
 
@@ -245,7 +270,7 @@
       <label>Largo</label><div class="seg" id="largos"></div>
       <label>Sabor del tramo <span id="trTxt"></span></label><div class="sabores" id="sabores"></div>
       <div class="total"><span id="mDesc"></span><b id="mTot"></b></div>
-      <button type="button" class="btn" id="mAdd" style="width:100%;margin-top:12px">Agregar al pedido</button>
+      <div class="pedir" id="mPedir" style="margin-top:12px"></div>
     </div>
   </div>
 </div></section>
@@ -300,31 +325,14 @@
 
 <footer><div class="wrap"><span><b style="font-family:Archivo;color:#fff">DESBORDE.</b> · pizza de barrio · Montevideo</span><span>Napolitana &amp; al metro · horno de barro</span></div></footer>
 
-<div class="bar" id="bar" hidden><span><b id="bCant">0</b> en tu pedido · <b id="bTot">$ 0</b></span><button type="button" class="btn sm" id="bVer">Ver pedido</button></div>
+<div class="bar" id="bar"><span><b>¿Pedimos?</b> <small>Delivery y take away</small></span><div class="pedir" id="barPedir"></div></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mNom">
   <div class="mb">
     <button type="button" class="x" id="mX" aria-label="Cerrar">✕</button>
     <div class="fotos" id="mFotos"></div>
     <div class="info"><span class="pill" id="mCat" style="align-self:flex-start"></span><h3 class="tt" id="mNom" style="font-size:2rem"></h3><p id="mDescP" style="color:var(--muted)"></p>
-      <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><b id="mPr" style="font-family:Archivo;font-weight:900;font-size:1.6rem"></b><div class="qty" id="mQty"></div></div></div>
-  </div>
-</div>
-
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Tu pedido">
-  <div class="sh" id="dSh"></div>
-  <div class="pn">
-    <div class="hd"><h3>Tu pedido</h3><button type="button" id="dX" aria-label="Cerrar">✕</button></div>
-    <div class="ls" id="dLs"></div>
-    <div class="ft2">
-      <div class="seg" id="modo"><button type="button" class="on" data-m="delivery">🛵 Delivery</button><button type="button" data-m="retiro">🏃 Take away</button></div>
-      <div class="two" id="dirBox"><input class="fld" id="dBarrio" list="barrios" placeholder="Barrio" aria-label="Barrio"><input class="fld" id="dDir" placeholder="Calle y número" autocomplete="street-address" aria-label="Dirección"></div>
-      <div class="two"><input class="fld" id="dNom" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre"><select class="fld" id="dHora" aria-label="Hora"></select></div>
-      <div style="display:flex;justify-content:space-between;font-weight:700"><span id="dEnvTxt">Envío</span><span id="dEnv">—</span></div>
-      <div style="display:flex;justify-content:space-between;font-family:Archivo;font-weight:900;font-size:1.3rem"><span>Total</span><span id="dTot">$ 0</span></div>
-      <button type="button" class="btn" id="dEnviar" style="background:var(--wa)">💬 Pedir por WhatsApp</button>
-      <div class="err" id="dErr" aria-live="polite"></div>
-    </div>
+      <b id="mPr" style="font-family:Archivo;font-weight:900;font-size:1.6rem;margin-top:auto"></b><div class="pedir" id="fPedir"></div></div>
   </div>
 </div>
 
@@ -337,8 +345,15 @@ const CONFIG = {
   whatsapp: "",                         // 598 + número sin el 0 (ej: 59892118323)
   dias: [3, 4, 5, 6, 0],                // miércoles a domingo
   abre: 20, cierra: 24,                 // de 20 a 00 h
-  precioMetro: 2400,                    // precio del metro de muzzarella (ejemplo)
-  envioMinimo: 0
+  telefono: "+59892118323",             // para el botón Llamar (092 118 323)
+  precioMetro: 2400                     // precio del metro de muzzarella (ejemplo)
+};
+/* PIZZA DEL MES: cambiar estos datos cada mes. El nombre del mes aparece solo. */
+const PIZZA_DEL_MES = {
+  n: "Calabaza, burrata y nueces",
+  d: "Crema de calabaza asada, burrata, nueces tostadas, miel picante y albahaca.",
+  p: 690,
+  fotos: []                             // ej: ["img/productos/pizza-del-mes.jpg"]
 };
 /* PRODUCTOS: para sumar fotos, subí la imagen a img/productos/ y agregá la ruta en "fotos",
    por ejemplo fotos:["img/productos/margherita.jpg", "img/productos/margherita-2.jpg"].
@@ -386,16 +401,11 @@ function pizzaSVG(seed){
 }
 const imgDe = (p, k = 0) => p.fotos[k] ? `<img src="${p.fotos[k]}" alt="${esc(p.n)}" loading="lazy">` : pizzaSVG(p.id);
 
-/* ================== Pedido ================== */
-const pedido = [];   // {key, n, d, p, q}
-function sumar(key, n, d, p, q = 1){
-  const it = pedido.find(x => x.key === key);
-  if (it) it.q += q; else pedido.push({key, n, d, p, q});
-  pedido.splice(0, pedido.length, ...pedido.filter(x => x.q > 0));
-  renderTodo();
+/* ================== Derivar a WhatsApp o llamada ================== */
+function pedirHTML(msg, waTxt = "💬 Pedir por WhatsApp"){
+  return `<button type="button" class="btn wa sm" data-wa="${esc(msg)}">${waTxt}</button><a class="btn tel sm" href="tel:${CONFIG.telefono}">📞 Llamar</a>`;
 }
-const cant = key => (pedido.find(x => x.key === key) || {q: 0}).q;
-const subtotal = () => pedido.reduce((a, x) => a + x.p * x.q, 0);
+document.addEventListener("click", e => { const b = e.target.closest("[data-wa]"); if (b) wa(b.dataset.wa); });
 
 /* ================== Abierto ahora ================== */
 function estado(){
@@ -404,26 +414,11 @@ function estado(){
   $("#estado").classList.toggle("si", abierto);
   let txt;
   if (abierto) txt = "Abierto ahora · hasta las 00 h";
-  else if (CONFIG.dias.includes(d) && h < CONFIG.abre) txt = `Hoy abrimos a las ${CONFIG.abre} h · ya podés encargar`;
+  else if (CONFIG.dias.includes(d) && h < CONFIG.abre) txt = `Hoy abrimos a las ${CONFIG.abre} h`;
   else { let k = 1; while (!CONFIG.dias.includes((d + k) % 7)) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las ${CONFIG.abre} h`; }
   $("#estado span").textContent = txt;
   return abierto;
 }
-/* Horarios para encargar: cada 30 min de 20 a 23:30 (hoy, si es día de apertura; si no, el próximo) */
-function horas(){
-  const n = ahoraUY(), d = n.getDay(), min = n.getHours() * 60 + n.getMinutes();
-  let k = 0; while (!CONFIG.dias.includes((d + k) % 7) || (k === 0 && min > (CONFIG.cierra * 60 - 45))) k++;
-  const dia = k === 0 ? "hoy" : k === 1 ? "mañana" : DIAS[(d + k) % 7];
-  const out = [];
-  if (k === 0 && min >= CONFIG.abre * 60) out.push(["Lo antes posible", "lo antes posible"]);
-  for (let m = CONFIG.abre * 60; m < CONFIG.cierra * 60; m += 30){
-    if (k === 0 && m < min + 30) continue;
-    const t = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-    out.push([`${dia[0].toUpperCase() + dia.slice(1)} ${t}`, `${dia} a las ${t}`]);
-  }
-  $("#dHora").innerHTML = out.map(([t, v]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
-}
-
 /* ================== Menú ================== */
 let cat = "Todas";
 function renderMenu(){
@@ -433,22 +428,9 @@ function renderMenu(){
   const lista = PRODUCTOS.filter(p => cat === "Todas" || (cat === "Sin carne" ? p.veg : p.cat === cat));
   $("#lista").innerHTML = lista.map(p => `<article class="pz">
     <button type="button" class="ft" data-ver="${p.id}" aria-label="Ver ${esc(p.n)} de cerca">${imgDe(p)}<span class="tg">${esc(p.cat)}</span>${p.fotos.length ? `<span class="n">📷 ${p.fotos.length}</span>` : ""}</button>
-    <div class="bd"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row"><span class="pr">${fmt(p.p)}</span>${qtyHTML("p:" + p.id)}</div></div></article>`).join("");
-  ligarQty($("#lista"));
+    <div class="bd"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><span class="pr">${fmt(p.p)}</span><div class="pedir">${pedirHTML(`¡Hola Desborde! 🍕 Quiero pedir una pizza ${p.n}.`, "💬 Pedir")}</div></div></article>`).join("");
   $$("#lista [data-ver]").forEach(b => b.onclick = () => verProducto(b.dataset.ver));
 }
-function qtyHTML(key){
-  const q = cant(key);
-  return `<div class="qty" data-key="${key}">${q ? `<button type="button" class="m" data-d="-1" aria-label="Quitar uno">−</button><b>${q}</b>` : ""}<button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`;
-}
-function ligarQty(root){
-  root.querySelectorAll(".qty[data-key] button").forEach(b => b.onclick = () => {
-    const key = b.closest(".qty").dataset.key, p = PRODUCTOS.find(x => "p:" + x.id === key);
-    if (p) sumar(key, p.n, "Napolitana", p.p, +b.dataset.d);
-    else sumar(key, null, null, 0, +b.dataset.d);
-  });
-}
-
 /* ================== Galería y ficha ================== */
 function renderGal(){
   const fotos = PRODUCTOS.flatMap(p => p.fotos.length ? p.fotos.map((f, k) => ({p, f, k})) : [{p, f: null, k: 0}]);
@@ -462,8 +444,7 @@ function verProducto(id, k = 0){
   $("#mFotos").innerHTML = imgDe(vp, vk) + (n > 1 ? `<button type="button" class="nv pv" aria-label="Foto anterior">‹</button><button type="button" class="nv nx" aria-label="Foto siguiente">›</button><div class="dots">${Array.from({length: n}, (_, i) => `<i class="${i === vk ? "on" : ""}"></i>`).join("")}</div>` : "");
   if (n > 1){ $("#mFotos .pv").onclick = () => verProducto(id, (vk - 1 + n) % n); $("#mFotos .nx").onclick = () => verProducto(id, (vk + 1) % n); }
   $("#mCat").textContent = vp.cat; $("#mNom").textContent = vp.n; $("#mDescP").textContent = vp.d; $("#mPr").textContent = fmt(vp.p);
-  $("#mQty").outerHTML = qtyHTML("p:" + vp.id).replace('class="qty"', 'class="qty" id="mQty"');
-  ligarQty($("#modal"));
+  $("#fPedir").innerHTML = pedirHTML(`¡Hola Desborde! 🍕 Quiero pedir una pizza ${vp.n}.`);
   $("#modal").classList.add("on");
 }
 $("#mX").onclick = () => $("#modal").classList.remove("on");
@@ -492,19 +473,13 @@ function renderMetro(){
   const tot = precioMetro();
   $("#mDesc").textContent = resumenMetro();
   $("#mTot").textContent = fmt(tot);
+  $("#mPedir").innerHTML = pedirHTML(`¡Hola Desborde! 🍕 Quiero pedir una pizza al metro de ${String(largo).replace(".", ",")} m: ${resumenMetro()} (${fmt(tot)}).`);
 }
 const precioMetro = () => CONFIG.precioMetro * largo + tramos.reduce((a, t) => a + SABORES.find(s => s.id === t).x, 0);
 function resumenMetro(){
   const c = {}; tramos.forEach(t => c[t] = (c[t] || 0) + 1);
   return Object.entries(c).map(([t, k]) => `${SABORES.find(s => s.id === t).n}${Object.keys(c).length > 1 ? ` (${k * 25} cm)` : ""}`).join(" + ");
 }
-$("#mAdd").onclick = () => {
-  const key = "m:" + largo + ":" + tramos.join(",");
-  sumar(key, `Pizza al metro · ${String(largo).replace(".", ",")} m`, resumenMetro(), precioMetro(), 1);
-  $("#mAdd").textContent = "✓ Agregada · armá otra";
-  setTimeout(() => $("#mAdd").textContent = "Agregar al pedido", 1800);
-};
-
 /* ================== Armá el plan ================== */
 const PLANES = [["tranqui", "🛋️ Cena tranqui"], ["previa", "🍻 Previa"], ["cumple", "🎉 Cumple o juntada"]];
 let pers = 4, plan = "tranqui";
@@ -535,11 +510,7 @@ function renderPlan(){
     <ul>${items.map(it => `<li><span>${it.q} × ${it.metro ? "Pizza al metro (muzzarella)" : esc(it.p.n)}</span><b>${fmt(precio(it) * it.q)}</b></li>`).join("")}</ul>
     <div style="display:flex;justify-content:space-between;font-family:Archivo;font-weight:900;font-size:1.3rem"><span>Total</span><span>${fmt(tot)}</span></div>
     <small>≈ ${fmt(tot / pers)} por persona · ${plan === "previa" ? "pensado para picar" : plan === "cumple" ? "para que sobre y nadie se quede con hambre" : "unas 3 porciones por persona"}</small>
-    <button type="button" class="btn" id="planAdd">Agregar todo al pedido</button>`;
-  $("#planAdd").onclick = () => {
-    items.forEach(it => it.metro ? sumar("m:1:muzza,muzza,muzza,muzza", "Pizza al metro · 1 m", "Muzzarella", CONFIG.precioMetro, it.q) : sumar("p:" + it.p.id, it.p.n, "Napolitana", it.p.p, it.q));
-    abrirPedido();
-  };
+    <div class="pedir">${pedirHTML(`¡Hola Desborde! 🍕 Somos ${pers} para ${({tranqui: "una cena tranqui", previa: "una previa", cumple: "un cumple"})[plan]}. Queremos pedir: ${items.map(it => it.metro ? `${it.q} metro${it.q > 1 ? "s" : ""} de muzzarella` : `${it.q} ${it.p.n}`).join(" y ")}.`, "💬 Pedir esto por WhatsApp")}</div>`;
 }
 $("#pMenos").onclick = () => { pers = Math.max(1, pers - 1); renderPlan(); };
 $("#pMas").onclick = () => { pers = Math.min(40, pers + 1); renderPlan(); };
@@ -552,7 +523,7 @@ $("#zlist").innerHTML = ZONAS.map(z => `<span>${z[0]}${z[1] ? ` · ${fmt(z[1])}`
 $("#barrio").oninput = () => {
   const v = $("#barrio").value, z = zonaDe(v), r = $("#zres");
   if (!v.trim()){ r.textContent = ""; r.className = "zres"; return; }
-  if (z){ r.className = "zres ok"; r.textContent = `✅ Llegamos a ${z[0]} · envío ${z[1] ? fmt(z[1]) : "gratis"}`; $("#dBarrio").value = z[0]; renderPedido(); }
+  if (z){ r.className = "zres ok"; r.textContent = `✅ Llegamos a ${z[0]} · envío ${z[1] ? fmt(z[1]) : "gratis"}`; }
   else if (v.trim().length > 3){ r.className = "zres no"; r.textContent = "😕 Por ahora no llegamos ahí, pero podés pasar a retirar."; }
   else { r.textContent = ""; r.className = "zres"; }
 };
@@ -570,48 +541,22 @@ $("#mitosG").innerHTML = MITOS.map(([m, r], i) => `<button type="button" class="
   <div class="cara bk"><small>realidad</small><p>${esc(r)}</p><em>Tocá para volver ↻</em></div></div></button>`).join("");
 $$(".mito").forEach(b => b.onclick = () => { b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); });
 
-/* ================== Panel del pedido ================== */
-let modo = "delivery";
-$$("#modo button").forEach(b => b.onclick = () => { modo = b.dataset.m; $$("#modo button").forEach(x => x.classList.toggle("on", x === b)); $("#dirBox").hidden = modo !== "delivery"; renderPedido(); });
-function envio(){ if (modo !== "delivery") return 0; const z = zonaDe($("#dBarrio").value); return z ? z[1] : null; }
-function renderPedido(){
-  $("#dLs").innerHTML = pedido.length ? pedido.map(x => `<div class="li"><b>${esc(x.n)}</b>${qtyHTML(x.key)}<small>${esc(x.d)} · ${fmt(x.p * x.q)}</small></div>`).join("") : `<p class="vacio">Tu pedido está vacío.<br>Elegí algo del menú 🍕</p>`;
-  ligarQty($("#dLs"));
-  const e = envio();
-  $("#dEnvTxt").textContent = modo === "delivery" ? "Envío" : "Take away";
-  $("#dEnv").textContent = modo !== "delivery" ? "sin costo" : e === null ? "elegí tu barrio" : e ? fmt(e) : "gratis";
-  $("#dTot").textContent = fmt(subtotal() + (e || 0));
+/* ================== Pizza del mes ================== */
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function renderMes(){
+  const m = MESES[ahoraUY().getMonth()], pm = {...PIZZA_DEL_MES, id: "del-mes"};
+  $("#mesPill").textContent = `la pizza de ${m}`;
+  $("#mesNom").textContent = pm.n; $("#mesDesc").textContent = pm.d; $("#mesPr").textContent = fmt(pm.p);
+  $("#mesHasta").textContent = `Solo durante ${m}`;
+  $("#mesFt").innerHTML = imgDe(pm).replace("xMidYMid slice", "xMidYMid meet");
+  $("#mesPedir").innerHTML = pedirHTML(`¡Hola Desborde! 🍕 Quiero la pizza de ${m}: ${pm.n}.`, "💬 La quiero");
 }
-function renderTodo(){
-  const n = pedido.reduce((a, x) => a + x.q, 0);
-  $("#bar").hidden = n === 0;
-  $("#bCant").textContent = n; $("#bTot").textContent = fmt(subtotal());
-  renderMenu(); renderPedido();
-  if ($("#modal").classList.contains("on") && vp){ const q = $("#mQty"); q.outerHTML = qtyHTML("p:" + vp.id).replace('class="qty"', 'class="qty" id="mQty"'); ligarQty($("#modal")); }
-}
-function abrirPedido(){ horas(); renderPedido(); $("#drawer").classList.add("on"); }
-$("#bVer").onclick = abrirPedido;
-$("#dX").onclick = $("#dSh").onclick = () => $("#drawer").classList.remove("on");
-$("#dBarrio").oninput = renderPedido;
-document.addEventListener("keydown", e => { if (e.key === "Escape"){ $("#drawer").classList.remove("on"); $("#modal").classList.remove("on"); } });
-$("#dEnviar").onclick = () => {
-  const nom = $("#dNom").value.trim(), e = envio();
-  const falta = [[!pedido.length, "Tu pedido está vacío"], [modo === "delivery" && e === null, "Elegí un barrio donde hacemos envío, o cambiá a take away"], [modo === "delivery" && !$("#dDir").value.trim(), "Poné la dirección"], [!nom, "Poné tu nombre"]].find(x => x[0]);
-  if (falta){ $("#dErr").textContent = falta[1]; return; }
-  $("#dErr").textContent = "";
-  wa([
-    "¡Hola Desborde! 🍕 Quiero hacer un pedido:", "",
-    ...pedido.map(x => `• ${x.q} × ${x.n}${x.d && x.d !== "Napolitana" ? ` (${x.d})` : ""} · ${fmt(x.p * x.q)}`), "",
-    modo === "delivery" ? `🛵 Delivery a ${$("#dDir").value.trim()}, ${$("#dBarrio").value.trim()} · envío ${e ? fmt(e) : "gratis"}` : "🏃 Paso a retirar",
-    `🕗 Para ${$("#dHora").value}`,
-    `💲 Total ${fmt(subtotal() + (e || 0))}`,
-    `👤 ${nom}`
-  ].join("\n"));
-};
+$("#barPedir").innerHTML = pedirHTML("¡Hola Desborde! 🍕 Quiero hacer un pedido.", "💬 WhatsApp");
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#modal").classList.remove("on"); });
 
 ["diavola", "margherita", "cebolla-y-ajo"].forEach((id, i) => { const p = PRODUCTOS.find(x => x.id === id); $("#col" + (i + 1)).innerHTML = imgDe(p).replace("xMidYMid slice", "xMidYMid meet"); });
 estado(); setInterval(estado, 60000);
-renderMenu(); renderGal(); renderMetro(); renderPlan(); renderTodo();
+renderMes(); renderMenu(); renderGal(); renderMetro(); renderPlan();
 }
 </script>
 </body>
