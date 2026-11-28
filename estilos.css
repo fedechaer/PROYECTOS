@@ -22,7 +22,7 @@ nav ul a:hover{color:var(--ink)}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.sm{padding:9px 16px;font-size:.9rem}
 
-.hero{padding:80px 0 70px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.hero{padding:80px 20px 70px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
 .hi{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.85rem;padding:6px 14px;border-radius:99px;margin-bottom:18px}
 h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2.3rem,5.6vw,3.9rem);line-height:1.04;letter-spacing:-.03em}
 h1 em{font-style:normal;color:var(--accent)}
@@ -70,7 +70,7 @@ h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 footer{padding:30px 0;color:var(--muted);font-size:.88rem;text-align:center}
 
 @media(max-width:900px){
-  .hero{grid-template-columns:1fr;padding:56px 0 40px}
+  .hero{grid-template-columns:1fr;padding:56px 20px 40px}
   .services,.steps{grid-template-columns:1fr 1fr}
   nav ul{display:none}
 }
