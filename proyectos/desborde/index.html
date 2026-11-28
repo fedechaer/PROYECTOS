@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desborde · Pizza napolitana & al metro</title>
+<meta name="description" content="Desborde, pizza de barrio. Pizza napolitana y al metro en horno de barro. Miércoles a domingos de 20 a 00 h. Delivery y take away.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%231f3b2d%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial Black,Arial%27 font-weight=%27900%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27%23f3ecdf%27%3ED.%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1f3b2d;--green2:#2b4f3d;--cream:#f3ecdf;--cream2:#e9dfcc;--ink:#1b1b18;--muted:#6a6458;--red:#c8392f;--red-d:#a12d25;--white:#fff;--line:#ddd2bd;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;overflow-x:clip;padding-bottom:120px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 max(5vw,18px)}
+  .tt{font-family:Archivo,system-ui,sans-serif;font-weight:900;letter-spacing:-.02em;line-height:.98;text-transform:uppercase}
+  .script{font-family:Caveat,cursive;font-weight:700}
+  .pill{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:5px 14px;font-family:Caveat,cursive;font-size:1.35rem;line-height:1.2;transform:rotate(-2deg)}
+  section{padding:70px 0}
+  h2{font-size:clamp(2.1rem,6vw,3.4rem)}
+  .sub{color:var(--muted);max-width:56ch;margin:14px 0 28px;font-size:1.04rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none;transition:background .2s}
+  .btn:hover{background:var(--red-d)}
+  .btn.light{background:var(--cream);color:var(--green)}
+  .btn.line{background:transparent;border:2px solid currentColor}
+  .btn.sm{padding:9px 14px;font-size:.9rem}
+  .note{color:var(--muted);font-size:.85rem;margin-top:12px}
+
+  header{position:sticky;top:0;z-index:40;background:var(--green);color:#fff}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand .mono{width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--green);display:grid;place-items:center;font-family:Archivo;font-weight:900;font-size:1.25rem;flex:none}
+  .brand b{font-family:Archivo;font-weight:900;font-size:1.35rem;letter-spacing:.02em;line-height:1}
+  .brand .script{display:block;font-size:1.05rem;color:#e8dcc4;line-height:1}
+  nav ul{display:flex;gap:20px;list-style:none}
+  nav ul a{text-decoration:none;color:#d5dccf;font-weight:600;font-size:.92rem}
+
+  /* Portada */
+  .hero{background:var(--green);color:#fff;padding:46px 0 60px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+  .estado{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.9rem;margin-bottom:18px}
+  .estado i{width:9px;height:9px;border-radius:50%;background:#9aa39a}
+  .estado.si i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.22)}
+  .hero h1{font-size:clamp(2.5rem,6.2vw,4.3rem);overflow-wrap:anywhere}
+  .hero h1 em{font-style:normal;color:#f2c9a0}
+  .hero p{color:#d5dccf;font-size:1.1rem;max-width:44ch;margin:18px 0 26px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .collage{display:grid;grid-template-columns:1.2fr .8fr;grid-template-rows:1fr 1fr;gap:10px;aspect-ratio:1/1}
+  .collage div{border-radius:18px;overflow:hidden;background:var(--green2)}
+  .collage div:first-child{grid-row:span 2}
+  .collage img,.collage svg{width:100%;height:100%;object-fit:cover;display:block}
+  .collage svg{background:#e9dfcc}
+  .gal svg,.pz .ft svg,.collage svg,.mb .fotos svg{overflow:hidden}
+  .gal button,.pz .ft{overflow:hidden}
+
+  /* Menú */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{border:2px solid var(--green);background:transparent;color:var(--green);border-radius:99px;padding:7px 15px;font-weight:700;font-size:.9rem}
+  .tab.on{background:var(--green);color:#fff}
+  .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .pz{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+  .pz .ft{border:0;padding:0;background:var(--cream2);aspect-ratio:4/3;position:relative;width:100%;display:block}
+  .pz .ft img,.pz .ft svg{width:100%;height:100%;object-fit:cover;display:block}
+  .pz .ft .n{position:absolute;right:10px;bottom:10px;background:rgba(27,27,24,.75);color:#fff;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px}
+  .pz .ft .tg{position:absolute;left:10px;top:10px;background:var(--cream);color:var(--green);font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+  .pz .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .pz h3{font-family:Archivo;font-weight:800;font-size:1.15rem;text-transform:uppercase;letter-spacing:-.01em}
+  .pz p{color:var(--muted);font-size:.9rem;flex:1}
+  .pz .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+  .pz .pr{font-family:Archivo;font-weight:900;font-size:1.3rem}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:36px;height:36px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:1.2rem;font-weight:700;line-height:1}
+  .qty button.m{background:var(--cream2);color:var(--ink)}
+  .qty b{min-width:18px;text-align:center}
+
+  /* Galería */
+  #galeria{background:var(--ink);color:#fff}
+  #galeria .sub{color:#b9b3a6}
+  .gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .gal button{border:0;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;position:relative;background:#2a2a26}
+  .gal img,.gal svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+  .gal button:hover img{transform:scale(1.05)}
+  .gal span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:.78rem;font-weight:700;padding:4px 9px;border-radius:99px}
+
+  /* Ficha de producto */
+  .modal{position:fixed;inset:0;background:rgba(15,15,12,.78);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.on{display:flex}
+  .mb{background:#fff;border-radius:20px;overflow:hidden;width:min(860px,100%);max-height:92vh;overflow-y:auto;display:grid;grid-template-columns:1.1fr .9fr;position:relative}
+  .mb .fotos{background:var(--cream2);position:relative;min-height:300px}
+  .mb .fotos img,.mb .fotos svg{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/5}
+  .mb .nv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:1.3rem}
+  .mb .pv{left:10px}.mb .nx{right:10px}
+  .mb .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+  .mb .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.6)}
+  .mb .dots i.on{background:#fff}
+  .mb .info{padding:24px;display:flex;flex-direction:column;gap:10px}
+  .mb .x{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+  /* Al metro */
+  #metro{background:var(--cream2)}
+  .metro{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .tira{background:#fff;border-radius:18px;padding:18px;border:1px solid var(--line)}
+  .tira svg{width:100%;height:auto;display:block}
+  .tramos{display:flex;gap:6px;margin-top:10px}
+  .tramos button{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 0;font-size:.78rem;font-weight:700}
+  .tramos button.on{border-color:var(--red);color:var(--red)}
+  .ctl label{display:block;font-weight:800;font-size:.86rem;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 8px}
+  .ctl label:first-child{margin-top:0}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:2px solid var(--green);background:transparent;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:700}
+  .seg button.on{background:var(--green);color:#fff}
+  .sabores{display:flex;flex-wrap:wrap;gap:8px}
+  .sabores button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font-weight:600;font-size:.9rem}
+  .sabores button i{width:14px;height:14px;border-radius:50%;flex:none}
+  .sabores button small{color:var(--muted);font-weight:600}
+  .total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
+  .total b{font-family:Archivo;font-weight:900;font-size:1.8rem;white-space:nowrap}
+
+  /* El plan */
+  .plan{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;background:var(--green);color:#fff;border-radius:26px;padding:32px}
+  .plan .sub{color:#d5dccf}
+  .plan .seg button{border-color:#d5dccf;color:#fff}
+  .plan .seg button.on{background:var(--cream);color:var(--green);border-color:var(--cream)}
+  .pers{display:flex;align-items:center;gap:14px}
+  .pers button{width:44px;height:44px;border-radius:50%;border:0;background:var(--cream);color:var(--green);font-size:1.4rem;font-weight:800}
+  .pers b{font-family:Archivo;font-weight:900;font-size:2.4rem;min-width:56px;text-align:center}
+  .sug{background:var(--cream);color:var(--ink);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .sug h3{font-family:Archivo;font-weight:900;text-transform:uppercase;font-size:1.3rem}
+  .sug ul{list-style:none;display:grid;gap:6px}
+  .sug li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .sug small{color:var(--muted)}
+
+  /* Delivery */
+  .zona{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .buscar{display:flex;gap:8px}
+  .fld{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:1rem}
+  .fld:focus{outline:none;border-color:var(--green)}
+  .zres{margin-top:12px;border-radius:14px;padding:14px 16px;font-weight:600}
+  .zres:empty{display:none}
+  .zres.ok{background:#e3f1e6;color:#1d5a32}
+  .zres.no{background:#fbe5e2;color:#8c2a22}
+  .zlist{display:flex;flex-wrap:wrap;gap:6px}
+  .zlist span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.86rem}
+
+  /* Mitos */
+  #mitos{background:var(--red);color:#fff;overflow:hidden}
+  #mitos .sub{color:#fbd9d3}
+  .mitos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .mito{perspective:900px;border:0;background:none;padding:0;text-align:left;height:220px}
+  .mito .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .mito.on .in{transform:rotateY(180deg)}
+  .mito .cara{position:absolute;inset:0;border-radius:18px;padding:20px;backface-visibility:hidden;display:flex;flex-direction:column;gap:10px}
+  .mito .fr{background:var(--cream);color:var(--ink)}
+  .mito .bk{background:var(--green);color:#fff;transform:rotateY(180deg)}
+  .mito small{font-family:Caveat,cursive;font-size:1.3rem;color:var(--red)}
+  .mito .bk small{color:#f2c9a0}
+  .mito b{font-family:Archivo;font-weight:800;font-size:1.15rem;line-height:1.2}
+  .mito p{font-size:.93rem;color:#d5dccf}
+  .mito em{margin-top:auto;font-style:normal;font-size:.8rem;font-weight:700;opacity:.65}
+
+  /* Contacto */
+  .info3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .ic{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .ic b{display:block;font-family:Archivo;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+  .ic p,.ic a{color:var(--muted);font-size:.95rem}
+  .completar{border:1px dashed var(--red);border-radius:4px;padding:0 5px;color:var(--red);white-space:nowrap}
+  footer{background:var(--green);color:#d5dccf;padding:26px 0;font-size:.88rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  /* Pedido */
+  .bar{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:50;width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .bar[hidden]{display:none}
+  .bar b{font-family:Archivo;font-weight:900}
+  .drawer{position:fixed;inset:0;z-index:75;display:none}
+  .drawer.on{display:block}
+  .drawer .sh{position:absolute;inset:0;background:rgba(15,15,12,.6)}
+  .drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--cream);display:flex;flex-direction:column}
+  .drawer .hd{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .drawer .hd h3{font-family:Archivo;font-weight:900;text-transform:uppercase}
+  .drawer .hd button{width:38px;height:38px;border-radius:50%;border:0;background:#fff}
+  .drawer .ls{flex:1;overflow-y:auto;padding:10px 20px}
+  .li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .li small{color:var(--muted);grid-column:1}
+  .li .qty{grid-row:span 2;align-self:center}
+  .li .qty button{width:30px;height:30px;font-size:1rem}
+  .drawer .ft2{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px;background:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .err{color:var(--red);font-weight:600;font-size:.88rem;min-height:1.2em}
+  .vacio{color:var(--muted);text-align:center;padding:40px 0}
+
+  @media(max-width:900px){nav ul{display:none}.hero .wrap,.metro,.plan,.zona{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.mb{grid-template-columns:1fr}.info3{grid-template-columns:1fr}.plan{padding:24px}}
+  @media(max-width:520px){section{padding:54px 0}.brand .script{display:none}.collage{aspect-ratio:4/3}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header><nav class="wrap">
+  <a class="brand" href="#"><span class="mono" aria-hidden="true">D.</span><span><b>DESBORDE.</b><span class="script">pizza de barrio</span></span></a>
+  <ul><li><a href="#menu">Menú</a></li><li><a href="#metro">Al metro</a></li><li><a href="#plan">El plan</a></li><li><a href="#delivery">Delivery</a></li><li><a href="#mitos">Mitos</a></li></ul>
+  <a class="btn sm" href="#menu">Pedir</a>
+</nav></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="estado" id="estado"><i></i><span>—</span></span>
+    <h1 class="tt">Pizza napolitana <em>&amp; al metro</em></h1>
+    <p>Hechas en horno de barro, para compartir. Delivery y take away de miércoles a domingos, de 20 a 00 h.</p>
+    <div class="acts"><a class="btn" href="#menu">Ver el menú</a><a class="btn light" href="#plan">Armá el plan</a></div>
+  </div>
+  <div class="collage">
+    <div id="col1"></div>
+    <div id="col2"></div>
+    <div id="col3"></div>
+  </div>
+</div></section>
+
+<section id="menu"><div class="wrap">
+  <span class="pill">el menú</span>
+  <h2 class="tt" style="margin-top:12px">Pizza hecha para compartir</h2>
+  <p class="sub">Masa de larga fermentación, borde inflado y horno de barro bien caliente. Tocá la foto para verla de cerca.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="menu" id="lista"></div>
+  <p class="note">* Menú y precios de ejemplo: se cargan los reales.</p>
+</div></section>
+
+<section id="galeria"><div class="wrap">
+  <span class="pill">recién salidas</span>
+  <h2 class="tt" style="margin-top:12px">Así salen del horno</h2>
+  <p class="sub">Cada foto está unida a su pizza: tocala, mirala de cerca y sumala al pedido.</p>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="metro"><div class="wrap">
+  <span class="pill">al metro</span>
+  <h2 class="tt" style="margin-top:12px">Armá tu metro</h2>
+  <p class="sub">Elegí el largo y poné un sabor distinto en cada tramo. Tocá un tramo y después el sabor.</p>
+  <div class="metro">
+    <div class="tira"><div id="tiraSvg"></div><div class="tramos" id="tramos"></div></div>
+    <div class="ctl">
+      <label>Largo</label><div class="seg" id="largos"></div>
+      <label>Sabor del tramo <span id="trTxt"></span></label><div class="sabores" id="sabores"></div>
+      <div class="total"><span id="mDesc"></span><b id="mTot"></b></div>
+      <button type="button" class="btn" id="mAdd" style="width:100%;margin-top:12px">Agregar al pedido</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+  <div class="plan">
+    <div>
+      <span class="pill">el plan</span>
+      <h2 class="tt" style="margin-top:12px">No todas las noches piden lo mismo</h2>
+      <p class="sub">Te armamos el menú según el plan. Decinos cuántos son y qué noche es.</p>
+      <div class="ctl">
+        <label>¿Cuántos son?</label>
+        <div class="pers"><button type="button" id="pMenos" aria-label="Menos personas">−</button><b id="pN">4</b><button type="button" id="pMas" aria-label="Más personas">+</button></div>
+        <label>¿Qué plan?</label><div class="seg" id="planes"></div>
+      </div>
+    </div>
+    <div class="sug" id="sug" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="delivery" style="padding-top:0"><div class="wrap zona">
+  <div>
+    <span class="pill">delivery</span>
+    <h2 class="tt" style="margin-top:12px">¿Llegamos a tu casa?</h2>
+    <p class="sub">Escribí tu barrio y te decimos si hacemos envío y cuánto sale. Si no llegamos, podés pasar a retirar.</p>
+  </div>
+  <div>
+    <div class="buscar"><input class="fld" id="barrio" list="barrios" placeholder="Tu barrio, ej: Malvín" autocomplete="address-level3" aria-label="Tu barrio"><datalist id="barrios"></datalist></div>
+    <div class="zres" id="zres" aria-live="polite"></div>
+    <p class="note" style="margin-top:14px">Llegamos a:</p>
+    <div class="zlist" id="zlist"></div>
+    <p class="note">* Zonas y costos de ejemplo.</p>
+  </div>
+</div></section>
+
+<section id="mitos"><div class="wrap">
+  <span class="pill" style="background:var(--cream);color:var(--red)">mito o realidad</span>
+  <h2 class="tt" style="margin-top:12px">Cosas que creías de la napolitana</h2>
+  <p class="sub">Y no son así. Tocá cada tarjeta.</p>
+  <div class="mitos" id="mitosG"></div>
+</div></section>
+
+<section id="contacto"><div class="wrap">
+  <h2 class="tt" style="margin-bottom:22px">Pasá o pedí</h2>
+  <div class="info3">
+    <div class="ic"><b>🕗 Horario</b><p>Miércoles a domingos<br>de 20 a 00 h</p></div>
+    <div class="ic"><b>📞 Pedidos</b><p><a href="tel:+59892118323">092 118 323</a> · <a href="tel:+59827094058">2709 4058</a><br>Delivery y take away</p></div>
+    <div class="ic"><b>📍 Dónde</b><p><span class="completar">Dirección del local</span><br><a href="https://www.instagram.com/desborde.pizzeria/" target="_blank" rel="noopener">@desborde.pizzeria</a></p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span><b style="font-family:Archivo;color:#fff">DESBORDE.</b> · pizza de barrio · Montevideo</span><span>Napolitana &amp; al metro · horno de barro</span></div></footer>
+
+<div class="bar" id="bar" hidden><span><b id="bCant">0</b> en tu pedido · <b id="bTot">$ 0</b></span><button type="button" class="btn sm" id="bVer">Ver pedido</button></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mNom">
+  <div class="mb">
+    <button type="button" class="x" id="mX" aria-label="Cerrar">✕</button>
+    <div class="fotos" id="mFotos"></div>
+    <div class="info"><span class="pill" id="mCat" style="align-self:flex-start"></span><h3 class="tt" id="mNom" style="font-size:2rem"></h3><p id="mDescP" style="color:var(--muted)"></p>
+      <div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:auto"><b id="mPr" style="font-family:Archivo;font-weight:900;font-size:1.6rem"></b><div class="qty" id="mQty"></div></div></div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Tu pedido">
+  <div class="sh" id="dSh"></div>
+  <div class="pn">
+    <div class="hd"><h3>Tu pedido</h3><button type="button" id="dX" aria-label="Cerrar">✕</button></div>
+    <div class="ls" id="dLs"></div>
+    <div class="ft2">
+      <div class="seg" id="modo"><button type="button" class="on" data-m="delivery">🛵 Delivery</button><button type="button" data-m="retiro">🏃 Take away</button></div>
+      <div class="two" id="dirBox"><input class="fld" id="dBarrio" list="barrios" placeholder="Barrio" aria-label="Barrio"><input class="fld" id="dDir" placeholder="Calle y número" autocomplete="street-address" aria-label="Dirección"></div>
+      <div class="two"><input class="fld" id="dNom" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre"><select class="fld" id="dHora" aria-label="Hora"></select></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span id="dEnvTxt">Envío</span><span id="dEnv">—</span></div>
+      <div style="display:flex;justify-content:space-between;font-family:Archivo;font-weight:900;font-size:1.3rem"><span>Total</span><span id="dTot">$ 0</span></div>
+      <button type="button" class="btn" id="dEnviar" style="background:var(--wa)">💬 Pedir por WhatsApp</button>
+      <div class="err" id="dErr" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+/* ================== CONFIGURACIÓN (ejemplo) ================== */
+const CONFIG = {
+  whatsapp: "",                         // 598 + número sin el 0 (ej: 59892118323)
+  dias: [3, 4, 5, 6, 0],                // miércoles a domingo
+  abre: 20, cierra: 24,                 // de 20 a 00 h
+  precioMetro: 2400,                    // precio del metro de muzzarella (ejemplo)
+  envioMinimo: 0
+};
+/* PRODUCTOS: para sumar fotos, subí la imagen a img/productos/ y agregá la ruta en "fotos",
+   por ejemplo fotos:["img/productos/margherita.jpg", "img/productos/margherita-2.jpg"].
+   Aparece sola en el menú, en la galería y en la ficha. Sin foto, se muestra una pizza dibujada. */
+const PRODUCTOS = [
+  {id:"margherita", n:"Margherita", cat:"Clásicas", d:"Tomate, mozzarella fior di latte, albahaca fresca y aceite de oliva.", p:520, fotos:[]},
+  {id:"marinara", n:"Marinara", cat:"Clásicas", d:"Tomate, ajo, orégano y aceite de oliva. La napolitana más antigua.", p:420, fotos:[], veg:true},
+  {id:"diavola", n:"Diavola", cat:"Especiales", d:"Pepperoni, burrata, albahaca y un toque de picante.", p:640, fotos:[]},
+  {id:"carne-y-morrones", n:"Carne y morrones", cat:"Especiales", d:"Carne braseada, morrones asados y cebolla morada.", p:660, fotos:[]},
+  {id:"cebolla-y-ajo", n:"Cebolla y ajo", cat:"Especiales", d:"Cebolla morada, ajo confitado, mozzarella y oliva.", p:560, fotos:[], veg:true},
+  {id:"cuatro-quesos", n:"Cuatro quesos", cat:"Especiales", d:"Mozzarella, azul, parmesano y provolone.", p:620, fotos:[], veg:true},
+  {id:"fugazzeta", n:"Fugazzeta napolitana", cat:"Clásicas", d:"Mozzarella, cebolla y orégano, en masa napolitana.", p:540, fotos:[], veg:true},
+  {id:"huerta", n:"De la huerta", cat:"Veggie", d:"Verduras de estación asadas en el horno de barro.", p:580, fotos:[], veg:true}
+];
+const SABORES = [
+  {id:"muzza", n:"Muzzarella", c:"#f2d27a", x:0},
+  {id:"napo", n:"Napolitana", c:"#d9533f", x:0},
+  {id:"fuga", n:"Fugazzeta", c:"#e9e0c8", x:0},
+  {id:"jym", n:"Jamón y morrones", c:"#e88b7b", x:150},
+  {id:"pepe", n:"Pepperoni", c:"#b3302a", x:150},
+  {id:"cuatro", n:"Cuatro quesos", c:"#f6efe0", x:150}
+];
+const ZONAS = [["Malvín", 0], ["Malvín Norte", 60], ["Buceo", 60], ["Punta Gorda", 80], ["Unión", 80], ["Pocitos", 100], ["Carrasco", 120], ["La Blanqueada", 100]];
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => "$ " + Math.round(n).toLocaleString("es-UY");
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const ahoraUY = () => new Date(new Date().toLocaleString("en-US", {timeZone: "America/Montevideo"}));
+function wa(msg){
+  if (!CONFIG.whatsapp) alert("Demo: acá se abre WhatsApp con este mensaje:\n\n" + msg);
+  else window.open("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+/* Pizza dibujada para los productos sin foto */
+let _u = 0;
+function pizzaSVG(seed){
+  const id = "pz" + (_u++); let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) % 9973;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let dots = "";
+  for (let i = 0; i < 14; i++){ const a = rnd() * 6.28, r = rnd() * 70; dots += `<circle cx="${150 + Math.cos(a) * r}" cy="${150 + Math.sin(a) * r}" r="${6 + rnd() * 7}" fill="${["#c8392f","#3d7a3a","#f6efe0","#7a3b1f"][i % 4]}" opacity=".9"/>`; }
+  return `<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}"><stop offset=".72" stop-color="#f3d79a"/><stop offset="1" stop-color="#c98a4b"/></radialGradient></defs>
+    <rect width="300" height="225" fill="#e9dfcc"/><g transform="translate(0,-38)"><circle cx="150" cy="150" r="104" fill="#7a5b3a" opacity=".15"/><circle cx="150" cy="150" r="98" fill="url(#${id})"/><circle cx="150" cy="150" r="80" fill="#d9533f" opacity=".85"/><circle cx="150" cy="150" r="76" fill="#f2d27a" opacity=".55"/>${dots}</g></svg>`;
+}
+const imgDe = (p, k = 0) => p.fotos[k] ? `<img src="${p.fotos[k]}" alt="${esc(p.n)}" loading="lazy">` : pizzaSVG(p.id);
+
+/* ================== Pedido ================== */
+const pedido = [];   // {key, n, d, p, q}
+function sumar(key, n, d, p, q = 1){
+  const it = pedido.find(x => x.key === key);
+  if (it) it.q += q; else pedido.push({key, n, d, p, q});
+  pedido.splice(0, pedido.length, ...pedido.filter(x => x.q > 0));
+  renderTodo();
+}
+const cant = key => (pedido.find(x => x.key === key) || {q: 0}).q;
+const subtotal = () => pedido.reduce((a, x) => a + x.p * x.q, 0);
+
+/* ================== Abierto ahora ================== */
+function estado(){
+  const n = ahoraUY(), d = n.getDay(), h = n.getHours();
+  const abierto = CONFIG.dias.includes(d) && h >= CONFIG.abre && h < CONFIG.cierra;
+  $("#estado").classList.toggle("si", abierto);
+  let txt;
+  if (abierto) txt = "Abierto ahora · hasta las 00 h";
+  else if (CONFIG.dias.includes(d) && h < CONFIG.abre) txt = `Hoy abrimos a las ${CONFIG.abre} h · ya podés encargar`;
+  else { let k = 1; while (!CONFIG.dias.includes((d + k) % 7)) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las ${CONFIG.abre} h`; }
+  $("#estado span").textContent = txt;
+  return abierto;
+}
+/* Horarios para encargar: cada 30 min de 20 a 23:30 (hoy, si es día de apertura; si no, el próximo) */
+function horas(){
+  const n = ahoraUY(), d = n.getDay(), min = n.getHours() * 60 + n.getMinutes();
+  let k = 0; while (!CONFIG.dias.includes((d + k) % 7) || (k === 0 && min > (CONFIG.cierra * 60 - 45))) k++;
+  const dia = k === 0 ? "hoy" : k === 1 ? "mañana" : DIAS[(d + k) % 7];
+  const out = [];
+  if (k === 0 && min >= CONFIG.abre * 60) out.push(["Lo antes posible", "lo antes posible"]);
+  for (let m = CONFIG.abre * 60; m < CONFIG.cierra * 60; m += 30){
+    if (k === 0 && m < min + 30) continue;
+    const t = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    out.push([`${dia[0].toUpperCase() + dia.slice(1)} ${t}`, `${dia} a las ${t}`]);
+  }
+  $("#dHora").innerHTML = out.map(([t, v]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+}
+
+/* ================== Menú ================== */
+let cat = "Todas";
+function renderMenu(){
+  const cats = ["Todas", ...new Set(PRODUCTOS.map(p => p.cat)), "Sin carne"];
+  $("#tabs").innerHTML = cats.map(c => `<button type="button" class="tab ${c === cat ? "on" : ""}" data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join("");
+  $$("#tabs .tab").forEach(b => b.onclick = () => { cat = b.dataset.c; renderMenu(); });
+  const lista = PRODUCTOS.filter(p => cat === "Todas" || (cat === "Sin carne" ? p.veg : p.cat === cat));
+  $("#lista").innerHTML = lista.map(p => `<article class="pz">
+    <button type="button" class="ft" data-ver="${p.id}" aria-label="Ver ${esc(p.n)} de cerca">${imgDe(p)}<span class="tg">${esc(p.cat)}</span>${p.fotos.length ? `<span class="n">📷 ${p.fotos.length}</span>` : ""}</button>
+    <div class="bd"><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row"><span class="pr">${fmt(p.p)}</span>${qtyHTML("p:" + p.id)}</div></div></article>`).join("");
+  ligarQty($("#lista"));
+  $$("#lista [data-ver]").forEach(b => b.onclick = () => verProducto(b.dataset.ver));
+}
+function qtyHTML(key){
+  const q = cant(key);
+  return `<div class="qty" data-key="${key}">${q ? `<button type="button" class="m" data-d="-1" aria-label="Quitar uno">−</button><b>${q}</b>` : ""}<button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`;
+}
+function ligarQty(root){
+  root.querySelectorAll(".qty[data-key] button").forEach(b => b.onclick = () => {
+    const key = b.closest(".qty").dataset.key, p = PRODUCTOS.find(x => "p:" + x.id === key);
+    if (p) sumar(key, p.n, "Napolitana", p.p, +b.dataset.d);
+    else sumar(key, null, null, 0, +b.dataset.d);
+  });
+}
+
+/* ================== Galería y ficha ================== */
+function renderGal(){
+  const fotos = PRODUCTOS.flatMap(p => p.fotos.length ? p.fotos.map((f, k) => ({p, f, k})) : [{p, f: null, k: 0}]);
+  $("#gal").innerHTML = fotos.map(x => `<button type="button" data-id="${x.p.id}" data-k="${x.k}">${x.f ? `<img src="${x.f}" alt="${esc(x.p.n)}" loading="lazy">` : pizzaSVG(x.p.id)}<span>${esc(x.p.n)}${x.f ? "" : " · foto próximamente"}</span></button>`).join("");
+  $$("#gal button").forEach(b => b.onclick = () => verProducto(b.dataset.id, +b.dataset.k));
+}
+let vp = null, vk = 0;
+function verProducto(id, k = 0){
+  vp = PRODUCTOS.find(p => p.id === id); vk = k;
+  const n = Math.max(vp.fotos.length, 1);
+  $("#mFotos").innerHTML = imgDe(vp, vk) + (n > 1 ? `<button type="button" class="nv pv" aria-label="Foto anterior">‹</button><button type="button" class="nv nx" aria-label="Foto siguiente">›</button><div class="dots">${Array.from({length: n}, (_, i) => `<i class="${i === vk ? "on" : ""}"></i>`).join("")}</div>` : "");
+  if (n > 1){ $("#mFotos .pv").onclick = () => verProducto(id, (vk - 1 + n) % n); $("#mFotos .nx").onclick = () => verProducto(id, (vk + 1) % n); }
+  $("#mCat").textContent = vp.cat; $("#mNom").textContent = vp.n; $("#mDescP").textContent = vp.d; $("#mPr").textContent = fmt(vp.p);
+  $("#mQty").outerHTML = qtyHTML("p:" + vp.id).replace('class="qty"', 'class="qty" id="mQty"');
+  ligarQty($("#modal"));
+  $("#modal").classList.add("on");
+}
+$("#mX").onclick = () => $("#modal").classList.remove("on");
+$("#modal").onclick = e => { if (e.target.id === "modal") $("#modal").classList.remove("on"); };
+
+/* ================== Pizza al metro ================== */
+const LARGOS = [[0.5, "Medio metro"], [1, "1 metro"], [1.5, "1,5 metros"]];
+let largo = 1, tramos = ["muzza", "muzza", "muzza", "muzza"], tSel = 0;
+function renderMetro(){
+  const n = largo * 4;
+  while (tramos.length < n) tramos.push("muzza");
+  tramos = tramos.slice(0, n); if (tSel >= n) tSel = n - 1;
+  $("#largos").innerHTML = LARGOS.map(([v, t]) => `<button type="button" class="${v === largo ? "on" : ""}" data-v="${v}">${t}</button>`).join("");
+  $$("#largos button").forEach(b => b.onclick = () => { largo = +b.dataset.v; renderMetro(); });
+  const W = 600, H = 150, w = (W - 20) * (largo / 1.5), x0 = (W - w) / 2, tw = w / n;
+  $("#tiraSvg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pizza de ${largo} metros con ${n} tramos">
+    <rect x="${x0 - 8}" y="22" width="${w + 16}" height="106" rx="16" fill="#8a5a33" opacity=".25"/>
+    <rect x="${x0}" y="28" width="${w}" height="94" rx="12" fill="#e2b06c"/>
+    ${tramos.map((t, i) => { const s = SABORES.find(x => x.id === t); return `<rect x="${x0 + i * tw + 3}" y="36" width="${tw - 6}" height="78" rx="6" fill="${s.c}" stroke="${i === tSel ? "#c8392f" : "none"}" stroke-width="4"/>`; }).join("")}
+    <text x="${W / 2}" y="146" text-anchor="middle" font-family="Inter" font-size="13" font-weight="700" fill="#6a6458">${String(largo).replace(".", ",")} m · ${n} tramos de 25 cm</text></svg>`;
+  $("#tramos").innerHTML = tramos.map((t, i) => `<button type="button" class="${i === tSel ? "on" : ""}" data-i="${i}" aria-label="Tramo ${i + 1}: ${SABORES.find(x => x.id === t).n}">${i + 1}</button>`).join("");
+  $$("#tramos button").forEach(b => b.onclick = () => { tSel = +b.dataset.i; renderMetro(); });
+  $("#trTxt").textContent = `${tSel + 1}`;
+  $("#sabores").innerHTML = SABORES.map(s => `<button type="button" data-s="${s.id}" ${tramos[tSel] === s.id ? 'style="border-color:var(--red)"' : ""}><i style="background:${s.c};border:1px solid #0002"></i>${s.n}${s.x ? ` <small>+${fmt(s.x)}</small>` : ""}</button>`).join("");
+  $$("#sabores button").forEach(b => b.onclick = () => { tramos[tSel] = b.dataset.s; if (tSel < n - 1) tSel++; renderMetro(); });
+  const tot = precioMetro();
+  $("#mDesc").textContent = resumenMetro();
+  $("#mTot").textContent = fmt(tot);
+}
+const precioMetro = () => CONFIG.precioMetro * largo + tramos.reduce((a, t) => a + SABORES.find(s => s.id === t).x, 0);
+function resumenMetro(){
+  const c = {}; tramos.forEach(t => c[t] = (c[t] || 0) + 1);
+  return Object.entries(c).map(([t, k]) => `${SABORES.find(s => s.id === t).n}${Object.keys(c).length > 1 ? ` (${k * 25} cm)` : ""}`).join(" + ");
+}
+$("#mAdd").onclick = () => {
+  const key = "m:" + largo + ":" + tramos.join(",");
+  sumar(key, `Pizza al metro · ${String(largo).replace(".", ",")} m`, resumenMetro(), precioMetro(), 1);
+  $("#mAdd").textContent = "✓ Agregada · armá otra";
+  setTimeout(() => $("#mAdd").textContent = "Agregar al pedido", 1800);
+};
+
+/* ================== Armá el plan ================== */
+const PLANES = [["tranqui", "🛋️ Cena tranqui"], ["previa", "🍻 Previa"], ["cumple", "🎉 Cumple o juntada"]];
+let pers = 4, plan = "tranqui";
+function sugerencia(){
+  // porciones por persona: tranqui 3, previa 2 (picoteo), cumple 3,5 · una napolitana = 4 porciones · un metro = 16 porciones
+  const porc = {tranqui: 3, previa: 2, cumple: 3.5}[plan] * pers;
+  const items = [];
+  if (plan === "tranqui" || pers <= 3){
+    const n = Math.max(1, Math.ceil(porc / 4));
+    const elegidas = ["margherita", "diavola", "carne-y-morrones", "cebolla-y-ajo"];
+    for (let i = 0; i < n; i++){ const p = PRODUCTOS.find(x => x.id === elegidas[i % elegidas.length]); const it = items.find(x => x.p === p); it ? it.q++ : items.push({p, q: 1}); }
+  } else {
+    let resto = porc, metros = 0;
+    while (resto >= 12){ metros += 1; resto -= 16; }
+    if (metros) items.push({metro: true, q: metros});
+    if (resto > 0) items.push({p: PRODUCTOS.find(x => x.id === "margherita"), q: Math.ceil(resto / 4)});
+  }
+  return items;
+}
+function renderPlan(){
+  $("#pN").textContent = pers;
+  $("#planes").innerHTML = PLANES.map(([k, t]) => `<button type="button" class="${k === plan ? "on" : ""}" data-k="${k}">${t}</button>`).join("");
+  $$("#planes button").forEach(b => b.onclick = () => { plan = b.dataset.k; renderPlan(); });
+  const items = sugerencia();
+  const precio = it => it.metro ? CONFIG.precioMetro : it.p.p;
+  const tot = items.reduce((a, it) => a + precio(it) * it.q, 0);
+  $("#sug").innerHTML = `<small>Para ${pers} ${pers === 1 ? "persona" : "personas"}, te sugerimos</small><h3>${items.map(it => it.metro ? `${it.q} metro${it.q > 1 ? "s" : ""}` : `${it.q} ${it.p.n.toLowerCase()}`).join(" + ")}</h3>
+    <ul>${items.map(it => `<li><span>${it.q} × ${it.metro ? "Pizza al metro (muzzarella)" : esc(it.p.n)}</span><b>${fmt(precio(it) * it.q)}</b></li>`).join("")}</ul>
+    <div style="display:flex;justify-content:space-between;font-family:Archivo;font-weight:900;font-size:1.3rem"><span>Total</span><span>${fmt(tot)}</span></div>
+    <small>≈ ${fmt(tot / pers)} por persona · ${plan === "previa" ? "pensado para picar" : plan === "cumple" ? "para que sobre y nadie se quede con hambre" : "unas 3 porciones por persona"}</small>
+    <button type="button" class="btn" id="planAdd">Agregar todo al pedido</button>`;
+  $("#planAdd").onclick = () => {
+    items.forEach(it => it.metro ? sumar("m:1:muzza,muzza,muzza,muzza", "Pizza al metro · 1 m", "Muzzarella", CONFIG.precioMetro, it.q) : sumar("p:" + it.p.id, it.p.n, "Napolitana", it.p.p, it.q));
+    abrirPedido();
+  };
+}
+$("#pMenos").onclick = () => { pers = Math.max(1, pers - 1); renderPlan(); };
+$("#pMas").onclick = () => { pers = Math.min(40, pers + 1); renderPlan(); };
+
+/* ================== Zona de delivery ================== */
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const zonaDe = b => ZONAS.find(z => norm(z[0]) === norm(b));
+$("#barrios").innerHTML = ZONAS.map(z => `<option value="${z[0]}">`).join("");
+$("#zlist").innerHTML = ZONAS.map(z => `<span>${z[0]}${z[1] ? ` · ${fmt(z[1])}` : " · gratis"}</span>`).join("");
+$("#barrio").oninput = () => {
+  const v = $("#barrio").value, z = zonaDe(v), r = $("#zres");
+  if (!v.trim()){ r.textContent = ""; r.className = "zres"; return; }
+  if (z){ r.className = "zres ok"; r.textContent = `✅ Llegamos a ${z[0]} · envío ${z[1] ? fmt(z[1]) : "gratis"}`; $("#dBarrio").value = z[0]; renderPedido(); }
+  else if (v.trim().length > 3){ r.className = "zres no"; r.textContent = "😕 Por ahora no llegamos ahí, pero podés pasar a retirar."; }
+  else { r.textContent = ""; r.className = "zres"; }
+};
+
+/* ================== Mitos ================== */
+const MITOS = [
+  ["La napolitana es la pizza con rodajas de tomate", "Acá le decimos napolitana a la de tomate en rodajas y ajo. La napolitana de Nápoles es un estilo: masa de larga fermentación, borde inflado y horno muy caliente."],
+  ["Las manchas negras del borde están quemadas", "Es el \"leopardeado\": las burbujas del borde se tuestan en el horno de barro. Es parte del estilo, no un error."],
+  ["El centro húmedo es que está cruda", "El centro es fino y jugoso a propósito. En Nápoles se come doblada, \"a portafoglio\", como una billetera."],
+  ["Más ingredientes, mejor pizza", "La napolitana es de pocos ingredientes y buenos: tomate, mozzarella, albahaca y aceite de oliva bastan."],
+  ["Se hornea un buen rato", "Una napolitana clásica se cocina en 60 a 90 segundos, con el horno a más de 400 °C."]
+];
+$("#mitosG").innerHTML = MITOS.map(([m, r], i) => `<button type="button" class="mito" aria-pressed="false" aria-label="Mito: ${esc(m)}. Tocá para ver la realidad"><div class="in">
+  <div class="cara fr"><small>mito</small><b>${esc(m)}</b><em>Tocá para ver la realidad ↻</em></div>
+  <div class="cara bk"><small>realidad</small><p>${esc(r)}</p><em>Tocá para volver ↻</em></div></div></button>`).join("");
+$$(".mito").forEach(b => b.onclick = () => { b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); });
+
+/* ================== Panel del pedido ================== */
+let modo = "delivery";
+$$("#modo button").forEach(b => b.onclick = () => { modo = b.dataset.m; $$("#modo button").forEach(x => x.classList.toggle("on", x === b)); $("#dirBox").hidden = modo !== "delivery"; renderPedido(); });
+function envio(){ if (modo !== "delivery") return 0; const z = zonaDe($("#dBarrio").value); return z ? z[1] : null; }
+function renderPedido(){
+  $("#dLs").innerHTML = pedido.length ? pedido.map(x => `<div class="li"><b>${esc(x.n)}</b>${qtyHTML(x.key)}<small>${esc(x.d)} · ${fmt(x.p * x.q)}</small></div>`).join("") : `<p class="vacio">Tu pedido está vacío.<br>Elegí algo del menú 🍕</p>`;
+  ligarQty($("#dLs"));
+  const e = envio();
+  $("#dEnvTxt").textContent = modo === "delivery" ? "Envío" : "Take away";
+  $("#dEnv").textContent = modo !== "delivery" ? "sin costo" : e === null ? "elegí tu barrio" : e ? fmt(e) : "gratis";
+  $("#dTot").textContent = fmt(subtotal() + (e || 0));
+}
+function renderTodo(){
+  const n = pedido.reduce((a, x) => a + x.q, 0);
+  $("#bar").hidden = n === 0;
+  $("#bCant").textContent = n; $("#bTot").textContent = fmt(subtotal());
+  renderMenu(); renderPedido();
+  if ($("#modal").classList.contains("on") && vp){ const q = $("#mQty"); q.outerHTML = qtyHTML("p:" + vp.id).replace('class="qty"', 'class="qty" id="mQty"'); ligarQty($("#modal")); }
+}
+function abrirPedido(){ horas(); renderPedido(); $("#drawer").classList.add("on"); }
+$("#bVer").onclick = abrirPedido;
+$("#dX").onclick = $("#dSh").onclick = () => $("#drawer").classList.remove("on");
+$("#dBarrio").oninput = renderPedido;
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ $("#drawer").classList.remove("on"); $("#modal").classList.remove("on"); } });
+$("#dEnviar").onclick = () => {
+  const nom = $("#dNom").value.trim(), e = envio();
+  const falta = [[!pedido.length, "Tu pedido está vacío"], [modo === "delivery" && e === null, "Elegí un barrio donde hacemos envío, o cambiá a take away"], [modo === "delivery" && !$("#dDir").value.trim(), "Poné la dirección"], [!nom, "Poné tu nombre"]].find(x => x[0]);
+  if (falta){ $("#dErr").textContent = falta[1]; return; }
+  $("#dErr").textContent = "";
+  wa([
+    "¡Hola Desborde! 🍕 Quiero hacer un pedido:", "",
+    ...pedido.map(x => `• ${x.q} × ${x.n}${x.d && x.d !== "Napolitana" ? ` (${x.d})` : ""} · ${fmt(x.p * x.q)}`), "",
+    modo === "delivery" ? `🛵 Delivery a ${$("#dDir").value.trim()}, ${$("#dBarrio").value.trim()} · envío ${e ? fmt(e) : "gratis"}` : "🏃 Paso a retirar",
+    `🕗 Para ${$("#dHora").value}`,
+    `💲 Total ${fmt(subtotal() + (e || 0))}`,
+    `👤 ${nom}`
+  ].join("\n"));
+};
+
+["diavola", "margherita", "cebolla-y-ajo"].forEach((id, i) => { const p = PRODUCTOS.find(x => x.id === id); $("#col" + (i + 1)).innerHTML = imgDe(p).replace("xMidYMid slice", "xMidYMid meet"); });
+estado(); setInterval(estado, 60000);
+renderMenu(); renderGal(); renderMetro(); renderPlan(); renderTodo();
+}
+</script>
+</body>
+</html>
