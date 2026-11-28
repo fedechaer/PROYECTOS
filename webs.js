@@ -15,6 +15,7 @@ const PROYECTOS = [
 
 // Ejemplos por rubro (los primeros EN_PORTADA salen en la portada)
 const EJEMPLOS = [
+  {ruta:"proyectos/punto-criollo/", img:"previews/punto-criollo.jpg", tag:"Carnicería", rubro:"Comercios", nombre:"Punto Criollo", desc:"Ofertas de la semana, boxes, calculadora de asado, guía de cortes y zonas de reparto, con pedido por WhatsApp o llamada."},
   {ruta:"proyectos/desborde/", img:"previews/desborde.jpg", tag:"Pizzería", rubro:"Gastronomía", nombre:"Desborde", desc:"Pizza del mes, menú con fotos de producto, pizza al metro por tramos y \"armá el plan\", con pedido por WhatsApp o llamada."},
   {ruta:"proyectos/bosdandjian-rodriguez/", img:"previews/bosdandjian-rodriguez.jpg", tag:"Estudio jurídico", rubro:"Profesionales", nombre:"Bosdandjian Rodríguez", desc:"Servicios integrados, propiedades con filtro, galería y link propio, equipo y reseñas de Google."},
   {ruta:"proyectos/eme-training/", img:"previews/eme-training.jpg", tag:"Gimnasio", rubro:"Salud y deporte", nombre:"EME Training", desc:"Grilla de clases con cupos, planes con comparador, equipo, el gym y reserva de clase de prueba."},

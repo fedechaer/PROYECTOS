@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punto Criollo · Carnicería y avícola</title>
+<meta name="description" content="Punto Criollo, carnicería y avícola en Lima 1484 esquina Magallanes, Montevideo. Cortes, elaborados propios, boxes y reparto. Pedí por WhatsApp o llamando.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1f4d6b;--navy-d:#163a52;--navy-l:#2c6488;--sky:#eaf1f5;--ink:#14212b;--muted:#5d6b76;--line:#d7e1e8;--white:#fff;--meat:#d9483b;--meat-d:#b83a2f;--ok:#1f8a52;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--white);color:var(--ink);line-height:1.55;overflow-x:clip;padding-bottom:110px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 max(5vw,18px)}
+  .tt{font-family:Rubik,system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  section{padding:70px 0}
+  h2{font-size:clamp(2rem,5.6vw,3.2rem)}
+  .kick{display:inline-block;font-family:Rubik;font-weight:800;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--meat);margin-bottom:10px}
+  .sub{color:var(--muted);max-width:58ch;margin:12px 0 28px;font-size:1.04rem}
+  .note{color:var(--muted);font-size:.84rem;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;text-decoration:none;transition:background .2s}
+  .btn:hover{background:var(--navy-d)}
+  .btn.sm{padding:9px 14px;font-size:.9rem}
+  .btn.wa{background:var(--wa)}
+  .btn.wa:hover{background:#1ebe5a}
+  .btn.tel{background:transparent;color:var(--navy);border:2px solid var(--navy)}
+  .btn.white{background:#fff;color:var(--navy)}
+  .pedir{display:flex;gap:8px;flex-wrap:wrap}
+  .pedir .btn{flex:1 1 auto}
+
+  header{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:14px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand svg{width:48px;height:48px;flex:none}
+  .brand b{font-family:Rubik;font-weight:900;font-size:1.25rem;text-transform:uppercase;display:block;line-height:1}
+  .brand small{font-size:.75rem;color:#bcd2e0}
+  nav ul{display:flex;gap:18px;list-style:none}
+  nav ul a{text-decoration:none;color:#cfe0ea;font-weight:600;font-size:.92rem;white-space:nowrap}
+
+  /* Portada */
+  .hero{background:var(--navy);color:#fff;padding:44px 0 64px;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+  .estado{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.9rem;margin-bottom:18px}
+  .estado i{width:9px;height:9px;border-radius:50%;background:#9db0bd}
+  .estado.si i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.22)}
+  .hero h1{font-size:clamp(2.8rem,8vw,5.2rem)}
+  .hero h1 span{display:inline-block;background:#fff;color:var(--navy);padding:2px 12px 0;margin-top:6px}
+  .hero p{color:#cfe0ea;font-size:1.1rem;max-width:46ch;margin:20px 0 26px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .caja svg{width:100%;height:auto;display:block}
+
+  /* Ofertas */
+  .ofertas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .of{border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+  .of .off{position:absolute;top:0;right:0;background:var(--meat);color:#fff;font-family:Rubik;font-weight:900;padding:6px 12px;border-bottom-left-radius:14px}
+  .of h3{font-family:Rubik;font-weight:800;font-size:1.15rem;text-transform:uppercase;padding-right:56px}
+  .of small{color:var(--muted)}
+  .of .pr{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+  .of .pr s{color:var(--muted);font-size:.9rem}
+  .of .pr b{font-family:Rubik;font-weight:900;font-size:1.5rem;color:var(--meat)}
+  .vence{display:inline-flex;align-items:center;gap:8px;background:var(--sky);border-radius:99px;padding:6px 14px;font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:18px}
+
+  /* Boxes */
+  #boxes{background:var(--sky)}
+  .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .bx{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+  .bx .top{background:var(--navy);color:#fff;padding:20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .bx .top h3{font-family:Rubik;font-weight:900;font-size:1.6rem;text-transform:uppercase;line-height:1}
+  .bx .top small{display:block;color:#bcd2e0;margin-top:6px}
+  .bx .top svg{width:62px;height:auto;flex:none}
+  .bx .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .bx ul{list-style:none;display:grid;gap:6px}
+  .bx li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px;font-size:.94rem}
+  .bx li span:last-child{color:var(--muted);white-space:nowrap}
+  .tam{display:flex;background:var(--sky);border-radius:10px;padding:3px}
+  .tam button{flex:1;border:0;background:none;border-radius:8px;padding:7px;font-weight:700;font-size:.86rem;color:var(--muted)}
+  .tam button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .bx .pr{font-family:Rubik;font-weight:900;font-size:1.7rem;margin-top:auto}
+  .bx .pr small{font-family:Inter;font-weight:600;font-size:.85rem;color:var(--muted)}
+
+  /* Listas de precios (elaborados y avícola) */
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .lista{border:2px solid var(--navy);border-radius:20px;overflow:hidden}
+  .lista h3{background:var(--navy);color:#fff;font-family:Rubik;font-weight:900;text-transform:uppercase;padding:14px 18px;font-size:1.2rem;display:flex;justify-content:space-between;align-items:center}
+  .lista h3 small{font-family:Inter;font-weight:600;font-size:.78rem;text-transform:none;color:#bcd2e0}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row b{display:block}
+  .row small{color:var(--muted);font-size:.84rem}
+  .row .p{font-family:Rubik;font-weight:800;white-space:nowrap}
+  .row .w{width:38px;height:38px;border-radius:50%;border:0;background:var(--wa);color:#fff;display:grid;place-items:center;font-size:1rem}
+  .sala{background:var(--sky);border-radius:20px;padding:22px;display:grid;gap:10px}
+  .sala svg{width:100%;height:auto}
+
+  /* Calculadora de asado */
+  #asado{background:var(--navy-d);color:#fff}
+  #asado .sub{color:#cfe0ea}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .ctl{background:var(--navy);border-radius:20px;padding:22px;display:grid;gap:18px}
+  .ctl label{font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#bcd2e0;display:block;margin-bottom:8px}
+  .step{display:flex;align-items:center;gap:14px}
+  .step button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:1.4rem;font-weight:800}
+  .step b{font-family:Rubik;font-weight:900;font-size:2.2rem;min-width:52px;text-align:center}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:2px solid #7fa3bb;background:transparent;color:#fff;border-radius:12px;padding:8px 13px;font-weight:700;font-size:.9rem}
+  .seg button.on{background:#fff;color:var(--navy);border-color:#fff}
+  .res{background:#fff;color:var(--ink);border-radius:20px;padding:22px;display:grid;gap:10px}
+  .res h3{font-family:Rubik;font-weight:900;font-size:1.5rem;text-transform:uppercase}
+  .res ul{list-style:none;display:grid;gap:6px}
+  .res li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .res li b{font-family:Rubik;white-space:nowrap}
+  .res li span:last-child{color:var(--muted);white-space:nowrap}
+  .res .tot{display:flex;justify-content:space-between;font-family:Rubik;font-weight:900;font-size:1.4rem}
+  .res small{color:var(--muted)}
+
+  /* Guía de cortes */
+  .cortes{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:start}
+  .vaca{background:var(--sky);border-radius:20px;padding:14px}
+  .vaca svg{width:100%;height:auto;display:block}
+  .vaca .zn{cursor:pointer;transition:fill .15s;stroke:#fff;stroke-width:3}
+  .vaca .zn:hover{opacity:.85}
+  .vaca text{font-family:Rubik;font-weight:700;font-size:15px;fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(20,33,43,.35);stroke-width:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:.84rem;font-weight:600}
+  .chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .ficha{border:2px solid var(--navy);border-radius:20px;padding:22px;display:grid;gap:10px;position:sticky;top:86px}
+  .ficha h3{font-family:Rubik;font-weight:900;font-size:1.8rem;text-transform:uppercase;line-height:1}
+  .usos{display:flex;flex-wrap:wrap;gap:6px}
+  .usos span{background:var(--sky);color:var(--navy);border-radius:99px;padding:4px 10px;font-size:.82rem;font-weight:700}
+  .ficha .p{font-family:Rubik;font-weight:900;font-size:1.6rem;color:var(--meat)}
+  .ficha .tip{background:#fff7e8;border-radius:12px;padding:10px 12px;font-size:.92rem}
+
+  /* Reparto */
+  .zona{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .fld{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;font-size:1rem}
+  .fld:focus{outline:none;border-color:var(--navy)}
+  .zres{margin-top:12px;border-radius:14px;padding:14px 16px;font-weight:600}
+  .zres:empty{display:none}
+  .zres.ok{background:#e3f3ea;color:#17603a}
+  .zres.no{background:#fbe6e3;color:#8f2e25}
+  .zlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .zlist span{background:var(--sky);border-radius:99px;padding:5px 11px;font-size:.86rem}
+
+  /* Preguntas */
+  .faq{display:grid;gap:10px;max-width:860px}
+  .faq details{border:2px solid var(--line);border-radius:14px;padding:15px 18px}
+  .faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--meat);font-size:1.4rem;line-height:1}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{color:var(--muted);margin-top:8px}
+
+  /* Contacto */
+  #contacto{background:var(--navy);color:#fff}
+  .info3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .ic{background:var(--navy-l);border-radius:16px;padding:20px}
+  .ic b{display:block;font-family:Rubik;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+  .ic p,.ic a{color:#d7e6ef}
+  .completar{border:1px dashed #f3c77b;border-radius:4px;padding:0 5px;color:#f3d9a6;white-space:nowrap}
+  footer{background:var(--navy-d);color:#a9c0cf;padding:24px 0;font-size:.88rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bar{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);z-index:50;width:min(560px,calc(100% - 24px));background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .bar b{font-family:Rubik;font-weight:800}
+  .bar .btn.tel{color:#fff;border-color:#fff}
+
+  @media(max-width:980px){nav ul{display:none}.ofertas{grid-template-columns:repeat(2,minmax(0,1fr))}.boxes{grid-template-columns:1fr;max-width:560px}.hero .wrap,.dos,.calc,.cortes,.zona{grid-template-columns:1fr}.ficha{position:static}.info3{grid-template-columns:1fr}}
+  @media(max-width:560px){section{padding:54px 0}.ofertas{grid-template-columns:1fr}.brand small{display:none}.bar{padding:8px 8px 8px 12px}.bar .pedir{flex-wrap:nowrap}.bar .btn{padding:8px 10px;font-size:.84rem}.row{grid-template-columns:minmax(0,1fr) auto;}.row .w{grid-column:2;grid-row:1 / span 2}.row .p{grid-column:1}}
+</style>
+</head>
+<body>
+
+<header><nav class="wrap">
+  <a class="brand" href="#" aria-label="Punto Criollo, inicio"><span class="logo" data-logo="#fff"></span><span><b>Punto Criollo</b><small>Carnicería · Avícola</small></span></a>
+  <ul><li><a href="#ofertas">Ofertas</a></li><li><a href="#boxes">Boxes</a></li><li><a href="#elaborados">Elaborados</a></li><li><a href="#asado">Asado</a></li><li><a href="#cortes">Cortes</a></li><li><a href="#reparto">Reparto</a></li></ul>
+  <button type="button" class="btn sm white" data-wa="¡Hola Punto Criollo! Quiero hacer un pedido.">Pedir</button>
+</nav></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="estado" id="estado"><i></i><span>—</span></span>
+    <h1 class="tt">Tu finde<br>empieza <span>acá</span></h1>
+    <p>Carnicería y avícola en Lima 1484 esquina Magallanes. Cortes de calidad, elaborados en nuestra propia sala y boxes que te llevamos a tu casa.</p>
+    <div class="acts"><a class="btn white" href="#ofertas">Ver las ofertas</a><a class="btn" style="background:var(--navy-l)" href="#asado">Calculá tu asado</a></div>
+  </div>
+  <div class="caja" id="caja" aria-hidden="true"></div>
+</div></section>
+
+<section id="ofertas"><div class="wrap">
+  <span class="kick">Ofertas</span>
+  <h2 class="tt">Las de esta semana</h2>
+  <p class="sub">Precios especiales que cambian cada semana. Pedilas antes de que se terminen.</p>
+  <span class="vence" id="vence"></span>
+  <div class="ofertas" id="ofertasG"></div>
+  <p class="note">* Ofertas y precios de ejemplo.</p>
+</div></section>
+
+<section id="boxes"><div class="wrap">
+  <span class="kick">Boxes</span>
+  <h2 class="tt">Resolvé la semana en una caja</h2>
+  <p class="sub">Armadas en el local y listas para la heladera. Te las llevamos a tu casa en su caja de Punto Criollo.</p>
+  <div class="boxes" id="boxesG"></div>
+  <p class="note">* Contenido y precios de ejemplo.</p>
+</div></section>
+
+<section id="elaborados"><div class="wrap">
+  <span class="kick">Hecho acá</span>
+  <h2 class="tt">Elaborados y avícola</h2>
+  <p class="sub">Milanesas, churrasnesas y hamburguesas preparadas en nuestra sala de elaboración, todos los días. Y una avícola completa.</p>
+  <div class="dos">
+    <div class="lista" id="listaElab"></div>
+    <div style="display:grid;gap:20px">
+      <div class="lista" id="listaAvi"></div>
+      <div class="sala"><b class="tt" style="font-size:1.2rem">Inteligencia artesanal</b><p style="color:var(--muted)">Cortamos, empanamos y armamos todo en nuestra sala de elaboración: sabés de dónde viene lo que comés.</p></div>
+    </div>
+  </div>
+  <p class="note">* Precios por kilo de ejemplo.</p>
+</div></section>
+
+<section id="asado"><div class="wrap">
+  <span class="kick" style="color:#ff9b8f">Calculadora</span>
+  <h2 class="tt">¿Cuánto asado compro?</h2>
+  <p class="sub">Decinos cuántos son y te armamos la lista, con el total. Sin que falte ni sobre de más.</p>
+  <div class="calc">
+    <div class="ctl">
+      <div><label>Adultos</label><div class="step"><button type="button" data-s="ad" data-d="-1" aria-label="Menos adultos">−</button><b id="nAd">6</b><button type="button" data-s="ad" data-d="1" aria-label="Más adultos">+</button></div></div>
+      <div><label>Niños</label><div class="step"><button type="button" data-s="ni" data-d="-1" aria-label="Menos niños">−</button><b id="nNi">2</b><button type="button" data-s="ni" data-d="1" aria-label="Más niños">+</button></div></div>
+      <div><label>¿Cuánta hambre?</label><div class="seg" id="hambre"></div></div>
+      <div><label>Achuras</label><div class="seg" id="achuras"></div></div>
+    </div>
+    <div class="res" id="resAsado" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="cortes"><div class="wrap">
+  <span class="kick">Guía de cortes</span>
+  <h2 class="tt">¿Qué corte llevo?</h2>
+  <p class="sub">Tocá una parte de la vaca y te contamos para qué sirve, cómo cocinarla y cuánto sale.</p>
+  <div class="cortes">
+    <div class="vaca"><div id="vacaSvg"></div><div class="chips" id="cortesChips"></div></div>
+    <div class="ficha" id="ficha" aria-live="polite"></div>
+  </div>
+  <p class="note">* Precios por kilo de ejemplo.</p>
+</div></section>
+
+<section id="reparto" style="padding-top:0"><div class="wrap zona">
+  <div>
+    <span class="kick">Reparto</span>
+    <h2 class="tt">¿Llegamos a tu casa?</h2>
+    <p class="sub">Escribí tu barrio y te decimos si llegamos, qué días y cuánto sale el envío.</p>
+  </div>
+  <div>
+    <input class="fld" id="barrio" list="barrios" placeholder="Tu barrio, ej: Cordón" aria-label="Tu barrio" autocomplete="address-level3"><datalist id="barrios"></datalist>
+    <div class="zres" id="zres" aria-live="polite"></div>
+    <p class="note">Repartimos en:</p>
+    <div class="zlist" id="zlist"></div>
+    <p class="note">* Zonas, días y costos de ejemplo.</p>
+  </div>
+</div></section>
+
+<section id="preguntas" style="padding-top:0"><div class="wrap">
+  <span class="kick">Dudas</span>
+  <h2 class="tt" style="margin-bottom:22px">Preguntas frecuentes</h2>
+  <div class="faq">
+    <details><summary>¿Cómo hago un pedido?</summary><p>Escribinos por WhatsApp o llamanos con lo que necesitás. Te confirmamos el total y coordinamos la entrega o el retiro.</p></details>
+    <details><summary>¿Hacen reparto a domicilio?</summary><p>Sí, en los barrios de la zona. Fijate arriba si llegamos al tuyo, qué días y cuánto sale.</p></details>
+    <details><summary>¿Me pueden cortar la carne como la necesito?</summary><p>Sí: decinos el grosor, si lo querés en bifes, en trozo o para milanesa, y te lo preparamos.</p></details>
+    <details><summary>¿Qué medios de pago aceptan?</summary><p>[A confirmar con el local: efectivo, débito, crédito, transferencia.]</p></details>
+    <details><summary>¿Los elaborados son caseros?</summary><p>Sí. Las milanesas, churrasnesas y hamburguesas se preparan en nuestra propia sala de elaboración.</p></details>
+  </div>
+</div></section>
+
+<section id="contacto"><div class="wrap">
+  <h2 class="tt" style="margin-bottom:22px">Pasá por el local</h2>
+  <div class="info3">
+    <div class="ic"><b>📍 Dirección</b><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Lima+1484+esquina+Magallanes+Montevideo" target="_blank" rel="noopener">Lima 1484 esq. Magallanes</a><br>Montevideo</p></div>
+    <div class="ic"><b>🕗 Horario</b><p id="horario"></p></div>
+    <div class="ic"><b>📞 Contacto</b><p><a href="tel:+59824812810">2481 2810</a> · <a href="tel:+59893337718">093 337 718</a><br><a href="https://www.instagram.com/puntocriollouy/" target="_blank" rel="noopener">@puntocriollouy</a></p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span><b style="color:#fff;font-family:Rubik">PUNTO CRIOLLO</b> · Carnicería · Avícola</span><span>Lima 1484 esq. Magallanes · Montevideo</span></div></footer>
+
+<div class="bar"><span><b>¿Pedimos?</b></span><div class="pedir" id="barPedir"></div></div>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+/* ================== CONFIGURACIÓN (ejemplo) ================== */
+const CONFIG = {
+  whatsapp: "",                 // demo: en la web real va 59893337718 (093 337 718)
+  telefono: "+59824812810",     // 2481 2810
+  horario: {1:[9,14],2:[9,14],3:[9,14],4:[9,14],5:[9,14],6:[9,14]}   // lunes a sábado de 9 a 14 h
+};
+/* OFERTAS DE LA SEMANA: cambiar este bloque cada semana */
+const OFERTAS = [
+  {n:"Asado de tira", d:"Corte grueso, ideal parrilla", antes:520, ahora:449, u:"kg"},
+  {n:"Pollo entero", d:"Fresco, de la avícola", antes:229, ahora:189, u:"kg"},
+  {n:"Milanesas de nalga", d:"Empanadas en el local", antes:480, ahora:420, u:"kg"},
+  {n:"Chorizos caseros", d:"Llevando 2 kg", antes:390, ahora:339, u:"kg"}
+];
+const BOXES = [
+  {id:"mila", n:"Mila Box", d:"Para resolver las cenas", items:[["Milanesas de nalga", "1 kg"], ["Milanesas de pollo", "1 kg"], ["Pan rallado casero", "500 g"]], rinde:"Para 4 personas, 2 comidas", p:1590},
+  {id:"semanal", n:"Box semanal", d:"La heladera completa", tam:{
+     chica:{t:"Chica", items:[["Carne picada especial", "1 kg"], ["Milanesas de nalga", "1 kg"], ["Pollo (suprema)", "1 kg"], ["Churrasco", "500 g"]], rinde:"Para 2 personas, toda la semana", p:2190},
+     grande:{t:"Grande", items:[["Carne picada especial", "2 kg"], ["Milanesas de nalga", "1,5 kg"], ["Pollo (suprema)", "2 kg"], ["Churrasco", "1 kg"], ["Hamburguesas caseras", "8 u."]], rinde:"Para 4 personas, toda la semana", p:3990}}},
+  {id:"churras", n:"Churrasnesa", d:"El clásico de la casa", items:[["Churrasnesas listas para freír u hornear", "1 kg"], ["Limón y perejil", "de regalo"]], rinde:"Unas 8 a 10 unidades", p:890}
+];
+const ELABORADOS = [["Milanesa de nalga", "Empanada en el día", 480], ["Milanesa de pollo", "Suprema empanada", 390], ["Churrasnesa", "Churrasco empanado, la de la casa", 520], ["Hamburguesas caseras", "Carne seleccionada, sin conservantes", 450], ["Chorizos caseros", "Receta propia", 390]];
+const AVICOLA = [["Pollo entero", "Fresco", 229], ["Suprema", "Pechuga sin hueso", 390], ["Pata y muslo", "", 199], ["Alitas", "", 169], ["Huevos", "Maple de 30", 290, "u."]];
+const PRECIO_ASADO = {tira: 520, vacio: 560, chorizo: 390, morcilla: 290, chinchulin: 330};   // por kg (ejemplo)
+const CORTES = [
+  {id:"cogote", n:"Cogote", usos:["Guiso", "Puchero"], p:320, tip:"Mucho sabor: ideal para cocciones largas y lentas."},
+  {id:"aguja", n:"Aguja", usos:["Horno", "Guiso", "Parrilla"], p:380, tip:"Con algo de grasa: queda jugosa al horno o a la olla."},
+  {id:"paleta", n:"Paleta", usos:["Milanesa", "Horno", "Carne picada"], p:420, tip:"Pedila en bifes finos para milanesas económicas."},
+  {id:"bife-ancho", n:"Bife ancho", usos:["Parrilla", "Plancha"], p:590, tip:"Marmolado y tierno. A la parrilla, vuelta y vuelta."},
+  {id:"asado", n:"Asado de tira", usos:["Parrilla"], p:520, tip:"El rey del domingo. Fuego medio y paciencia, primero del lado del hueso."},
+  {id:"bife-angosto", n:"Bife angosto", usos:["Parrilla", "Plancha"], p:620, tip:"Tierno y con su capa de grasa. Pedilo de 3 cm."},
+  {id:"lomo", n:"Lomo", usos:["Parrilla", "Horno", "Plancha"], p:790, tip:"El corte más tierno. Sellalo fuerte y no lo pases de punto."},
+  {id:"vacio", n:"Vacío", usos:["Parrilla", "Horno"], p:560, tip:"Jugoso y con sabor. A la parrilla, lento y con la grasa hacia el fuego."},
+  {id:"matambre", n:"Matambre", usos:["Parrilla", "Arrollado", "Horno"], p:540, tip:"A la pizza o arrollado relleno: siempre gana."},
+  {id:"cuadril", n:"Cuadril", usos:["Parrilla", "Horno", "Milanesa"], p:580, tip:"Versátil: la colita es ideal para la parrilla."},
+  {id:"nalga", n:"Nalga", usos:["Milanesa", "Escalope", "Plancha"], p:540, tip:"La reina de las milanesas: magra y tierna."},
+  {id:"osobuco", n:"Osobuco", usos:["Guiso", "Puchero"], p:300, tip:"Con hueso y médula: el secreto de un buen caldo."}
+];
+const ZONAS = [["Cordón", 0, "martes a sábado"], ["Aguada", 0, "martes a sábado"], ["Centro", 60, "martes a sábado"], ["Tres Cruces", 60, "martes a sábado"], ["La Comercial", 60, "martes y jueves"], ["Goes", 60, "martes y jueves"], ["Parque Rodó", 80, "miércoles y sábado"], ["Palermo", 80, "miércoles y sábado"], ["Barrio Sur", 80, "miércoles y sábado"], ["Ciudad Vieja", 100, "miércoles y sábado"], ["Pocitos", 120, "viernes"]];
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => "$ " + Math.round(n).toLocaleString("es-UY");
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const ahoraUY = () => new Date(new Date().toLocaleString("en-US", {timeZone: "America/Montevideo"}));
+function wa(msg){
+  if (!CONFIG.whatsapp) alert("Demo: acá se abre WhatsApp con este mensaje:\n\n" + msg);
+  else window.open("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+}
+function llamar(){ location.href = "tel:" + CONFIG.telefono; }
+const pedirHTML = (msg, t = "💬 WhatsApp") => `<button type="button" class="btn wa sm" data-wa="${esc(msg)}">${t}</button><button type="button" class="btn tel sm" data-tel>📞 Llamar</button>`;
+document.addEventListener("click", e => {
+  const w = e.target.closest("[data-wa]"); if (w) return wa(w.dataset.wa);
+  if (e.target.closest("[data-tel]")) llamar();
+});
+
+/* ================== Logo (vector) ================== */
+let _u = 0;
+function logoSVG(color, fondo = "#1f4d6b"){
+  const id = "lg" + (_u++);
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Punto Criollo"><defs><path id="${id}" d="M60 60 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs>
+    <circle cx="60" cy="60" r="58" fill="${fondo}" stroke="${color}" stroke-width="2"/>
+    <text font-family="Rubik,Arial" font-weight="800" font-size="15" letter-spacing="2.2" fill="${color}"><textPath href="#${id}" startOffset="2%">PUNTO • CRIOLLO •</textPath></text>
+    <g fill="none" stroke="${color}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 50 q-8 -2 -10 -9 q8 0 13 5"/><path d="M76 50 q8 -2 10 -9 q-8 0 -13 5"/>
+      <path d="M47 48 h26 l-3 18 q-1 8 -10 10 q-9 -2 -10 -10 z"/><path d="M54 70 h12"/>
+    </g></svg>`;
+}
+$$("[data-logo]").forEach(e => e.innerHTML = logoSVG(e.dataset.logo));
+
+/* Caja de Punto Criollo (ilustración de la portada) */
+$("#caja").innerHTML = `<svg viewBox="0 0 420 340"><ellipse cx="210" cy="312" rx="170" ry="16" fill="rgba(0,0,0,.18)"/>
+  <path d="M70 120 L210 70 L350 120 L210 170 Z" fill="#d8b98c"/>
+  <path d="M70 120 L210 170 L210 305 L70 255 Z" fill="#c9a676"/>
+  <path d="M350 120 L210 170 L210 305 L350 255 Z" fill="#b99463"/>
+  <path d="M70 120 L40 160 L180 210 L210 170 Z" fill="#e3c79e"/><path d="M350 120 L380 160 L240 210 L210 170 Z" fill="#d6b88c"/>
+  <g transform="translate(232 178) skewY(-19.5) scale(.82)">${logoSVG("#1f4d6b", "#c9a676").replace("<svg", "<svg width='120' height='120'")}</g>
+  <path d="M95 210 L185 243" stroke="#1f4d6b" stroke-width="6" stroke-linecap="round"/><path d="M95 228 L160 252" stroke="#1f4d6b" stroke-width="6" stroke-linecap="round" opacity=".5"/></svg>`;
+
+/* ================== Abierto ahora + horario ================== */
+function estado(){
+  const n = ahoraUY(), d = n.getDay(), h = n.getHours() + n.getMinutes() / 60, hz = CONFIG.horario[d];
+  const abierto = hz && h >= hz[0] && h < hz[1];
+  $("#estado").classList.toggle("si", !!abierto);
+  let txt;
+  if (abierto) txt = `Abierto ahora · hasta las ${hz[1]} h`;
+  else if (hz && h < hz[0]) txt = `Hoy abrimos a las ${hz[0]} h`;
+  else { let k = 1; while (!CONFIG.horario[(d + k) % 7]) k++; txt = `Cerrado · abrimos ${k === 1 ? "mañana" : "el " + DIAS[(d + k) % 7]} a las ${CONFIG.horario[(d + k) % 7][0]} h`; }
+  $("#estado span").textContent = txt;
+  $("#horario").innerHTML = `Lunes a sábado<br>de ${CONFIG.horario[1][0]} a ${CONFIG.horario[1][1]} h · domingos cerrado`;
+}
+
+/* ================== Ofertas de la semana ================== */
+function renderOfertas(){
+  const n = ahoraUY(), hasta = new Date(n); hasta.setDate(n.getDate() + ((6 - n.getDay() + 7) % 7));
+  $("#vence").textContent = n.getDay() === 6 ? "⏳ Válidas hasta hoy sábado" : `⏳ Válidas hasta el sábado ${hasta.getDate()}/${hasta.getMonth() + 1}`;
+  $("#ofertasG").innerHTML = OFERTAS.map(o => `<article class="of"><span class="off">-${Math.round((1 - o.ahora / o.antes) * 100)}%</span>
+    <h3>${esc(o.n)}</h3><small>${esc(o.d)}</small><div class="pr"><s>${fmt(o.antes)}</s><b>${fmt(o.ahora)}</b><small>/${o.u}</small></div>
+    <div class="pedir">${pedirHTML(`¡Hola Punto Criollo! Quiero la oferta de ${o.n.toLowerCase()} (${fmt(o.ahora)}/${o.u}).`, "💬 La quiero")}</div></article>`).join("");
+}
+
+/* ================== Boxes ================== */
+const tamSel = {semanal: "chica"};
+function renderBoxes(){
+  $("#boxesG").innerHTML = BOXES.map(b => {
+    const v = b.tam ? b.tam[tamSel[b.id]] : b;
+    const nombre = b.tam ? `${b.n} ${v.t.toLowerCase()}` : b.n;
+    return `<article class="bx"><div class="top"><div><h3>${esc(b.n)}</h3><small>${esc(b.d)}</small></div>${logoSVG("#fff", "#163a52")}</div>
+      <div class="bd">${b.tam ? `<div class="tam" role="group" aria-label="Tamaño">${Object.entries(b.tam).map(([k, t]) => `<button type="button" class="${tamSel[b.id] === k ? "on" : ""}" data-b="${b.id}" data-t="${k}">${t.t}</button>`).join("")}</div>` : ""}
+      <ul>${v.items.map(([a, c]) => `<li><span>${esc(a)}</span><span>${esc(c)}</span></li>`).join("")}</ul>
+      <small style="color:var(--muted)">👥 ${esc(v.rinde)}</small>
+      <div class="pr">${fmt(v.p)} <small>la caja</small></div>
+      <div class="pedir">${pedirHTML(`¡Hola Punto Criollo! Quiero una ${nombre} (${fmt(v.p)}).`, "💬 Pedir la box")}</div></div></article>`;
+  }).join("");
+  $$("#boxesG [data-t]").forEach(b => b.onclick = () => { tamSel[b.dataset.b] = b.dataset.t; renderBoxes(); });
+}
+
+/* ================== Elaborados y avícola ================== */
+const lista = (tit, nota, items) => `<h3>${tit}<small>${nota}</small></h3>` + items.map(([n, d, p, u = "kg"]) =>
+  `<div class="row"><div><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ""}</div><span class="p">${fmt(p)}/${u}</span><button type="button" class="w" data-wa="¡Hola Punto Criollo! Quiero ${esc(n.toLowerCase())}." aria-label="Pedir ${esc(n)} por WhatsApp">💬</button></div>`).join("");
+$("#listaElab").innerHTML = lista("Elaborados", "hechos en el local", ELABORADOS);
+$("#listaAvi").innerHTML = lista("Avícola", "fresco todos los días", AVICOLA);
+
+/* ================== Calculadora de asado ================== */
+const C = {ad: 6, ni: 2, hambre: "normal", ach: ["chorizo", "morcilla"]};
+const HAMBRE = [["poca", "Poca"], ["normal", "Normal"], ["mucha", "Mucha 🔥"]];
+const ACH = [["chorizo", "Chorizo"], ["morcilla", "Morcilla"], ["chinchulin", "Chinchulines"]];
+function renderAsado(){
+  $("#nAd").textContent = C.ad; $("#nNi").textContent = C.ni;
+  $("#hambre").innerHTML = HAMBRE.map(([k, t]) => `<button type="button" class="${C.hambre === k ? "on" : ""}" data-h="${k}">${t}</button>`).join("");
+  $("#achuras").innerHTML = ACH.map(([k, t]) => `<button type="button" class="${C.ach.includes(k) ? "on" : ""}" data-a="${k}" aria-pressed="${C.ach.includes(k)}">${t}</button>`).join("");
+  $$("#hambre button").forEach(b => b.onclick = () => { C.hambre = b.dataset.h; renderAsado(); });
+  $$("#achuras button").forEach(b => b.onclick = () => { const k = b.dataset.a; C.ach = C.ach.includes(k) ? C.ach.filter(x => x !== k) : [...C.ach, k]; renderAsado(); });
+  // gramos de carne por persona: adulto 400 g (300 / 500 según hambre), niño 200 g; las achuras restan un poco de carne
+  const g = {poca: 300, normal: 400, mucha: 500}[C.hambre];
+  const carneKg = Math.max(0.5, (C.ad * g + C.ni * 200) / 1000 - (C.ach.length ? 0.05 * C.ad : 0));
+  const redondo = x => Math.round(x * 4) / 4;   // de a 250 g
+  const items = [];
+  if (C.ad + C.ni > 0){
+    items.push(["Asado de tira", redondo(carneKg * .6), "kg", PRECIO_ASADO.tira]);
+    items.push(["Vacío", redondo(carneKg * .4), "kg", PRECIO_ASADO.vacio]);
+    if (C.ach.includes("chorizo")) items.push(["Chorizos", C.ad + Math.ceil(C.ni / 2), "u.", PRECIO_ASADO.chorizo / 8]);
+    if (C.ach.includes("morcilla")) items.push(["Morcillas", Math.max(1, Math.ceil(C.ad / 2)), "u.", PRECIO_ASADO.morcilla / 6]);
+    if (C.ach.includes("chinchulin")) items.push(["Chinchulines", redondo(Math.max(.5, C.ad * .1)), "kg", PRECIO_ASADO.chinchulin]);
+  }
+  const tot = items.reduce((a, i) => a + i[1] * i[3], 0);
+  const cantTxt = i => i[2] === "kg" ? `${String(i[1]).replace(".", ",")} kg` : `${i[1]} ${i[2]}`;
+  $("#resAsado").innerHTML = items.length ? `<small>Para ${C.ad} adulto${C.ad !== 1 ? "s" : ""}${C.ni ? ` y ${C.ni} niño${C.ni !== 1 ? "s" : ""}` : ""}, llevá:</small>
+    <h3>${String(items[0][1] + items[1][1]).replace(".", ",")} kg de carne</h3>
+    <ul>${items.map(i => `<li><span>${i[0]}</span><b>${cantTxt(i)}</b><span>${fmt(i[1] * i[3])}</span></li>`).join("")}</ul>
+    <div class="tot"><span>Total aprox.</span><span>${fmt(tot)}</span></div>
+    <small>≈ ${fmt(tot / Math.max(1, C.ad + C.ni))} por persona. Calculado con ${g} g de carne por adulto y 200 g por niño.</small>
+    <div class="pedir">${pedirHTML(`¡Hola Punto Criollo! Quiero esto para un asado de ${C.ad + C.ni}:\n${items.map(i => `• ${i[0]}: ${cantTxt(i)}`).join("\n")}`, "💬 Pedir este asado")}</div>`
+    : `<h3>Sumá comensales</h3><small>Contanos cuántos son para armar la lista.</small>`;
+}
+$$(".step button").forEach(b => b.onclick = () => { const k = b.dataset.s; C[k] = Math.max(0, Math.min(60, C[k] + +b.dataset.d)); renderAsado(); });
+
+/* ================== Guía de cortes ================== */
+/* Zonas de la vaca (vista de costado, cabeza a la izquierda). Ilustración aproximada. */
+const ZN = {
+  "cogote":       ["M118 128 L168 112 L182 190 L132 200 Z", [148, 160]],
+  "aguja":        ["M168 112 L250 100 L254 160 L182 166 Z", [212, 136]],
+  "paleta":       ["M182 166 L254 160 L258 236 L190 246 Z", [222, 206]],
+  "bife-ancho":   ["M250 100 L330 96 L332 150 L254 160 Z", [290, 128]],
+  "asado":        ["M254 160 L332 150 L336 214 L258 222 Z", [296, 190]],
+  "bife-angosto": ["M330 96 L410 98 L410 134 L331 136 Z", [370, 118]],
+  "lomo":         ["M331 136 L410 134 L410 158 L332 162 Z", [370, 150]],
+  "vacio":        ["M332 162 L410 158 L412 216 L336 214 Z", [374, 190]],
+  "matambre":     ["M258 222 L336 214 L412 216 L404 246 L262 252 Z", [334, 236]],
+  "cuadril":      ["M410 98 L480 108 L486 160 L410 158 Z", [446, 132]],
+  "nalga":        ["M410 158 L486 160 L478 250 L412 244 Z", [446, 204]],
+  "osobuco":      ["M196 250 L226 248 L230 300 L200 302 Z M430 252 L462 252 L462 300 L432 300 Z", [216, 290]]
+};
+const NOMBRE_CORTO = {"bife-ancho": "B. ancho", "bife-angosto": "B. ang.", "asado": "Asado", "osobuco": "Osob."};
+let corte = "asado";
+function renderVaca(){
+  const col = id => id === corte ? "#d9483b" : "#2c6488";
+  $("#vacaSvg").innerHTML = `<svg viewBox="80 60 440 270" role="group" aria-label="Cortes de la vaca">
+    <path d="M118 128 Q92 120 86 140 Q82 168 100 178 Q112 182 120 172 Z" fill="#163a52"/>
+    <path d="M104 126 l-10 -18 l18 10 Z M120 122 l4 -20 l8 18 Z" fill="#163a52"/>
+    <path d="M480 108 Q510 120 506 170" fill="none" stroke="#163a52" stroke-width="5" stroke-linecap="round"/>
+    ${Object.entries(ZN).map(([id, [d]]) => `<path class="zn" d="${d}" fill="${col(id)}" data-c="${id}"><title>${CORTES.find(c => c.id === id).n}</title></path>`).join("")}
+    ${Object.entries(ZN).map(([id, [, [x, y]]]) => `<text x="${x}" y="${y + 5}" text-anchor="middle">${NOMBRE_CORTO[id] || CORTES.find(c => c.id === id).n}</text>`).join("")}
+  </svg>`;
+  $$("#vacaSvg .zn").forEach(z => z.onclick = () => { corte = z.dataset.c; renderVaca(); });
+  $("#cortesChips").innerHTML = CORTES.map(c => `<button type="button" class="${c.id === corte ? "on" : ""}" data-c="${c.id}" aria-pressed="${c.id === corte}">${c.n}</button>`).join("");
+  $$("#cortesChips button").forEach(b => b.onclick = () => { corte = b.dataset.c; renderVaca(); });
+  const c = CORTES.find(x => x.id === corte);
+  $("#ficha").innerHTML = `<span class="kick" style="margin:0">Corte</span><h3>${esc(c.n)}</h3><div class="usos">${c.usos.map(u => `<span>${u}</span>`).join("")}</div>
+    <div class="p">${fmt(c.p)} <small style="font-size:.9rem;color:var(--muted)">/kg</small></div><div class="tip">💡 ${esc(c.tip)}</div>
+    <div class="pedir">${pedirHTML(`¡Hola Punto Criollo! Quiero ${c.n.toLowerCase()}. ¿Cuánto me recomiendan para ...?`, "💬 Pedir este corte")}</div>`;
+}
+
+/* ================== Reparto ================== */
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+$("#barrios").innerHTML = ZONAS.map(z => `<option value="${z[0]}">`).join("");
+$("#zlist").innerHTML = ZONAS.map(z => `<span>${z[0]}</span>`).join("");
+$("#barrio").oninput = () => {
+  const v = $("#barrio").value, z = ZONAS.find(x => norm(x[0]) === norm(v)), r = $("#zres");
+  if (!v.trim()){ r.textContent = ""; r.className = "zres"; return; }
+  if (z){ r.className = "zres ok"; r.textContent = `✅ Llegamos a ${z[0]} · ${z[2]} · envío ${z[1] ? fmt(z[1]) : "gratis"}`; }
+  else if (v.trim().length > 3){ r.className = "zres no"; r.textContent = "😕 Por ahora no repartimos ahí, pero podés pasar por el local."; }
+  else { r.textContent = ""; r.className = "zres"; }
+};
+
+$("#barPedir").innerHTML = pedirHTML("¡Hola Punto Criollo! Quiero hacer un pedido.");
+estado(); setInterval(estado, 60000);
+renderOfertas(); renderBoxes(); renderAsado(); renderVaca();
+}
+</script>
+</body>
+</html>
