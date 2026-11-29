@@ -89,3 +89,23 @@ footer{padding:30px 0;color:var(--muted);font-size:.88rem;text-align:center}
 .fchip span{opacity:.55;margin-left:4px}
 .fchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .none{color:var(--muted);grid-column:1/-1;padding:30px 0;text-align:center}
+
+/* Planes */
+.planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;position:relative}
+.plan.dest{border:2px solid var(--accent);box-shadow:0 14px 34px rgba(47,91,234,.12)}
+.plan .badge{position:absolute;top:-12px;left:22px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.plan-ic{font-size:1.7rem}
+.plan h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.4rem}
+.plan .para{color:var(--muted);font-size:.94rem}
+.plan ul{list-style:none;display:grid;gap:7px;flex:1;margin:4px 0 8px;align-content:start}
+.plan li{padding-left:24px;position:relative;font-size:.94rem}
+.plan li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.plan .btn{align-self:flex-start}
+.extras-tit{font-weight:700;margin:30px 0 12px}
+.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.extra{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.extra span{font-size:1.4rem}
+.extra b{display:block}
+.extra small{color:var(--muted);font-size:.88rem}
+@media(max-width:900px){.planes,.extras{grid-template-columns:1fr}}
