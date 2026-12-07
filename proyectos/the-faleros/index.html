@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Faleros · Barbería en Cordón</title>
+<meta name="description" content="The Faleros, barbería en 18 de Julio 2042, Cordón. Servicios, precios y turnos por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f3ead8;--paper:#faf5ea;--ox:#7b1e1e;--ox-d:#5c1414;--navy:#1c2b39;--gold:#c9a227;--ink:#1d1a16;--muted:#6d6457;--line:#e2d6bf;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3,.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.01em;line-height:1.05}
+  h2{font-size:clamp(2rem,5.6vw,3.1rem);color:var(--navy)}
+  .kick{font-weight:700;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ox)}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:600px;margin-top:10px}
+  nav{background:var(--navy);color:var(--cream);position:sticky;top:0;z-index:30}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .logo{font-family:"Alfa Slab One";font-size:1.3rem;color:var(--cream);text-decoration:none}
+  .logo span{color:var(--gold)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.ox{background:var(--ox);color:#fff}
+  .btn.ox:hover{background:var(--ox-d)}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.ghost{border:2px solid var(--navy);color:var(--navy);background:none}
+  .btn.wa{background:var(--wa);color:#fff}
+  .hero{background:var(--cream);border-bottom:6px double var(--navy);padding:54px 0 60px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center}
+  .hero h1{font-size:clamp(2.8rem,8.5vw,5.6rem);color:var(--navy)}
+  .hero h1 span{color:var(--ox)}
+  .hero p{color:var(--muted);font-size:1.08rem;margin:16px 0 24px;max-width:500px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .poste{width:74px;height:300px;border-radius:37px;border:6px solid var(--navy);overflow:hidden;position:relative;background:#fff}
+  .poste::before{content:"";position:absolute;inset:-100px 0;background:repeating-linear-gradient(-45deg,var(--ox) 0 18px,#fff 18px 36px,var(--navy) 36px 54px,#fff 54px 72px);animation:gira 3s linear infinite}
+  @keyframes gira{to{transform:translateY(102px)}}
+  @media(prefers-reduced-motion:reduce){.poste::before{animation:none}}
+  @media(max-width:640px){.poste{display:none}.hero .wrap{grid-template-columns:1fr}}
+  .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-size:.92rem;color:var(--navy);font-weight:600}
+  .info span{display:flex;gap:6px;align-items:center}
+  /* Precios */
+  .precios{margin-top:26px;background:#fff;border:2px solid var(--navy);border-radius:4px;padding:10px 24px}
+  .fila{display:flex;align-items:baseline;gap:10px;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .fila:last-child{border:0}
+  .fila b{font-size:1.05rem}
+  .fila small{color:var(--muted);display:block;font-size:.85rem}
+  .fila .pts{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px);min-width:20px}
+  .fila .pr{font-family:"Alfa Slab One";color:var(--ox);font-size:1.2rem;white-space:nowrap}
+  /* Quiz */
+  #quiz{background:var(--navy);color:var(--cream)}
+  #quiz h2{color:var(--cream)}
+  #quiz .lead{color:#b8c2cc}
+  .pasos{display:flex;gap:6px;margin:24px 0 18px}
+  .pasos i{flex:1;height:5px;border-radius:3px;background:#34465a}
+  .pasos i.on{background:var(--gold)}
+  .preg h3{font-size:1.5rem;margin-bottom:16px}
+  .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.ops{grid-template-columns:1fr 1fr}}
+  .op{background:#243649;border:2px solid #34465a;border-radius:14px;padding:16px 12px;color:var(--cream);font-weight:700;text-align:center;transition:.2s}
+  .op:hover{border-color:var(--gold)}
+  .op svg{width:64px;height:76px;display:block;margin:0 auto 8px}
+  .op small{display:block;font-weight:500;color:#b8c2cc;font-size:.8rem}
+  .recs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.recs{grid-template-columns:1fr}}
+  .rec{background:var(--cream);color:var(--ink);border-radius:16px;padding:22px}
+  .rec h3{color:var(--ox);font-size:1.4rem}
+  .rec p{color:var(--muted);margin:6px 0 14px}
+  .volver{background:none;border:0;color:var(--gold);font-weight:700;margin-top:16px}
+  /* Recordatorio */
+  .rc{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:26px;align-items:center}
+  @media(max-width:760px){.rc{grid-template-columns:1fr}}
+  .rc label{display:block;font-weight:700;margin-bottom:6px}
+  .rc .f{margin-bottom:16px}
+  input[type=date],select{width:100%;border:2px solid var(--line);border-radius:8px;padding:11px 13px;background:#fff}
+  .ticket{background:#fff;border:2px dashed var(--navy);border-radius:10px;padding:26px;text-align:center}
+  .ticket .slab{font-size:2.6rem;color:var(--ox)}
+  .ticket p{color:var(--muted);margin:6px 0 16px}
+  .ticket .acc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  /* Turno */
+  .turno{background:#fff;border:2px solid var(--navy);border-radius:4px;padding:24px;margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:end}
+  @media(max-width:760px){.turno{grid-template-columns:1fr}}
+  .turno label{display:block;font-weight:700;margin-bottom:6px}
+  .horario{list-style:none;margin-top:20px;max-width:420px}
+  .horario li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px}
+  .horario li.hoy{background:var(--navy);color:var(--cream);font-weight:700}
+  footer{background:var(--navy);color:#b8c2cc;padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">The <span>Faleros</span></a><a class="btn ox" href="#turno" style="padding:8px 15px;font-size:.9rem">Turno</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Barbería · Cordón</span>
+    <h1>Corte clásico,<br><span>mano de barbero.</span></h1>
+    <p>Cortes, barba y afeitado en 18 de Julio 2042. Mirá los precios, descubrí qué corte te queda mejor y pedí tu turno sin llamar.</p>
+    <div class="ctas"><a class="btn ox" href="#turno">Pedir turno</a><a class="btn ghost" href="#quiz">¿Qué corte me queda?</a></div>
+    <div class="info"><span>📍 18 de Julio 2042</span><span id="abierto"></span></div>
+  </div>
+  <div class="poste" aria-hidden="true"></div>
+</div></header>
+
+<section id="precios"><div class="wrap">
+  <span class="kick">La carta</span>
+  <h2>Servicios y precios</h2>
+  <p class="lead">Precios de ejemplo, a confirmar con la barbería.</p>
+  <div class="precios" id="lista"></div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+  <span class="kick" style="color:var(--gold)">3 preguntas</span>
+  <h2>¿Qué corte te queda?</h2>
+  <p class="lead">Respondé rápido y te recomendamos dos cortes. Después lo afinás con el barbero.</p>
+  <div class="pasos" id="pasos"><i></i><i></i><i></i></div>
+  <div id="preg"></div>
+</div></section>
+
+<section id="recordatorio"><div class="wrap">
+  <span class="kick">Nunca más greñudo</span>
+  <h2>¿Cuándo te toca?</h2>
+  <div class="rc">
+    <div>
+      <div class="f"><label for="ult">¿Cuándo fue tu último corte?</label><input type="date" id="ult"></div>
+      <div class="f"><label for="tipo">¿Qué corte usás?</label><select id="tipo"><option value="14">Fade o degradé (cada 2 semanas)</option><option value="21" selected>Corte corto clásico (cada 3 semanas)</option><option value="35">Pelo largo o tijera (cada 5 semanas)</option><option value="10">Barba marcada (cada 10 días)</option></select></div>
+    </div>
+    <div class="ticket" id="ticket"></div>
+  </div>
+</div></section>
+
+<section id="turno" style="background:var(--cream)"><div class="wrap">
+  <span class="kick">Sin llamar</span>
+  <h2>Pedí tu turno</h2>
+  <div class="turno">
+    <div><label for="tServ">Servicio</label><select id="tServ"></select></div>
+    <div><label for="tDia">Día</label><input type="date" id="tDia"></div>
+    <div><label for="tFranja">Franja</label><select id="tFranja"><option value="a la mañana">Mañana</option><option value="al mediodía">Mediodía</option><option value="a la tarde">Tarde</option></select></div>
+    <button class="btn wa" id="pedir" style="grid-column:1/-1">Pedir turno por WhatsApp</button>
+  </div>
+  <ul class="horario" id="horario"></ul>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:var(--cream)">The Faleros</b> · 18 de Julio 2042, Cordón</span><span>Tel. 2406 7569 · <a href="https://www.instagram.com/thefaleros/" target="_blank" rel="noopener" style="color:var(--gold)">@thefaleros</a></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp: "", horario:{1:[10,20],2:[10,20],3:[10,20],4:[10,20],5:[10,20],6:[10,18]} };   // demo · horario a confirmar
+const SERV = [["Corte","Tijera o máquina, con lavado",450],["Fade / degradé","Con terminación a navaja",550],["Barba","Perfilado y toalla caliente",350],["Corte + barba","El combo de la casa",750],["Afeitado clásico","Navaja, toalla caliente y bálsamo",450],["Corte niño","Hasta 12 años",380]];
+const CORTES = {
+  "Fade alto con textura":"Volumen arriba y costados bien bajos: estiliza y suma altura.",
+  "Pompadour":"Arriba con volumen hacia atrás. Clásico de barbería que nunca falla.",
+  "Crop texturizado":"Flequillo corto y desprolijo a propósito. Fácil de peinar.",
+  "Buzz cut":"Máquina pareja, cero mantenimiento.",
+  "Side part clásico":"Raya al costado y costados prolijos. Para el trabajo y el fin de semana.",
+  "Taper con rulos":"Costados que bajan suave y los rulos libres arriba.",
+  "Corte a tijera largo":"Largo medio con capas, para quien no quiere perder pelo.",
+  "Quiff":"Flequillo levantado hacia arriba con movimiento."
+};
+const PREG = [
+  {t:"¿Qué forma tiene tu cara?", k:"cara", o:[["oval","Ovalada"],["redonda","Redonda"],["cuadrada","Cuadrada"],["alargada","Alargada"]]},
+  {t:"¿Cómo es tu pelo?", k:"pelo", o:[["lacio","Lacio"],["ondulado","Ondulado"],["rulos","Con rulos"],["poco","Poco pelo"]]},
+  {t:"¿Cuánto tiempo le dedicás a la mañana?", k:"tiempo", o:[["0","Nada","me levanto y salgo"],["5","5 minutos","un poco de cera"],["10","10 minutos o más","me gusta peinarme"],["x","Depende del día",""]]}
+];
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + n.toLocaleString("es-UY");
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"}));
+const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+$("#lista").innerHTML=SERV.map(([n,d,p])=>`<div class="fila"><div><b>${n}</b><small>${d}</small></div><span class="pts"></span><span class="pr">${pesos(p)}</span></div>`).join("");
+$("#tServ").innerHTML=SERV.map(([n])=>`<option>${n}</option>`).join("");
+$("#horario").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=CONFIG.horario[d]; return `<li class="${d===hoy.getDay()?"hoy":""}"><span>${DIAS[d]}${d===hoy.getDay()?" (hoy)":""}</span><span>${h?h[0]+" a "+h[1]+" h":"Cerrado"}</span></li>`}).join("");
+const hh=CONFIG.horario[hoy.getDay()], ah=hoy.getHours();
+$("#abierto").textContent = hh && ah>=hh[0] && ah<hh[1] ? "🟢 Abierto ahora" : "🔴 Cerrado ahora";
+
+/* Quiz */
+function cara(k){ const sh={oval:"M32 8 C52 8 58 30 56 46 C54 64 44 72 32 72 C20 72 10 64 8 46 C6 30 12 8 32 8Z",redonda:"M32 10 C52 10 58 28 58 42 C58 60 46 70 32 70 C18 70 6 60 6 42 C6 28 12 10 32 10Z",cuadrada:"M12 12 L52 12 Q56 12 56 18 L56 56 Q56 70 40 70 L24 70 Q8 70 8 56 L8 18 Q8 12 12 12Z",alargada:"M32 4 C48 4 52 24 52 40 C52 62 44 74 32 74 C20 74 12 62 12 40 C12 24 16 4 32 4Z"}[k];
+  return `<svg viewBox="0 0 64 78"><path d="${sh}" fill="#e8c4a0" stroke="#c9a227" stroke-width="2"/><circle cx="24" cy="36" r="2.5" fill="#1c2b39"/><circle cx="40" cy="36" r="2.5" fill="#1c2b39"/><path d="M26 54 q6 4 12 0" stroke="#1c2b39" stroke-width="2" fill="none"/></svg>`; }
+const resp={}; let paso=0;
+function recomendar(){
+  const r=[];
+  if(resp.pelo==="rulos") r.push("Taper con rulos");
+  if(resp.pelo==="poco") r.push("Buzz cut","Crop texturizado");
+  if(resp.cara==="redonda") r.push("Fade alto con textura","Quiff");
+  if(resp.cara==="cuadrada") r.push("Side part clásico","Crop texturizado");
+  if(resp.cara==="alargada") r.push("Corte a tijera largo","Side part clásico");
+  if(resp.cara==="oval") r.push(resp.tiempo==="10"?"Pompadour":"Crop texturizado","Fade alto con textura");
+  if(resp.tiempo==="0") r.unshift(resp.pelo==="rulos"?"Taper con rulos":"Buzz cut");
+  return [...new Set(r)].slice(0,2);
+}
+function quiz(){
+  [...$("#pasos").children].forEach((i,k)=>i.classList.toggle("on",k<=paso));
+  if(paso<3){ const p=PREG[paso];
+    $("#preg").innerHTML=`<div class="preg"><h3>${p.t}</h3><div class="ops">${p.o.map(([v,n,s])=>`<button class="op" data-v="${v}">${p.k==="cara"?cara(v):""}${n}${s!==undefined?`<small>${s||"&nbsp;"}</small>`:""}</button>`).join("")}</div>${paso?'<button class="volver" id="atras">← Atrás</button>':""}</div>`;
+    $("#preg").querySelectorAll(".op").forEach(b=>b.onclick=()=>{resp[p.k]=b.dataset.v; paso++; quiz();});
+    const a=$("#atras"); if(a) a.onclick=()=>{paso--; quiz();};
+  } else {
+    const r=recomendar();
+    $("#preg").innerHTML=`<div class="recs">${r.map(c=>`<div class="rec"><span class="kick">Te recomendamos</span><h3>${c}</h3><p>${CORTES[c]}</p><button class="btn ox" data-c="${c}">Pedir turno con este corte</button></div>`).join("")}</div><button class="volver" id="otra">↺ Volver a empezar</button>`;
+    $("#preg").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>wa(`¡Hola The Faleros! Hice el test de la web y me recomendó un ${b.dataset.c}. ¿Tienen turno esta semana?`));
+    $("#otra").onclick=()=>{paso=0; quiz();};
+  }
+}
+
+/* Recordatorio (.ics) */
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ultDef=new Date(hoy); ultDef.setDate(ultDef.getDate()-12); $("#ult").value=iso(ultDef); $("#ult").max=iso(hoy);
+function recordatorio(){
+  const v=$("#ult").value; if(!v) return;
+  const [a,m,d]=v.split("-").map(Number), prox=new Date(a,m-1,d+ +$("#tipo").value);
+  const dif=Math.round((prox-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()))/864e5);
+  $("#ticket").innerHTML=`<span class="kick">Tu próximo corte</span><div class="slab">${DIAS[prox.getDay()]} ${prox.getDate()}/${prox.getMonth()+1}</div><p>${dif>0?`Faltan ${dif} días.`:dif===0?"¡Es hoy!":`Ya te pasaste ${-dif} días 😅`}</p><div class="acc"><button class="btn navy" id="ics">Agendarlo en mi calendario</button><button class="btn ox" id="reservar">Reservar ese día</button></div>`;
+  $("#ics").onclick=()=>{
+    const f=iso(prox).replace(/-/g,""), f2=iso(new Date(prox.getFullYear(),prox.getMonth(),prox.getDate()+1)).replace(/-/g,"");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//The Faleros//ES","BEGIN:VEVENT","UID:"+Date.now()+"@thefaleros","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;VALUE=DATE:"+f,"DTEND;VALUE=DATE:"+f2,"SUMMARY:Corte en The Faleros","LOCATION:18 de Julio 2042\\, Montevideo","DESCRIPTION:Te toca el corte. Pedí turno por WhatsApp.","BEGIN:VALARM","TRIGGER:-PT9H","ACTION:DISPLAY","DESCRIPTION:Te toca el corte","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="corte-the-faleros.ics"; a.click();
+  };
+  $("#reservar").onclick=()=>wa(`¡Hola The Faleros! Quiero turno para el ${DIAS[prox.getDay()].toLowerCase()} ${prox.getDate()}/${prox.getMonth()+1}. ¿Qué horarios tienen?`);
+}
+$("#ult").oninput=recordatorio; $("#tipo").onchange=recordatorio;
+
+$("#tDia").min=iso(hoy);
+$("#pedir").onclick=()=>{const d=$("#tDia").value; if(!d){alert("Elegí el día."); return;}
+  const [a,m,dd]=d.split("-").map(Number), f=new Date(a,m-1,dd);
+  if(!CONFIG.horario[f.getDay()]){alert("Ese día la barbería está cerrada."); return;}
+  wa(`¡Hola The Faleros! Quiero un turno:\n• ${$("#tServ").value}\n• ${DIAS[f.getDay()]} ${dd}/${m}, ${$("#tFranja").value}\n¿Qué horarios tienen?`);};
+quiz(); recordatorio();
+}
+</script>
+</body>
+</html>

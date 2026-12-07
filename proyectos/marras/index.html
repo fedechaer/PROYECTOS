@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marra's · Viandas y ensaladas</title>
+<meta name="description" content="Viandas y ensaladas con planes semanales y mensuales. Armá tu bowl y tu semana.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1d3b2a;--green-l:#2d5a40;--lime:#c8e66b;--cream:#f6f3ea;--tomato:#e4572e;--ink:#17221b;--muted:#5f6b63;--line:#dfe3d6;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.02}
+  h2{font-size:clamp(2.1rem,6vw,3.4rem)}
+  .kick{display:inline-block;background:var(--lime);color:var(--green);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:4px 12px;margin-bottom:12px}
+  section{padding:72px 0}
+  .lead{color:var(--muted);max-width:620px;margin-top:10px}
+  nav{position:sticky;top:0;z-index:30;background:var(--green);color:#fff}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:14px}
+  .logo{font-family:"Bricolage Grotesque";font-weight:800;font-size:1.5rem;color:#fff;text-decoration:none}
+  .logo i{color:var(--lime);font-style:normal}
+  nav .links{display:flex;gap:20px;font-weight:600;font-size:.92rem}
+  nav .links a{color:#dfe9d8;text-decoration:none}
+  @media(max-width:720px){nav .links{display:none}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.lime{background:var(--lime);color:var(--green)}
+  .btn.dark{background:var(--green);color:#fff}
+  .btn.wa{background:var(--wa);color:#fff}
+  .hero{background:var(--green);color:#fff;padding:50px 0 80px;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;align-items:center}
+  .hero h1{font-size:clamp(2.8rem,8vw,5.4rem)}
+  .hero h1 span{color:var(--lime)}
+  .hero p{color:#cfdccb;font-size:1.1rem;margin:16px 0 26px;max-width:480px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .hero svg{width:100%;max-width:420px;margin:0 auto;display:block}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+  /* Menú semana */
+  .dias{display:flex;gap:8px;margin-top:26px;overflow-x:auto;padding-bottom:4px}
+  .dias button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700}
+  .dias button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .dias button small{display:block;font-weight:500;font-size:.72rem;opacity:.75}
+  .platos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+  @media(max-width:820px){.platos{grid-template-columns:1fr}}
+  .plato{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .plato .tipo{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tomato)}
+  .plato h3{font-size:1.3rem}
+  .plato p{color:var(--muted);font-size:.92rem;flex:1}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags span{font-size:.75rem;font-weight:600;background:var(--cream);border-radius:99px;padding:3px 9px}
+  .plato .add{align-self:flex-start;border:1.5px solid var(--green);background:none;border-radius:10px;padding:7px 14px;font-weight:700;color:var(--green)}
+  .plato .add.on{background:var(--green);color:#fff}
+  /* Bowl */
+  #bowl{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .bw{display:grid;grid-template-columns:1fr 1.1fr;gap:34px;margin-top:28px;align-items:start}
+  @media(max-width:860px){.bw{grid-template-columns:1fr}}
+  .bowlArt{position:sticky;top:80px;text-align:center}
+  @media(max-width:860px){.bowlArt{position:static}}
+  .bowlArt svg{width:100%;max-width:360px}
+  .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .macros div{background:var(--cream);border-radius:14px;padding:10px}
+  .macros b{display:block;font-family:"Bricolage Grotesque";font-size:1.5rem}
+  .macros small{color:var(--muted)}
+  .grupo{margin-bottom:20px}
+  .grupo .t{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
+  .grupo .t small{font-weight:500;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:7px}
+  .chips button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .chips button.on{border-color:var(--green);background:#eef5e4}
+  /* Planes */
+  .planes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  @media(max-width:820px){.planes{grid-template-columns:1fr}}
+  .plan{background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px;text-align:left;display:flex;flex-direction:column;gap:6px}
+  .plan.on{border-color:var(--green);box-shadow:0 10px 30px rgba(29,59,42,.12)}
+  .plan b{font-family:"Bricolage Grotesque";font-size:1.5rem}
+  .plan .p{font-size:2.2rem;font-weight:800;font-family:"Bricolage Grotesque"}
+  .plan small{color:var(--muted)}
+  .pedido{background:var(--green);color:#fff;border-radius:24px;padding:26px;margin-top:26px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+  @media(max-width:700px){.pedido{grid-template-columns:1fr}}
+  .pedido ul{list-style:none;color:#dfe9d8;font-size:.95rem}
+  .pedido .tot{font-family:"Bricolage Grotesque";font-size:2rem;color:var(--lime)}
+  footer{padding:40px 0;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#">Marra<i>'</i>s</a>
+  <div class="links"><a href="#semana">Menú de la semana</a><a href="#bowl">Armá tu bowl</a><a href="#planes">Planes</a></div>
+  <a class="btn lime" href="#planes" style="padding:8px 15px;font-size:.9rem">Pedir</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Comida real,<br><span>armada para tu semana.</span></h1>
+    <p>Ensaladas y viandas frescas con planes semanales y mensuales. Elegís lo que querés comer y nos mandás el pedido listo.</p>
+    <div class="ctas"><a class="btn lime" href="#bowl">Armá tu bowl</a><a class="btn" style="border:1.5px solid #4f7a5f;color:#fff" href="#semana">Ver el menú</a></div>
+  </div>
+  <svg viewBox="0 0 300 300" id="heroBowl" aria-hidden="true"></svg>
+</div></header>
+
+<section id="semana"><div class="wrap">
+  <span class="kick">Menú de la semana</span>
+  <h2>¿Qué comemos hoy?</h2>
+  <p class="lead">Cada día hay una ensalada, una vianda y una opción veggie. Sumá lo que quieras al pedido.</p>
+  <div class="dias" id="dias"></div>
+  <div class="platos" id="platos"></div>
+</div></section>
+
+<section id="bowl"><div class="wrap">
+  <span class="kick">Nuevo</span>
+  <h2>Armá tu bowl</h2>
+  <p class="lead">Elegí base, proteína, toppings y aderezo. Lo vas viendo armado y con los valores aproximados.</p>
+  <div class="bw">
+    <div class="bowlArt">
+      <svg viewBox="0 0 300 300" id="bowlSvg" role="img" aria-label="Tu bowl"></svg>
+      <div class="macros"><div><b id="kcal">0</b><small>kcal aprox.</small></div><div><b id="prot">0 g</b><small>proteínas</small></div><div><b id="bPrecio">$ 0</b><small>precio (ejemplo)</small></div></div>
+      <button class="btn dark" id="addBowl" style="width:100%;margin-top:12px">Sumar el bowl al pedido</button>
+    </div>
+    <div id="grupos"></div>
+  </div>
+</div></section>
+
+<section id="planes"><div class="wrap">
+  <span class="kick">Planes</span>
+  <h2>Elegí tu plan</h2>
+  <p class="lead">Cuantas más viandas, menos pagás cada una. Precios de ejemplo.</p>
+  <div class="planes" id="planesG"></div>
+  <div class="pedido">
+    <div><b style="font-family:'Bricolage Grotesque';font-size:1.3rem">Tu pedido</b><ul id="lista"><li>Todavía no sumaste nada.</li></ul></div>
+    <div style="text-align:right"><div class="tot" id="tot">$ 0</div><button class="btn wa" id="enviar" style="margin-top:8px">Enviar por WhatsApp</button></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:var(--green)">Marra's</b> · Viandas y ensaladas · Montevideo</span><a href="https://www.instagram.com/marrasalads/" target="_blank" rel="noopener" style="color:var(--green);font-weight:700">Instagram @marrasalads</a></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp: "" };   // demo
+/* MENÚ DE LA SEMANA (ejemplo): cambiar cada semana */
+const MENU = {
+  1:[["Ensalada","César de pollo","Lechuga, pollo grillé, croutones, parmesano",["Alta en proteína"]],["Vianda","Pastel de carne y boniato","Con ensalada verde",["Casero"]],["Veggie","Bowl de garbanzos","Hummus, quinoa, vegetales asados",["Vegano"]]],
+  2:[["Ensalada","Mediterránea","Tomate, pepino, aceitunas, queso feta",["Fresca"]],["Vianda","Pollo al limón","Con arroz yamaní",["Sin gluten"]],["Veggie","Tarta de zapallitos","Masa integral",["Vegetariano"]]],
+  3:[["Ensalada","Thai de carne","Carne, repollo morado, maní, salsa thai",["Picante suave"]],["Vianda","Albóndigas en salsa","Con puré rústico",["Casero"]],["Veggie","Curry de lentejas","Con arroz basmati",["Vegano"]]],
+  4:[["Ensalada","Caprese con pesto","Tomate, muzzarella, albahaca",["Vegetariano"]],["Vianda","Salmón rosado","Con vegetales al vapor",["Omega 3"]],["Veggie","Milanesa de soja","Con ensalada de hojas",["Vegano"]]],
+  5:[["Ensalada","Waldorf con pollo","Manzana, apio, nueces, pollo",["Alta en proteína"]],["Vianda","Wok de carne","Vegetales y fideos de arroz",["Sin gluten"]],["Veggie","Lasaña de vegetales","Ricota y espinaca",["Vegetariano"]]]
+};
+const PRECIO_PLATO = 390;
+const GRUPOS = [
+  {k:"base", t:"Base", max:1, items:[["Mix de verdes",25,1,"#7fb35a"],["Quinoa",120,4,"#e9d6a6"],["Arroz yamaní",150,3,"#c9a774"],["Fideos integrales",170,6,"#e0b96a"]]},
+  {k:"prot", t:"Proteína", max:1, items:[["Pollo grillé",165,31,"#e6b98a"],["Carne magra",190,26,"#8a4b38"],["Salmón",200,22,"#f08a6a"],["Garbanzos",130,7,"#d8b36a"],["Tofu",95,10,"#f1e9d2"],["Huevo",78,6,"#ffd54a"]]},
+  {k:"top", t:"Toppings", max:4, items:[["Tomate cherry",15,1,"#e4572e"],["Palta",80,1,"#6c9a3c"],["Choclo",45,2,"#f6c945"],["Zanahoria",20,0,"#f08a24"],["Repollo morado",12,1,"#7d3c98"],["Pepino",8,0,"#9bd07a"],["Queso feta",75,4,"#f7f4ea"],["Semillas",55,2,"#8b6b47"]]},
+  {k:"ader", t:"Aderezo", max:1, items:[["Limón y oliva",60,0,"#e9e37a"],["Yogur y menta",35,2,"#eef3e8"],["Mostaza y miel",50,0,"#d9a429"],["Sin aderezo",0,0,"#ffffff"]]}
+];
+const PLANES = [{n:"Semanal", c:5, p:1850, d:"5 viandas, una por día"},{n:"Doble semanal", c:10, p:3500, d:"Almuerzo y cena o para dos"},{n:"Mensual", c:20, p:6600, d:"Todo el mes resuelto"}];
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + n.toLocaleString("es-UY");
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"}));
+const NOMBRES = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+let dia = hoy.getDay()>=1 && hoy.getDay()<=5 ? hoy.getDay() : 1;
+const pedido = []; let plan = null;
+const sel = {base:new Set(["Mix de verdes"]), prot:new Set(["Pollo grillé"]), top:new Set(["Tomate cherry","Palta","Choclo"]), ader:new Set(["Limón y oliva"])};
+
+function dias(){
+  $("#dias").innerHTML=[1,2,3,4,5].map(d=>`<button class="${d===dia?"on":""}" data-d="${d}">${NOMBRES[d]}${d===hoy.getDay()?"<small>hoy</small>":"<small>&nbsp;</small>"}</button>`).join("");
+  $("#platos").innerHTML=MENU[dia].map(([tipo,n,d,tags])=>{const id=NOMBRES[dia]+" · "+n; const on=pedido.some(p=>p.n===id);
+    return `<div class="plato"><span class="tipo">${tipo}</span><h3>${n}</h3><p>${d}</p><div class="tags">${tags.map(t=>`<span>${t}</span>`).join("")}</div><button class="add ${on?"on":""}" data-n="${id}">${on?"✓ En el pedido":"+ Sumar "+pesos(PRECIO_PLATO)}</button></div>`}).join("");
+}
+$("#dias").onclick=e=>{const b=e.target.closest("button"); if(b){dia=+b.dataset.d; dias();}};
+$("#platos").onclick=e=>{const b=e.target.closest(".add"); if(!b) return; const i=pedido.findIndex(p=>p.n===b.dataset.n); i>=0?pedido.splice(i,1):pedido.push({n:b.dataset.n,p:PRECIO_PLATO}); dias(); total();};
+
+function bowlSVG(s){
+  const elegidos=[]; GRUPOS.forEach(g=>g.items.forEach(it=>{ if(s[g.k].has(it[0]) && g.k!=="ader") elegidos.push({g:g.k,n:it[0],c:it[3]}); }));
+  let out=`<ellipse cx="150" cy="168" rx="138" ry="130" fill="#c3d0b6" opacity=".35"/><circle cx="150" cy="150" r="130" fill="#fff" stroke="#e3e7da" stroke-width="10"/><circle cx="150" cy="150" r="112" fill="#f3efe4"/>`;
+  const base=elegidos.filter(e=>e.g==="base"), resto=elegidos.filter(e=>e.g!=="base");
+  if(base[0]) out+=`<circle cx="150" cy="150" r="112" fill="${base[0].c}" opacity=".55"/>`;
+  const n=resto.length;
+  resto.forEach((e,i)=>{ const a0=i/n*2*Math.PI-Math.PI/2, a1=(i+1)/n*2*Math.PI-Math.PI/2, R=104;
+    const p=n===1?`<circle cx="150" cy="150" r="70" fill="${e.c}"/>`:`<path d="M150 150 L${150+R*Math.cos(a0)} ${150+R*Math.sin(a0)} A${R} ${R} 0 0 1 ${150+R*Math.cos(a1)} ${150+R*Math.sin(a1)}Z" fill="${e.c}" stroke="#fff" stroke-width="3"/>`;
+    out+=p; const am=(a0+a1)/2;
+    for(let k=0;k<5;k++){const rr=35+((k*23+i*7)%55), aa=am+((k%3)-1)*(0.5/Math.max(1,n/3)); out+=`<circle cx="${150+rr*Math.cos(aa)}" cy="${150+rr*Math.sin(aa)}" r="${4+(k%3)}" fill="#fff" opacity=".28"/>`}
+  });
+  const ad=[...s.ader][0]; if(ad && ad!=="Sin aderezo") out+=`<path d="M100 120 q25 -20 50 0 t50 0 M95 175 q30 18 60 0 t50 0" fill="none" stroke="${GRUPOS[3].items.find(i=>i[0]===ad)[3]}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+  return out;
+}
+function grupos(){
+  $("#grupos").innerHTML=GRUPOS.map(g=>`<div class="grupo"><div class="t">${g.t}<small>${g.max>1?"hasta "+g.max:"elegí 1"}</small></div><div class="chips" data-k="${g.k}">${g.items.map(it=>`<button class="${sel[g.k].has(it[0])?"on":""}" data-n="${it[0]}"><i style="background:${it[3]};border:1px solid #ddd"></i>${it[0]}</button>`).join("")}</div></div>`).join("");
+}
+function bowlPrecio(){ return 290 + (sel.prot.has("Salmón")?120:sel.prot.size?60:0) + Math.max(0,sel.top.size-3)*40; }
+function bowl(){
+  let kcal=0, prot=0; GRUPOS.forEach(g=>g.items.forEach(it=>{ if(sel[g.k].has(it[0])){kcal+=it[1]; prot+=it[2];} }));
+  $("#bowlSvg").innerHTML=bowlSVG(sel); $("#kcal").textContent=kcal; $("#prot").textContent=prot+" g"; $("#bPrecio").textContent=pesos(bowlPrecio());
+}
+$("#grupos").onclick=e=>{const b=e.target.closest("button"); if(!b) return; const k=b.parentElement.dataset.k, g=GRUPOS.find(x=>x.k===k), n=b.dataset.n, s=sel[k];
+  if(g.max===1){s.clear(); s.add(n);} else if(s.has(n)) s.delete(n); else if(s.size<g.max) s.add(n); else {alert("Podés elegir hasta "+g.max+" toppings."); return;}
+  grupos(); bowl();};
+$("#addBowl").onclick=()=>{const desc=[...sel.base,...sel.prot,...sel.top].join(", ")+" · "+[...sel.ader][0]; pedido.push({n:"Bowl: "+desc,p:bowlPrecio()}); total(); $("#addBowl").textContent="✓ Sumado. ¿Otro?"; setTimeout(()=>$("#addBowl").textContent="Sumar el bowl al pedido",1600);};
+
+function planes(){ $("#planesG").innerHTML=PLANES.map((p,i)=>`<button class="plan ${plan===i?"on":""}" data-i="${i}"><b>${p.n}</b><small>${p.d}</small><span class="p">${pesos(p.p)}</span><small>${pesos(Math.round(p.p/p.c))} cada vianda${i?` · ahorrás ${pesos(PRECIO_PLATO*p.c-p.p)}`:""}</small></button>`).join(""); }
+$("#planesG").onclick=e=>{const b=e.target.closest(".plan"); if(!b) return; plan = plan===+b.dataset.i?null:+b.dataset.i; planes(); total();};
+function total(){
+  const items=[...pedido]; if(plan!==null) items.unshift({n:"Plan "+PLANES[plan].n+" ("+PLANES[plan].c+" viandas)",p:PLANES[plan].p});
+  $("#lista").innerHTML=items.length?items.map(i=>`<li>• ${i.n} — ${pesos(i.p)}</li>`).join(""):"<li>Todavía no sumaste nada.</li>";
+  $("#tot").textContent=pesos(items.reduce((a,i)=>a+i.p,0)); return items;
+}
+$("#enviar").onclick=()=>{const it=total(); if(!it.length){alert("Sumá algún plato, un bowl o un plan."); return;}
+  wa("¡Hola Marra's! Quiero hacer este pedido:\n"+it.map(i=>"• "+i.n).join("\n")+"\nTotal: "+$("#tot").textContent+"\n¿Cómo coordinamos la entrega?");};
+$("#heroBowl").innerHTML=bowlSVG({base:new Set(["Quinoa"]),prot:new Set(["Salmón"]),top:new Set(["Palta","Tomate cherry","Repollo morado","Choclo"]),ader:new Set(["Yogur y menta"])});
+dias(); grupos(); bowl(); planes(); total();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Peluquería Bruno · Germán Barbato 1392</title>
+<meta name="description" content="Peluquería Bruno, Germán Barbato 1392, Centro. Pedí hora sin esperar y mirá cuándo hay menos gente.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1f3d2b;--green-2:#2b5239;--cream:#f5efe3;--paper:#fbf8f2;--brass:#b8873b;--ink:#1b211d;--muted:#66706a;--line:#e3dccd;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05}
+  h2{font-size:clamp(2rem,5.5vw,3rem);color:var(--green)}
+  .kick{color:var(--brass);font-weight:700;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:620px;margin-top:10px}
+  nav{background:var(--green);color:var(--cream);position:sticky;top:0;z-index:30}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"Playfair Display";font-weight:900;font-size:1.35rem;color:var(--cream);text-decoration:none}
+  .logo small{display:block;font-family:Inter;font-weight:600;font-size:.62rem;letter-spacing:.3em;color:var(--brass);margin-top:-2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:6px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.brass{background:var(--brass);color:#fff}
+  .btn.green{background:var(--green);color:#fff}
+  .btn.line{border:1.5px solid var(--green);color:var(--green);background:none}
+  .btn.wa{background:var(--wa);color:#fff}
+  .hero{background:var(--green);color:var(--cream);padding:60px 0 70px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:40px solid rgba(184,135,59,.15)}
+  .hero h1{font-size:clamp(2.6rem,7.5vw,4.8rem);max-width:720px;position:relative;z-index:1}
+  .hero h1 em{color:var(--brass)}
+  .hero p{color:#cbd6ce;font-size:1.08rem;margin:16px 0 26px;max-width:520px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .hero .ctas .line{border-color:#557a63;color:var(--cream)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .chips span{border:1px solid #3d6149;border-radius:99px;padding:6px 14px;font-size:.88rem;color:#dfe7e1}
+  /* Mapa de demanda */
+  .mapa{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
+  .grid{display:grid;grid-template-columns:44px repeat(6,minmax(44px,1fr));gap:5px;min-width:360px}
+  .grid .h{font-size:.75rem;color:var(--muted);font-weight:600;display:flex;align-items:center}
+  .grid .d{font-size:.8rem;font-weight:700;text-align:center;color:var(--green)}
+  .cel{height:30px;border-radius:6px;border:0;font-size:.7rem;font-weight:700;color:transparent;transition:.15s}
+  .cel:hover{outline:2px solid var(--ink);color:#fff}
+  .cel.n0{background:#d7ead9}.cel.n1{background:#a9d1ae}.cel.n2{background:#e9c98f}.cel.n3{background:#d88a5d}.cel.n4{background:#b44a35}
+  .cel.cerr{background:repeating-linear-gradient(45deg,#f1ede4 0 4px,#fff 4px 8px);cursor:default}
+  .ley{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.82rem;color:var(--muted);align-items:center}
+  .ley i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+  .tip{background:var(--cream);border-left:4px solid var(--brass);padding:14px 16px;border-radius:0 12px 12px 0;margin-top:16px}
+  /* Pedir hora */
+  #hora{background:var(--cream)}
+  .ph{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.ph{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+  .tdias{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+  .tdias button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;text-align:center;min-width:58px}
+  .tdias button small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+  .tdias button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .tdias button.on small{color:#cbd6ce}
+  .horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:14px}
+  .horas button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 0;font-weight:600}
+  .horas button.on{background:var(--brass);color:#fff;border-color:var(--brass)}
+  .horas button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+  label{display:block;font-weight:700;margin:0 0 6px}
+  input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff;margin-bottom:14px}
+  .conf{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted);margin:4px 0 14px}
+  .conf input{margin-top:4px;accent-color:var(--green)}
+  /* Precios */
+  .precios{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:22px}
+  @media(max-width:700px){.precios{grid-template-columns:1fr}}
+  .precios div{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .precios b{font-family:"Playfair Display";color:var(--green);font-size:1.15rem;white-space:nowrap}
+  .ubic{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+  @media(max-width:700px){.ubic{grid-template-columns:1fr}}
+  footer{background:var(--green);color:#cbd6ce;padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">Bruno<small>PELUQUERÍA</small></a><a class="btn brass" href="#hora" style="padding:8px 15px;font-size:.9rem">Pedir hora</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="kick">Centro · Germán Barbato 1392</span>
+  <h1>Hay mucha demanda. <em>Pedí hora</em> y venís a la fija.</h1>
+  <p>Mirá qué días y horarios están más tranquilos, elegí tu hora y confirmala por mensaje. Si no podés venir, avisás con un toque.</p>
+  <div class="ctas"><a class="btn brass" href="#hora">Pedir hora</a><a class="btn line" href="#demanda">¿Cuándo hay menos gente?</a></div>
+  <div class="chips"><span>253 reseñas en Google</span><span id="abierto"></span><span>Tel. 2908 5326</span></div>
+</div></header>
+
+<section id="demanda"><div class="wrap">
+  <span class="kick">Mapa de demanda</span>
+  <h2>¿Cuándo hay menos espera?</h2>
+  <p class="lead">Cuanto más verde, más tranquilo. Tocá un horario para pedir hora ahí. Datos de ejemplo: en la web real salen de la agenda.</p>
+  <div class="mapa"><div class="grid" id="grid"></div>
+    <div class="ley"><span><i style="background:#d7ead9"></i>Tranquilo</span><span><i style="background:#e9c98f"></i>Normal</span><span><i style="background:#b44a35"></i>Lleno</span></div></div>
+  <div class="tip" id="tip"></div>
+</div></section>
+
+<section id="hora"><div class="wrap">
+  <span class="kick">Pedir hora</span>
+  <h2>Reservá tu lugar</h2>
+  <div class="ph">
+    <div class="card"><div class="tdias" id="tdias"></div><div class="horas" id="horas"></div></div>
+    <div class="card">
+      <label for="serv">Servicio</label><select id="serv"></select>
+      <label for="nom">Tu nombre</label><input type="text" id="nom" placeholder="Ej: Martín">
+      <div class="conf"><input type="checkbox" id="aviso" checked><label for="aviso" style="font-weight:500;margin:0">Quiero que me recuerden el turno el día antes</label></div>
+      <div id="resumen" style="font-weight:700;margin-bottom:12px;color:var(--green)">Elegí día y hora.</div>
+      <button class="btn wa" id="pedir" style="width:100%">Confirmar por WhatsApp</button>
+      <a class="btn line" id="llamar" style="width:100%;margin-top:8px">O llamá al 2908 5326</a>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:12px">¿No podés venir? <a href="#" id="cancelar" style="color:var(--green);font-weight:700">Avisá acá</a> y liberamos el lugar para otro.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="precios"><div class="wrap">
+  <span class="kick">Servicios</span>
+  <h2>Precios</h2>
+  <p class="lead">Precios de ejemplo, a confirmar.</p>
+  <div class="precios" id="plist"></div>
+  <div class="ubic">
+    <div class="card"><h3 style="color:var(--green)">Dónde estamos</h3><p style="color:var(--muted);margin:6px 0 12px">Germán Barbato 1392, Centro, Montevideo.</p><a class="btn green" href="https://maps.google.com/?q=Germ%C3%A1n+Barbato+1392,+Montevideo" target="_blank" rel="noopener">Cómo llegar ↗</a></div>
+    <div class="card"><h3 style="color:var(--green)">Horario</h3><p style="color:var(--muted);margin-top:6px" id="horTxt"></p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:var(--cream)">Peluquería Bruno</b> · Germán Barbato 1392</span><span>Tel. 2908 5326</span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"", telefono:"+59829085326", horario:{1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,14]} };  // demo · horario a confirmar
+const SERV = [["Corte de pelo",400],["Corte + barba",650],["Barba",300],["Corte niño",350],["Afeitado",380],["Lavado y peinado",250]];
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + n.toLocaleString("es-UY");
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"}));
+const NOM=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"], LARGO=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const mezcla = x => { x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); return (x ^ (x >>> 16)) >>> 0; };
+/* Demanda de ejemplo: más gente al mediodía, a la salida del trabajo y los sábados */
+function demanda(dia,h){ let n=1; if(h>=12&&h<14) n+=1; if(h>=17) n+=2; if(dia===6) n+=1; if(dia===1||dia===2) n-=1; if(h<10) n-=1; n+= (mezcla(dia*31+h)%3)-1; return Math.max(0,Math.min(4,n)); }
+const HORAS=[9,10,11,12,13,14,15,16,17,18];
+$("#grid").innerHTML='<span></span>'+[1,2,3,4,5,6].map(d=>`<span class="d">${NOM[d]}</span>`).join("")+HORAS.map(h=>`<span class="h">${h} h</span>`+[1,2,3,4,5,6].map(d=>{const hr=CONFIG.horario[d]; if(h<hr[0]||h>=hr[1]) return `<span class="cel cerr" title="Cerrado"></span>`; const n=demanda(d,h); return `<button class="cel n${n}" data-d="${d}" data-h="${h}" title="${LARGO[d]} ${h} h">${h}h</button>`}).join("")).join("");
+let mejor=null; [1,2,3,4,5,6].forEach(d=>HORAS.forEach(h=>{const hr=CONFIG.horario[d]; if(h>=hr[0]&&h<hr[1]){const n=demanda(d,h); if(!mejor||n<mejor.n) mejor={d,h,n};}}));
+$("#tip").innerHTML=`<b>Dato:</b> el momento más tranquilo suele ser el <b>${LARGO[mejor.d]} a las ${mejor.h} h</b>. Al mediodía y después de las 17 h es cuando más se llena.`;
+
+/* Pedir hora */
+const dias=[]; for(let i=0;dias.length<8;i++){const d=new Date(hoy); d.setDate(d.getDate()+i); if(CONFIG.horario[d.getDay()]) dias.push(d);}
+let di=0, hora=null;
+function render(){
+  $("#tdias").innerHTML=dias.map((d,i)=>`<button class="${di===i?"on":""}" data-i="${i}">${d.toDateString()===hoy.toDateString()?"Hoy":NOM[d.getDay()]}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`).join("");
+  const d=dias[di], [a,b]=CONFIG.horario[d.getDay()], hs=[];
+  for(let h=a;h<b;h++) for(const m of [0,30]){ const ocup = mezcla(d.getDate()*131+h*17+m)%10 < 3+demanda(d.getDay(),h); const pasado = d.toDateString()===hoy.toDateString() && (h*60+m <= hoy.getHours()*60+hoy.getMinutes()); const k=h+":"+String(m).padStart(2,"0"); hs.push(`<button ${ocup||pasado?"disabled":""} class="${hora===k?"on":""}" data-h="${k}">${k}</button>`); }
+  $("#horas").innerHTML=hs.join("");
+  const s=SERV[$("#serv").selectedIndex||0];
+  $("#resumen").textContent = hora ? `${LARGO[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} a las ${hora} · ${s[0]} · ${pesos(s[1])}` : "Elegí día y hora.";
+}
+$("#serv").innerHTML=SERV.map(([n,p])=>`<option>${n} · ${pesos(p)}</option>`).join("");
+$("#serv").onchange=render;
+$("#tdias").onclick=e=>{const b=e.target.closest("button"); if(b){di=+b.dataset.i; hora=null; render();}};
+$("#horas").onclick=e=>{const b=e.target.closest("button"); if(b&&!b.disabled){hora=b.dataset.h; render();}};
+$("#grid").onclick=e=>{const b=e.target.closest(".cel[data-d]"); if(!b) return; const i=dias.findIndex(d=>d.getDay()===+b.dataset.d); if(i<0) return; di=i; hora=null; render();
+  const btn=[...$("#horas").children].find(x=>x.dataset.h.startsWith(b.dataset.h+":")&&!x.disabled); if(btn){hora=btn.dataset.h; render();} location.hash="hora";};
+$("#pedir").onclick=()=>{
+  if(!hora){alert("Elegí día y hora."); return;}
+  const n=$("#nom").value.trim(); if(!n){alert("Decinos tu nombre."); $("#nom").focus(); return;}
+  const d=dias[di];
+  wa(`¡Hola Peluquería Bruno! Soy ${n}. Quiero pedir hora:\n• ${SERV[$("#serv").selectedIndex][0]}\n• ${LARGO[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} a las ${hora}${$("#aviso").checked?"\n• Me avisan el día antes, por favor":""}\n¿Me la confirman?`);
+};
+$("#cancelar").onclick=e=>{e.preventDefault(); wa("¡Hola Peluquería Bruno! Tenía hora pero no voy a poder ir. Les aviso para que liberen el lugar. ¡Gracias!");};
+$("#llamar").href="tel:"+CONFIG.telefono;
+$("#plist").innerHTML=SERV.map(([n,p])=>`<div><span>${n}</span><b>${pesos(p)}</b></div>`).join("");
+$("#horTxt").textContent="Lunes a viernes de 9 a 19 h · Sábados de 9 a 14 h (a confirmar)";
+const h=CONFIG.horario[hoy.getDay()], ah=hoy.getHours();
+$("#abierto").textContent = h && ah>=h[0] && ah<h[1] ? "● Abierto ahora" : "● Cerrado ahora";
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Veterinaria Rivera · Gral. Rivera 2840</title>
+<meta name="description" content="Veterinaria Rivera, Gral. Rivera 2840, Montevideo. Consultas, vacunas, urgencias y turnos por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0f766e;--teal-d:#0b5953;--mint:#d5f5ee;--sky:#f2fbf9;--coral:#f0614f;--amber:#f2a516;--ok:#1f9d55;--ink:#122624;--muted:#5a6d6b;--line:#d8e7e4;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+  h2{font-size:clamp(2rem,5.5vw,3rem)}
+  .kick{color:var(--teal);font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:640px;margin-top:10px}
+  nav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .logo{display:flex;align-items:center;gap:9px;font-family:Outfit;font-weight:800;font-size:1.2rem;color:var(--teal);text-decoration:none}
+  .logo svg{width:32px;height:32px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.coral{background:var(--coral);color:#fff}
+  .btn.wa{background:var(--wa);color:#fff}
+  .btn.line{border:1.5px solid var(--line);color:var(--teal);background:#fff}
+  .hero{background:linear-gradient(180deg,var(--sky),#fff);padding:50px 0 40px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center}
+  .hero h1{font-size:clamp(2.5rem,7vw,4.2rem)}
+  .hero h1 span{color:var(--teal)}
+  .hero p{color:var(--muted);font-size:1.08rem;margin:14px 0 24px;max-width:480px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .estado{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.9rem;margin-bottom:16px}
+  .estado i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+  .estado.abierto i{background:var(--ok);box-shadow:0 0 0 4px #d5f2e1}
+  .hero svg{width:100%;max-width:420px;display:block;margin:0 auto}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+  /* Datos oficiales */
+  .datos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  @media(max-width:760px){.datos{grid-template-columns:1fr}}
+  .dato{border:1.5px solid var(--line);border-radius:18px;padding:20px;background:#fff}
+  .dato small{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:.72rem;letter-spacing:.1em}
+  .dato b{display:block;font-family:Outfit;font-size:1.35rem;margin:4px 0 8px}
+  .dato a{color:var(--teal);font-weight:700;text-decoration:none}
+  .sello{display:flex;gap:10px;align-items:center;background:var(--mint);border-radius:14px;padding:12px 16px;margin-top:14px;font-size:.92rem;color:var(--teal-d)}
+  /* Triage */
+  #urgencia{background:var(--sky)}
+  .tri{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.tri{grid-template-columns:1fr}}
+  .sintomas{display:grid;gap:8px}
+  .sint{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-weight:600}
+  .sint .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;color:#fff;font-size:.8rem}
+  .sint.on{border-color:var(--teal)}
+  .sint.on .ck{background:var(--teal);border-color:var(--teal)}
+  .resultado{border-radius:22px;padding:24px;background:#fff;border:2px solid var(--line);position:sticky;top:80px}
+  @media(max-width:860px){.resultado{position:static}}
+  .resultado .luz{display:flex;gap:8px;margin-bottom:14px}
+  .resultado .luz i{width:26px;height:26px;border-radius:50%;background:#e6eceb}
+  .resultado.rojo{border-color:var(--coral)} .resultado.rojo .luz i:nth-child(1){background:var(--coral)}
+  .resultado.ambar{border-color:var(--amber)} .resultado.ambar .luz i:nth-child(2){background:var(--amber)}
+  .resultado.verde{border-color:var(--ok)} .resultado.verde .luz i:nth-child(3){background:var(--ok)}
+  .resultado h3{font-size:1.6rem}
+  .resultado p{color:var(--muted);margin:8px 0 16px}
+  .aviso{font-size:.8rem;color:var(--muted);margin-top:12px}
+  /* Servicios */
+  .serv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:26px}
+  .sv{border:1px solid var(--line);border-radius:18px;padding:20px}
+  .sv .ic{width:44px;height:44px;border-radius:12px;background:var(--mint);display:grid;place-items:center;margin-bottom:10px}
+  .sv p{color:var(--muted);font-size:.92rem}
+  /* Vacunas */
+  .vac{display:grid;grid-template-columns:1fr 1.4fr;gap:26px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.vac{grid-template-columns:1fr}}
+  .form label{display:block;font-weight:700;margin:0 0 6px}
+  .form .f{margin-bottom:16px}
+  input[type=date],input[type=text],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700}
+  .seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .linea{list-style:none;position:relative;padding-left:26px}
+  .linea::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .linea li{position:relative;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .linea li::before{content:"";position:absolute;left:-24px;top:16px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+  .linea li.hecha{opacity:.55}
+  .linea li.hecha::before{background:var(--ok);border-color:var(--ok)}
+  .linea li.prox{border-color:var(--teal);box-shadow:0 6px 20px rgba(15,118,110,.12)}
+  .linea li.prox::before{border-color:var(--teal);background:var(--mint)}
+  .linea b{display:block}
+  .linea small{color:var(--muted)}
+  .vacio{color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+  /* Turno */
+  .turno{background:var(--teal);color:#fff;border-radius:26px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.turno{grid-template-columns:1fr}}
+  .turno label{color:#cdeee8;font-weight:600;font-size:.88rem;display:block;margin-bottom:5px}
+  .turno input,.turno select{border-color:transparent}
+  .turno .full{grid-column:1/-1}
+  footer{background:var(--ink);color:#a6bcb8;padding:36px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0f766e"/><g fill="#fff"><ellipse cx="16" cy="20" rx="6" ry="5"/><circle cx="9.5" cy="13" r="2.6"/><circle cx="13.5" cy="9.5" r="2.6"/><circle cx="18.5" cy="9.5" r="2.6"/><circle cx="22.5" cy="13" r="2.6"/></g></svg>Veterinaria Rivera</a>
+  <a class="btn coral" id="navLlamar" style="padding:9px 15px;font-size:.9rem">Llamar</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="estado" id="estado"><i></i><span>…</span></div>
+    <h1>Cuidamos a tu mascota <span>como a la familia.</span></h1>
+    <p>Consultas, vacunas, cirugías y urgencias en Gral. Rivera 2840. Toda la información correcta en un solo lugar.</p>
+    <div class="ctas"><a class="btn coral" href="#urgencia">¿Es una urgencia?</a><a class="btn teal" href="#turno">Pedir turno</a></div>
+  </div>
+  <svg viewBox="0 0 400 320" aria-hidden="true">
+    <circle cx="200" cy="170" r="140" fill="#d5f5ee"/>
+    <g transform="translate(110 110)"><ellipse cx="60" cy="150" rx="70" ry="12" fill="#bfe7df"/><path d="M20 150 Q10 90 40 70 L80 70 Q110 90 100 150Z" fill="#e8a25e"/><circle cx="60" cy="52" r="42" fill="#e8a25e"/><path d="M22 30 Q10 70 28 80 Q40 50 34 28Z" fill="#a8652f"/><path d="M98 30 Q110 70 92 80 Q80 50 86 28Z" fill="#a8652f"/><circle cx="46" cy="48" r="5" fill="#122624"/><circle cx="74" cy="48" r="5" fill="#122624"/><ellipse cx="60" cy="64" rx="9" ry="6" fill="#122624"/><path d="M50 76 q10 8 20 0" stroke="#122624" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(205 150)"><ellipse cx="50" cy="112" rx="56" ry="10" fill="#bfe7df"/><path d="M14 112 Q8 60 30 50 L70 50 Q92 60 86 112Z" fill="#7f8a99"/><circle cx="50" cy="38" r="32" fill="#7f8a99"/><path d="M22 22 L26 -6 L44 12Z M78 22 L74 -6 L56 12Z" fill="#7f8a99"/><circle cx="39" cy="36" r="4" fill="#d5f542"/><circle cx="61" cy="36" r="4" fill="#d5f542"/><path d="M46 48 L54 48 L50 53Z" fill="#f0a3a3"/><path d="M86 100 q30 -10 20 -50" stroke="#7f8a99" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(300 60)"><rect x="-6" y="-20" width="12" height="40" rx="3" fill="#f0614f"/><rect x="-20" y="-6" width="40" height="12" rx="3" fill="#f0614f"/></g>
+  </svg>
+</div></header>
+
+<section id="datos" style="padding-top:30px"><div class="wrap">
+  <span class="kick">Información oficial</span>
+  <h2>Dónde y cuándo</h2>
+  <p class="lead">En internet aparecen direcciones y teléfonos distintos para la veterinaria. Estos son los datos correctos.</p>
+  <div class="datos">
+    <div class="dato"><small>Dirección</small><b>Gral. Rivera 2840</b><a href="https://maps.google.com/?q=Gral.+Rivera+2840,+Montevideo" target="_blank" rel="noopener">Cómo llegar ↗</a></div>
+    <div class="dato"><small>Teléfono</small><b id="telTxt"></b><a id="telLink">Llamar ahora</a></div>
+    <div class="dato"><small>Horario</small><b id="horTxt"></b><span style="color:var(--muted);font-size:.9rem">Urgencias: horario a confirmar</span></div>
+  </div>
+  <div class="sello"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#0f766e"/><path d="M5.5 10.5l3 3 6-6" stroke="#fff" stroke-width="2.2" fill="none"/></svg>Una sola fuente oficial: si en otro sitio ves datos distintos, vale lo que dice esta web.</div>
+</div></section>
+
+<section id="urgencia"><div class="wrap">
+  <span class="kick">Orientación rápida</span>
+  <h2>¿Es una urgencia?</h2>
+  <p class="lead">Marcá lo que le está pasando a tu mascota y te decimos qué conviene hacer.</p>
+  <div class="tri">
+    <div class="sintomas" id="sintomas"></div>
+    <div class="resultado" id="resultado"></div>
+  </div>
+</div></section>
+
+<section id="servicios"><div class="wrap">
+  <span class="kick">Servicios</span>
+  <h2>Qué hacemos</h2>
+  <div class="serv" id="serv"></div>
+</div></section>
+
+<section id="vacunas" style="background:var(--sky)"><div class="wrap">
+  <span class="kick">Herramienta</span>
+  <h2>Calendario de vacunas</h2>
+  <p class="lead">Poné la fecha de nacimiento y te mostramos qué vacunas le tocan y cuándo. Es una guía general: el plan final lo define el veterinario.</p>
+  <div class="vac">
+    <div class="form">
+      <div class="f"><label>Especie</label><div class="seg" id="especie"><button class="on" data-v="perro">Perro</button><button data-v="gato">Gato</button></div></div>
+      <div class="f"><label for="nac">Fecha de nacimiento</label><input type="date" id="nac"></div>
+      <div class="f"><label for="mascota">Nombre (opcional)</label><input type="text" id="mascota" placeholder="Ej: Tola"></div>
+    </div>
+    <div id="linea"><div class="vacio">Elegí la fecha de nacimiento para ver el calendario.</div></div>
+  </div>
+</div></section>
+
+<section id="turno"><div class="wrap">
+  <span class="kick">Turnos</span>
+  <h2>Pedí turno por WhatsApp</h2>
+  <p class="lead" style="margin-bottom:24px">Completá y te llega el mensaje listo para enviar.</p>
+  <div class="turno">
+    <div><label for="tNombre">Nombre de la mascota</label><input type="text" id="tNombre" placeholder="Ej: Tola"></div>
+    <div><label for="tEsp">Especie</label><select id="tEsp"><option>Perro</option><option>Gato</option><option>Otro</option></select></div>
+    <div><label for="tMotivo">Motivo</label><select id="tMotivo"><option>Consulta general</option><option>Vacuna</option><option>Control</option><option>Cirugía / castración</option><option>Otro</option></select></div>
+    <div><label for="tDia">¿Qué día te queda bien?</label><input type="date" id="tDia"></div>
+    <div class="full"><button class="btn wa" id="pedir" style="width:100%">Pedir turno por WhatsApp</button></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">Veterinaria Rivera</b> · Gral. Rivera 2840 · Montevideo</span><span id="footTel"></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = {
+  whatsapp: "",                       // demo
+  telefono: "+59827067630", telTxt: "2706 7630",   // a confirmar (otro directorio dice 2706 6064)
+  horario: {1:[9,20],2:[9,20],3:[9,20],4:[9,20],5:[9,20],6:[9,13]}   // ejemplo, a confirmar
+};
+const SINT = [
+  ["rojo","Le cuesta respirar o tiene las encías azuladas"],["rojo","Lo atropellaron o tuvo un golpe fuerte"],["rojo","Comió veneno, chocolate, uvas o un medicamento"],["rojo","Convulsiona o se desmayó"],["rojo","Sangra y no para"],["rojo","Panza hinchada y dura, intenta vomitar sin poder"],
+  ["ambar","Vomita o tiene diarrea hace más de un día"],["ambar","No come hace más de 24 h"],["ambar","Renguea o se queja al tocarlo"],["ambar","Gato que no orina o hace fuerza en la piedra"],
+  ["verde","Le toca vacuna o desparasitación"],["verde","Picazón, se rasca mucho"],["verde","Control general o consulta de rutina"]
+];
+const SERV = [["Consultas","Clínica general para perros y gatos."],["Vacunas","Planes completos y recordatorios."],["Cirugías","Castraciones y cirugías programadas."],["Urgencias","Atención de urgencias (horario a confirmar)."],["Laboratorio","Análisis y estudios."],["Desparasitación","Interna y externa, con control."]];
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"}));
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+["#navLlamar","#telLink"].forEach(s=>$(s).href="tel:"+CONFIG.telefono);
+$("#telTxt").textContent=CONFIG.telTxt; $("#footTel").textContent="Tel. "+CONFIG.telTxt;
+$("#horTxt").textContent="Lun a vie 9 a 20 · Sáb 9 a 13";
+(function estado(){
+  const h=CONFIG.horario[hoy.getDay()], ahora=hoy.getHours()+hoy.getMinutes()/60, el=$("#estado");
+  if(h && ahora>=h[0] && ahora<h[1]){ el.classList.add("abierto"); el.querySelector("span").textContent="Abierto ahora · hasta las "+h[1]+" h"; return; }
+  for(let i=0;i<8;i++){ const d=new Date(hoy); d.setDate(d.getDate()+i); const hh=CONFIG.horario[d.getDay()]; if(hh && (i>0 || ahora<hh[0])){ el.querySelector("span").textContent="Cerrado · abre "+(i===0?"hoy":i===1?"mañana":"el "+DIAS[d.getDay()])+" a las "+hh[0]+" h"; return; } }
+})();
+
+const marcados = new Set();
+function triage(){
+  $("#sintomas").innerHTML=SINT.map(([n,t],i)=>`<button class="sint ${marcados.has(i)?"on":""}" data-i="${i}"><span class="ck">${marcados.has(i)?"✓":""}</span>${t}</button>`).join("");
+  const niveles=[...marcados].map(i=>SINT[i][0]), r=$("#resultado");
+  const nivel = niveles.includes("rojo")?"rojo":niveles.includes("ambar")?"ambar":niveles.length?"verde":"";
+  r.className="resultado "+nivel;
+  const txt = {
+    rojo:["Llamá ya","Puede ser grave. Llamanos ahora y vení directo: si llamás antes, preparamos todo para recibirlo.",`<a class="btn coral" href="tel:${CONFIG.telefono}" style="width:100%">Llamar al ${CONFIG.telTxt}</a>`],
+    ambar:["Consulta en el día","No esperes varios días. Pedí un turno para hoy o mañana y, si empeora, llamanos.",`<button class="btn teal" id="tHoy" style="width:100%">Pedir turno para hoy</button>`],
+    verde:["Consulta programada","No es urgente. Pedí turno en el día y horario que te quede cómodo.",`<a class="btn teal" href="#turno" style="width:100%">Pedir turno</a>`],
+    "":["Marcá los síntomas","Elegí uno o más de la lista.",""]
+  }[nivel];
+  r.innerHTML=`<div class="luz"><i></i><i></i><i></i></div><h3>${txt[0]}</h3><p>${txt[1]}</p>${txt[2]}<p class="aviso">Es una guía orientativa y no reemplaza la consulta. Ante la duda, llamá.</p>`;
+  const b=$("#tHoy"); if(b) b.onclick=()=>wa("¡Hola Veterinaria Rivera! Necesito un turno para hoy o mañana. Mi mascota tiene: "+[...marcados].map(i=>SINT[i][1].toLowerCase()).join("; ")+".");
+}
+$("#sintomas").onclick=e=>{const b=e.target.closest(".sint"); if(!b) return; const i=+b.dataset.i; marcados.has(i)?marcados.delete(i):marcados.add(i); triage();};
+
+$("#serv").innerHTML=SERV.map(([n,d])=>`<div class="sv"><div class="ic"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="8" y="2" width="6" height="18" rx="2" fill="#0f766e"/><rect x="2" y="8" width="18" height="6" rx="2" fill="#0f766e"/></svg></div><h3>${n}</h3><p>${d}</p></div>`).join("");
+
+/* Calendario de vacunas: guía general (semanas desde el nacimiento) */
+const PLAN = {
+  perro:[[6,"Primera vacuna (parvovirus)"],[9,"Séxtuple, 1ª dosis"],[12,"Séxtuple, 2ª dosis"],[15,"Séxtuple, 3ª dosis"],[16,"Antirrábica"],[52,"Refuerzo anual"]],
+  gato:[[8,"Triple felina, 1ª dosis"],[12,"Triple felina, 2ª dosis"],[16,"Antirrábica"],[52,"Refuerzo anual"]]
+};
+let especie="perro";
+const fmt = d => d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+function vacunas(){
+  const v=$("#nac").value; if(!v){ $("#linea").innerHTML='<div class="vacio">Elegí la fecha de nacimiento para ver el calendario.</div>'; return; }
+  const [a,m,d]=v.split("-").map(Number), nac=new Date(a,m-1,d), nombre=$("#mascota").value.trim()||"tu mascota";
+  let prox=-1;
+  const items=PLAN[especie].map(([sem,n],i)=>{ const f=new Date(nac); f.setDate(f.getDate()+sem*7); if(prox<0 && f>=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate())) prox=i; return {f,n,sem}; });
+  $("#linea").innerHTML=`<ul class="linea">${items.map((it,i)=>`<li class="${prox<0||i<prox?"hecha":i===prox?"prox":""}"><b>${it.n}</b><small>${fmt(it.f)} · a las ${it.sem} semanas${i===prox?" · próxima":""}</small>${i===prox?`<div style="margin-top:8px"><button class="btn teal" data-i="${i}" style="padding:8px 14px;font-size:.88rem">Pedir turno para esta vacuna</button></div>`:""}</li>`).join("")}</ul>${prox<0?'<p style="color:var(--muted)">Ya pasó el plan de cachorro: le toca el refuerzo anual.</p>':""}`;
+  $("#linea").onclick=e=>{const b=e.target.closest("button[data-i]"); if(b){const it=items[+b.dataset.i]; wa(`¡Hola Veterinaria Rivera! Quiero un turno para ${nombre} (${especie}): ${it.n.toLowerCase()}, que le toca alrededor del ${fmt(it.f)}.`);}};
+}
+$("#especie").onclick=e=>{const b=e.target.closest("button"); if(!b) return; especie=b.dataset.v; [...$("#especie").children].forEach(x=>x.classList.toggle("on",x===b)); vacunas();};
+$("#nac").oninput=vacunas; $("#mascota").oninput=vacunas;
+$("#nac").max=hoy.toISOString().slice(0,10);
+
+$("#pedir").onclick=()=>{
+  const n=$("#tNombre").value.trim(), d=$("#tDia").value;
+  if(!n){alert("Contanos el nombre de la mascota."); return;}
+  const dd=d?d.split("-").reverse().join("/"):"lo antes posible";
+  wa(`¡Hola Veterinaria Rivera! Quiero pedir un turno.\n• Mascota: ${n} (${$("#tEsp").value.toLowerCase()})\n• Motivo: ${$("#tMotivo").value}\n• Día: ${dd}\n¿Qué horarios tienen?`);
+};
+triage();
+}
+</script>
+</body>
+</html>

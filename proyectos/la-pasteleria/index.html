@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La Pastelería · Tortas y postres</title>
+<meta name="description" content="Tortas y postres por encargo. Mirá las fechas libres, calculá el tamaño y mandá tu pedido por mensaje.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--choco:#3b2418;--choco-2:#5a3a28;--caramel:#c98b4a;--cream:#fbf4ea;--paper:#fffaf3;--rasp:#d1495b;--ink:#2a1b13;--muted:#7a6656;--line:#eedfcc;--ok:#5c9a6b;--ig:#d62976}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05}
+  h2{font-size:clamp(2.1rem,6vw,3.4rem);color:var(--choco)}
+  h2 em,h1 em{color:var(--rasp)}
+  .kick{font-weight:700;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--caramel)}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:620px;margin-top:10px}
+  nav{position:sticky;top:0;z-index:30;background:rgba(255,250,243,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"DM Serif Display";font-size:1.45rem;color:var(--choco);text-decoration:none}
+  .logo em{color:var(--rasp)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.choco{background:var(--choco);color:#fff}
+  .btn.rasp{background:var(--rasp);color:#fff}
+  .btn.line{border:1.5px solid var(--choco);color:var(--choco);background:none}
+  .btn.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff}
+  .hero{padding:50px 0 60px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+  .hero h1{font-size:clamp(2.8rem,8vw,5rem);color:var(--choco)}
+  .hero p{color:var(--muted);font-size:1.08rem;margin:16px 0 24px;max-width:480px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .nollamar{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.88rem;font-weight:600;margin-bottom:16px}
+  .hero svg{width:100%;max-width:420px;display:block;margin:0 auto}
+  /* Agenda */
+  #agenda{background:var(--cream)}
+  .ag{display:grid;grid-template-columns:1.2fr 1fr;gap:26px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.ag{grid-template-columns:1fr}}
+  .cal{background:#fff;border-radius:22px;padding:18px;border:1px solid var(--line)}
+  .cal .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .cal .head b{font-family:"DM Serif Display";font-size:1.5rem;color:var(--choco)}
+  .cal .head button{border:1px solid var(--line);background:#fff;border-radius:50%;width:36px;height:36px;font-weight:700}
+  .cal .head button:disabled{opacity:.3}
+  .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .dias .n{font-size:.72rem;font-weight:700;color:var(--muted);padding:4px 0}
+  .dia{aspect-ratio:1;border:0;border-radius:10px;font-weight:700;font-size:.92rem;background:#fff;position:relative}
+  .dia.libre{background:#eaf4ec;color:#2e5e3a}
+  .dia.pocos{background:#fcefd9;color:#8a5a14}
+  .dia.lleno{background:#f6e3e5;color:#b3a2a4;text-decoration:line-through;cursor:not-allowed}
+  .dia.pasado{color:#d6cabe;cursor:not-allowed}
+  .dia.sel{background:var(--choco);color:#fff}
+  .ley{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.82rem;color:var(--muted)}
+  .ley i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+  .panel{background:#fff;border-radius:22px;padding:22px;border:1px solid var(--line)}
+  .panel label{display:block;font-weight:700;margin:0 0 6px}
+  .panel select,.panel input,.panel textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;margin-bottom:14px}
+  input[type=range]{accent-color:var(--rasp);padding:0!important;border:0!important}
+  .porc{background:var(--cream);border-radius:16px;padding:14px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+  .porc svg{flex:0 0 auto}
+  .porc b{font-family:"DM Serif Display";font-size:1.4rem;color:var(--choco);display:block}
+  .porc small{color:var(--muted)}
+  .msg{background:var(--cream);border-radius:12px;padding:14px;font-size:.9rem;white-space:pre-line;border-left:4px solid var(--rasp);margin-bottom:12px;max-height:220px;overflow:auto}
+  .acc{display:grid;grid-template-columns:1fr;gap:8px}
+  .note{font-size:.82rem;color:var(--muted);margin-top:8px}
+  /* Carta */
+  .tabs{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font-weight:700}
+  .tabs button.on{background:var(--choco);color:#fff;border-color:var(--choco)}
+  .carta{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .item .art{height:150px;display:grid;place-items:center}
+  .item .b{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .item h3{font-size:1.35rem;color:var(--choco)}
+  .item p{color:var(--muted);font-size:.9rem;flex:1}
+  .item .pr{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .item .pr b{font-weight:700}
+  .item button{border:1.5px solid var(--choco);background:none;border-radius:99px;padding:6px 14px;font-weight:700;color:var(--choco)}
+  footer{background:var(--choco);color:#e3cdb8;padding:36px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">La <em>Pastelería</em></a><a class="btn choco" href="#agenda" style="padding:8px 16px;font-size:.9rem">Encargar</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="nollamar">💬 Atendemos solo por mensaje</span>
+    <h1>Tortas y postres que se piden <em>con tiempo.</em></h1>
+    <p>Mirá qué fechas quedan libres en la agenda, calculá el tamaño según tus invitados y mandanos el pedido por mensaje, ya armado.</p>
+    <div class="ctas"><a class="btn choco" href="#agenda">Ver fechas libres</a><a class="btn line" href="#carta">Ver la carta</a></div>
+  </div>
+  <svg viewBox="0 0 400 340" aria-hidden="true">
+    <circle cx="200" cy="180" r="150" fill="#fbe9dc"/>
+    <ellipse cx="200" cy="300" rx="150" ry="16" fill="#e9d2bd"/><ellipse cx="200" cy="292" rx="132" ry="12" fill="#fff"/>
+    <rect x="90" y="200" width="220" height="90" rx="14" fill="#5a3a28"/><rect x="90" y="236" width="220" height="10" fill="#c98b4a"/><rect x="90" y="262" width="220" height="10" fill="#c98b4a"/>
+    <path d="M90 214 Q90 196 108 196 H292 Q310 196 310 214 V222 q-14 18 -26 0 q-14 22 -28 0 q-14 16 -28 0 q-14 22 -28 0 q-14 16 -28 0 q-14 22 -28 0 q-14 18 -28 0 q-10 14 -16 0Z" fill="#fff3e4"/>
+    <g fill="#d1495b"><circle cx="130" cy="190" r="13"/><circle cx="175" cy="186" r="13"/><circle cx="222" cy="186" r="13"/><circle cx="268" cy="190" r="13"/></g>
+    <g fill="#3d7a46"><path d="M130 177 l-5 -9 l10 4z"/><path d="M175 173 l-5 -9 l10 4z"/><path d="M222 173 l-5 -9 l10 4z"/><path d="M268 177 l-5 -9 l10 4z"/></g>
+  </svg>
+</div></header>
+
+<section id="agenda"><div class="wrap">
+  <span class="kick">Agenda abierta</span>
+  <h2>Elegí tu <em>fecha</em></h2>
+  <p class="lead">En verde, las fechas con lugar. Pedimos al menos 3 días de anticipación. Disponibilidad de ejemplo: en la web real la actualiza la pastelería.</p>
+  <div class="ag">
+    <div class="cal">
+      <div class="head"><button id="prev" aria-label="Mes anterior">‹</button><b id="mes"></b><button id="next" aria-label="Mes siguiente">›</button></div>
+      <div class="dias" id="dias"></div>
+      <div class="ley"><span><i style="background:#eaf4ec"></i>Con lugar</span><span><i style="background:#fcefd9"></i>Quedan pocos</span><span><i style="background:#f6e3e5"></i>Completo</span></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div></section>
+
+<section id="carta"><div class="wrap">
+  <span class="kick">La carta</span>
+  <h2>Qué hacemos</h2>
+  <p class="lead">Precios de ejemplo, a confirmar.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="carta" id="cartaG"></div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="font-family:'DM Serif Display';font-size:1.3rem;color:#fff">La Pastelería</b> · Tortas y postres por encargo</span><a class="btn ig" href="https://www.instagram.com/_la.pasteleria_/" target="_blank" rel="noopener">Instagram @_la.pasteleria_</a></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { instagram:"_la.pasteleria_", whatsapp:"", anticipacion:3, cerrado:[1] };   // lunes sin entregas (ejemplo)
+const CARTA = [
+  {c:"Tortas", n:"Chajá", d:"Merengue, durazno y crema. La de siempre.", p:1650, col:"#f6e6c8"},
+  {c:"Tortas", n:"Selva negra", d:"Chocolate, cerezas y crema.", p:1850, col:"#5a3a28"},
+  {c:"Tortas", n:"Rogel", d:"Capas finitas, dulce de leche y merengue.", p:1750, col:"#e8c48f"},
+  {c:"Tortas", n:"Marquise", d:"Chocolate intenso con merengue.", p:1900, col:"#3b2418"},
+  {c:"Postres", n:"Cheesecake de frutos rojos", d:"Base crocante y coulis.", p:1450, col:"#d1495b"},
+  {c:"Postres", n:"Lemon pie", d:"Crema de limón y merengue italiano.", p:1350, col:"#f3d75e"},
+  {c:"Postres", n:"Tiramisú", d:"En fuente, para compartir.", p:1400, col:"#b98a5e"},
+  {c:"Mesa dulce", n:"Caja de alfajorcitos", d:"Maicena y chocolate, 24 unidades.", p:890, col:"#f1dfc7"},
+  {c:"Mesa dulce", n:"Mini tartas", d:"Surtidas, 12 unidades.", p:1100, col:"#e7a7a0"}
+];
+const TAMANOS = [[15,"20 cm",1],[25,"24 cm",1.35],[35,"28 cm",1.75],[55,"Dos pisos",2.6],[90,"Tres pisos",3.8]];
+const $ = s => document.querySelector(s);
+const pesos = n => "$ " + (Math.round(n/10)*10).toLocaleString("es-UY");
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"})); hoy.setHours(0,0,0,0);
+const mezcla = x => { x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); return (x ^ (x >>> 16)) >>> 0; };
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+let ver=new Date(hoy.getFullYear(),hoy.getMonth(),1), sel=null, item=CARTA[0], inv=20;
+
+function estado(d){
+  const dif=(d-hoy)/864e5;
+  if(dif<CONFIG.anticipacion || CONFIG.cerrado.includes(d.getDay())) return "pasado";
+  const r=mezcla(d.getFullYear()*400+d.getMonth()*32+d.getDate())%10;
+  const finde=d.getDay()===6||d.getDay()===0;
+  if(r<(finde?4:2)) return "lleno"; if(r<(finde?7:4)) return "pocos"; return "libre";
+}
+function cal(){
+  {const t=ver.toLocaleDateString("es-UY",{month:"long",year:"numeric"}); $("#mes").textContent=t[0].toUpperCase()+t.slice(1);}
+  $("#prev").disabled = ver<=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+  const ini=(ver.getDay()+6)%7, n=new Date(ver.getFullYear(),ver.getMonth()+1,0).getDate();
+  let h=["L","M","M","J","V","S","D"].map(x=>`<span class="n">${x}</span>`).join("")+"<span></span>".repeat(ini);
+  for(let i=1;i<=n;i++){ const d=new Date(ver.getFullYear(),ver.getMonth(),i), e=estado(d), s=sel&&d.getTime()===sel.getTime();
+    h+=`<button class="dia ${e} ${s?"sel":""}" data-d="${i}" ${e==="pasado"||e==="lleno"?"disabled":""} title="${e==="lleno"?"Completo":e==="pocos"?"Quedan pocos lugares":e==="libre"?"Con lugar":""}">${i}</button>`; }
+  $("#dias").innerHTML=h;
+}
+$("#prev").onclick=()=>{ver=new Date(ver.getFullYear(),ver.getMonth()-1,1); cal();};
+$("#next").onclick=()=>{ver=new Date(ver.getFullYear(),ver.getMonth()+1,1); cal();};
+$("#dias").onclick=e=>{const b=e.target.closest(".dia"); if(!b||b.disabled) return; sel=new Date(ver.getFullYear(),ver.getMonth(),+b.dataset.d); cal(); panel();};
+
+function tamano(){ return TAMANOS.find(t=>inv<=t[0])||TAMANOS[TAMANOS.length-1]; }
+function mensaje(){
+  const t=tamano(), esTorta=item.c==="Tortas";
+  return `¡Hola La Pastelería! Quiero hacer un encargo 🎂
+• Fecha: ${DIAS[sel.getDay()]} ${sel.getDate()}/${sel.getMonth()+1}
+• ${item.n}${esTorta?` (${t[1]}, para ${inv} personas)`:""}
+• Estimado de la web: ${pesos(item.p*(esTorta?t[2]:1))}${$("#det")&&$("#det").value.trim()?"\n• Detalles: "+$("#det").value.trim():""}
+¿Tienen lugar?`;
+}
+function porcHTML(){ const t=tamano(); return `<div class="porc"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${item.col}"/>${[...Array(Math.min(24,Math.round(t[0]/4)))].map((_,i,a)=>`<line x1="32" y1="32" x2="${32+30*Math.cos(i/a.length*6.283)}" y2="${32+30*Math.sin(i/a.length*6.283)}" stroke="#fff" stroke-width="1.2"/>`).join("")}</svg><div><b>${t[1]}</b><small>Rinde hasta ${t[0]} porciones · ${pesos(item.p*t[2])}</small></div></div>`; }
+function panel(){
+  if(!sel){ $("#panel").innerHTML=`<h3 style="font-size:1.6rem;color:var(--choco)">1. Elegí una fecha</h3><p style="color:var(--muted);margin-top:6px">Tocá un día en verde o amarillo del calendario.</p>`; return; }
+  const esTorta=item.c==="Tortas", t=tamano();
+  $("#panel").innerHTML=`<h3 style="font-size:1.6rem;color:var(--choco);margin-bottom:12px">${DIAS[sel.getDay()]} ${sel.getDate()}/${sel.getMonth()+1}</h3>
+    <label for="prod">¿Qué querés?</label><select id="prod">${CARTA.map((c,i)=>`<option value="${i}" ${c===item?"selected":""}>${c.n} · ${c.c}</option>`).join("")}</select>
+    ${esTorta?`<label for="inv">¿Cuántos invitados? <span id="invN">${inv}</span></label><input type="range" id="inv" min="6" max="90" value="${inv}">
+    <div id="porcBox">${porcHTML()}</div>`:`<div class="porc"><div><b>${pesos(item.p)}</b><small>${item.d}</small></div></div>`}
+    <label for="det">Detalles (opcional)</label><textarea id="det" rows="2" placeholder="Ej: con un cartel de 'Feliz cumple Sofi'"></textarea>
+    <div class="msg" id="msg"></div>
+    <div class="acc"><button class="btn ig" id="ig">Copiar y abrir Instagram</button></div>
+    <p class="note">Como atienden solo por mensaje, copiamos el pedido y abrimos el chat de Instagram: solo tenés que pegarlo y enviar.</p>`;
+  const upd=()=>$("#msg").textContent=mensaje();
+  $("#prod").onchange=e=>{item=CARTA[+e.target.value]; panel();};
+  const r=$("#inv"); if(r) r.oninput=e=>{inv=+e.target.value; $("#invN").textContent=inv; $("#porcBox").innerHTML=porcHTML(); upd();};
+  $("#det").oninput=upd; upd();
+  $("#ig").onclick=()=>{ const m=mensaje(); try{ navigator.clipboard.writeText(m).catch(()=>{}); }catch(e){}
+    alert("Demo: el pedido quedó copiado. En la web real se abre el chat de Instagram de @"+CONFIG.instagram+" para pegarlo:\n\n"+m); };
+}
+let cat="Tortas";
+function carta(){
+  $("#tabs").innerHTML=[...new Set(CARTA.map(c=>c.c))].map(c=>`<button class="${cat===c?"on":""}" data-c="${c}">${c}</button>`).join("");
+  $("#cartaG").innerHTML=CARTA.map((c,i)=>({c,i})).filter(x=>x.c.c===cat).map(({c,i})=>`<div class="item"><div class="art" style="background:${c.col}22"><svg width="110" height="90" viewBox="0 0 110 90"><ellipse cx="55" cy="80" rx="50" ry="7" fill="#00000014"/><rect x="12" y="34" width="86" height="44" rx="8" fill="${c.col}"/><rect x="12" y="50" width="86" height="5" fill="#ffffff66"/><path d="M12 42 q0 -10 10 -10 h66 q10 0 10 10 v2 q-7 9 -14 0 q-7 9 -14 0 q-7 9 -14 0 q-7 9 -14 0 q-7 9 -14 0 q-7 9 -16 0z" fill="#fff8ee"/><circle cx="55" cy="26" r="7" fill="#d1495b"/></svg></div><div class="b"><h3>${c.n}</h3><p>${c.d}</p><div class="pr"><b>desde ${pesos(c.p)}</b><button data-i="${i}">Encargar</button></div></div></div>`).join("");
+}
+$("#tabs").onclick=e=>{const b=e.target.closest("button"); if(b){cat=b.dataset.c; carta();}};
+$("#cartaG").onclick=e=>{const b=e.target.closest("button[data-i]"); if(!b) return; item=CARTA[+b.dataset.i]; panel(); location.hash="agenda";};
+cal(); panel(); carta();
+}
+</script>
+</body>
+</html>

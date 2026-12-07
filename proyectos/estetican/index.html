@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estetican · Peluquería canina</title>
+<meta name="description" content="Estetican, peluquería canina en José L. Osorio 1319. Calculá el precio del baño y corte según el tamaño y el pelo de tu perro.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--yellow:#ffd23f;--yellow-l:#fff4c7;--blue:#2b59c3;--blue-d:#1f4396;--pink:#ff7aa2;--bg:#fffdf6;--ink:#1d2340;--muted:#646a85;--line:#ece6d3;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1}
+  h2{font-size:clamp(2.2rem,6vw,3.4rem);color:var(--blue)}
+  .kick{display:inline-block;background:var(--pink);color:#fff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:.78rem;margin-bottom:10px}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:600px;margin-top:8px}
+  nav{position:sticky;top:0;z-index:30;background:var(--yellow)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"Baloo 2";font-weight:800;font-size:1.6rem;color:var(--blue);text-decoration:none;display:flex;align-items:center;gap:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+  .btn.blue:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
+  .btn.white{background:#fff;color:var(--blue);box-shadow:0 4px 0 #d8cfae}
+  .btn.wa{background:var(--wa);color:#fff;box-shadow:0 4px 0 #1aa34f}
+  .hero{background:var(--yellow);padding:30px 0 0;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:end}
+  .hero h1{font-size:clamp(3rem,9vw,5.6rem);color:var(--blue)}
+  .hero p{font-size:1.1rem;margin:12px 0 22px;max-width:460px}
+  .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:40px}
+  .hero svg{width:100%;max-width:420px;display:block;margin:0 auto}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .ctas{padding-bottom:10px}}
+  .ola{display:block;width:100%;height:40px;background:var(--yellow);clip-path:ellipse(60% 100% at 50% 0)}
+  /* Cotizador */
+  .cot{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.cot{grid-template-columns:1fr}}
+  .paso{background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+  .paso .t{font-family:"Baloo 2";font-weight:800;font-size:1.25rem;margin-bottom:10px;color:var(--ink)}
+  .tam{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end}
+  @media(max-width:520px){.tam{grid-template-columns:repeat(3,1fr)}}
+  .tam button{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 4px;font-weight:700;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .tam button small{font-weight:500;color:var(--muted);font-size:.7rem}
+  .tam button.on,.opc button.on{border-color:var(--blue);background:#eaf0ff}
+  .tam svg{display:block}
+  .opc{display:flex;flex-wrap:wrap;gap:8px}
+  .opc button{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 13px;font-weight:600;font-size:.9rem}
+  .total{background:var(--blue);color:#fff;border-radius:26px;padding:24px;position:sticky;top:80px}
+  @media(max-width:860px){.total{position:static}}
+  .total .p{font-family:"Baloo 2";font-weight:800;font-size:3rem;line-height:1;color:var(--yellow)}
+  .total ul{list-style:none;margin:14px 0;font-size:.92rem;color:#dbe4ff}
+  .total li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #4b72d6}
+  .total .meta{display:flex;gap:10px;margin:10px 0 16px;flex-wrap:wrap}
+  .total .meta span{background:#ffffff1f;border-radius:99px;padding:4px 12px;font-size:.85rem}
+  /* Ficha */
+  #ficha{background:var(--yellow-l)}
+  .ficha{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.ficha{grid-template-columns:1fr}}
+  .form label{display:block;font-weight:700;margin-bottom:5px}
+  .form input,.form select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;margin-bottom:12px}
+  .carnet{background:#fff;border-radius:22px;padding:22px;border:3px solid var(--blue);position:relative;box-shadow:8px 8px 0 var(--blue)}
+  .carnet h3{font-size:2rem;color:var(--blue)}
+  .carnet .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+  .carnet .row span:first-child{color:var(--muted)}
+  .carnet .foto{position:absolute;right:18px;top:18px;width:64px;height:64px;border-radius:50%;background:var(--yellow);display:grid;place-items:center}
+  /* Visita */
+  .visita{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}
+  @media(max-width:800px){.visita{grid-template-columns:1fr 1fr}}
+  .visita div{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+  .visita b{display:block;font-family:"Baloo 2";font-size:1.15rem;color:var(--blue)}
+  .visita span{font-size:2rem}
+  .visita p{font-size:.85rem;color:var(--muted)}
+  footer{background:var(--blue);color:#dbe4ff;padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g fill="#2b59c3"><ellipse cx="15" cy="19" rx="6" ry="5"/><circle cx="8" cy="12" r="2.8"/><circle cx="12.5" cy="7.5" r="2.8"/><circle cx="17.5" cy="7.5" r="2.8"/><circle cx="22" cy="12" r="2.8"/></g></svg>Estetican</a><a class="btn blue" href="#cotizar" style="padding:8px 15px;font-size:.9rem">Cotizar</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Sale hecho un galán.</h1>
+    <p>Baño, corte y mimos para tu perro en José L. Osorio 1319. Calculá el precio según su tamaño y su pelo, y reservá su lugar.</p>
+    <div class="ctas"><a class="btn blue" href="#cotizar">¿Cuánto sale?</a><a class="btn white" href="#ficha">Hacer su ficha</a></div>
+  </div>
+  <svg viewBox="0 0 420 300" aria-hidden="true">
+    <ellipse cx="210" cy="290" rx="170" ry="16" fill="#e9b900"/>
+    <g id="heroPerro"></g>
+    <g fill="#fff" opacity=".9"><circle cx="70" cy="70" r="14"/><circle cx="92" cy="50" r="9"/><circle cx="350" cy="90" r="16"/><circle cx="330" cy="60" r="8"/><circle cx="372" cy="58" r="6"/></g>
+  </svg>
+</div><span class="ola"></span></header>
+
+<section id="cotizar"><div class="wrap">
+  <span class="kick">Cotizador</span>
+  <h2>¿Cuánto sale?</h2>
+  <p class="lead">Elegí tamaño, tipo de pelo y servicio. Precios de ejemplo: el final lo confirmamos al verlo.</p>
+  <div class="cot">
+    <div>
+      <div class="paso"><div class="t">1. Tamaño</div><div class="tam" id="tam"></div></div>
+      <div class="paso"><div class="t">2. Pelo</div><div class="opc" id="pelo"></div></div>
+      <div class="paso"><div class="t">3. Servicio</div><div class="opc" id="serv"></div></div>
+      <div class="paso"><div class="t">4. ¿Cómo viene el pelo?</div><div class="opc" id="nudos"></div></div>
+      <div class="paso"><div class="t">5. Extras</div><div class="opc" id="extras"></div></div>
+    </div>
+    <div class="total">
+      <span style="font-weight:700;opacity:.8">Precio estimado</span>
+      <div class="p" id="precio"></div>
+      <div class="meta"><span id="dur"></span><span id="frec"></span></div>
+      <ul id="det"></ul>
+      <button class="btn wa" id="reservar" style="width:100%">Reservar por WhatsApp</button>
+    </div>
+  </div>
+</div></section>
+
+<section id="ficha"><div class="wrap">
+  <span class="kick">Su ficha</span>
+  <h2>Contanos cómo es</h2>
+  <p class="lead">Así cuando llega ya sabemos su nombre, su carácter y si tiene alguna alergia. Se manda con la reserva.</p>
+  <div class="ficha">
+    <div class="form">
+      <label for="fNom">Nombre</label><input id="fNom" placeholder="Ej: Rocco">
+      <label for="fRaza">Raza</label><input id="fRaza" placeholder="Ej: caniche, mestizo…">
+      <label for="fEdad">Edad</label><select id="fEdad"><option>Cachorro (menos de 1 año)</option><option selected>Adulto</option><option>Senior (más de 8 años)</option></select>
+      <label for="fCar">Carácter</label><select id="fCar"><option>Tranquilo</option><option>Nervioso con el secador</option><option>No se deja cortar las uñas</option><option>Se lleva mal con otros perros</option></select>
+      <label for="fAl">Alergias o cuidados (opcional)</label><input id="fAl" placeholder="Ej: piel sensible, usar shampoo neutro">
+    </div>
+    <div class="carnet"><div class="foto" id="fFoto"></div><span class="kick" style="background:var(--blue)">Ficha Estetican</span><h3 id="cNom">Tu perro</h3><div id="cRows"></div></div>
+  </div>
+</div></section>
+
+<section id="visita"><div class="wrap">
+  <span class="kick">Paso a paso</span>
+  <h2>Así es su visita</h2>
+  <div class="visita">
+    <div><span>🐾</span><b>Llega</b><p>Lo recibimos y vemos su pelo.</p></div>
+    <div><span>🛁</span><b>Baño</b><p>Shampoo según su piel.</p></div>
+    <div><span>💨</span><b>Secado</b><p>Con paciencia si le tiene miedo.</p></div>
+    <div><span>✂️</span><b>Corte</b><p>Como lo pediste.</p></div>
+    <div><span>🎀</span><b>¡Listo!</b><p>Te avisamos para que lo retires.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">Estetican</b> · Peluquería canina</span><span>José L. Osorio 1319 · <a href="https://maps.google.com/?q=Jos%C3%A9+L.+Osorio+1319,+Montevideo" target="_blank" rel="noopener" style="color:var(--yellow)">Cómo llegar ↗</a></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp: "" };   // demo: no encontramos teléfono público, a completar
+const TAM = [["mini","Mini","hasta 5 kg",.55,600],["chico","Chico","5 a 10 kg",.7,750],["mediano","Mediano","10 a 25 kg",.85,950],["grande","Grande","25 a 40 kg",1,1250],["gigante","Gigante","más de 40 kg",1.15,1550]];
+const PELO = [["corto","Corto",1,0,"cada 6 a 8 semanas"],["medio","Medio",1.15,15,"cada 5 a 6 semanas"],["largo","Largo",1.35,30,"cada 4 semanas"],["doble","Doble capa",1.45,40,"cada 4 a 6 semanas"],["rulo","Rulo (caniche)",1.3,25,"cada 4 semanas"]];
+const SERV = [["bano","Baño",1,60],["corte","Baño y corte",1.6,100],["deslanado","Baño y deslanado",1.45,90],["higienico","Corte higiénico",.5,30]];
+const NUDOS = [["no","Sin nudos",0],["algunos","Algunos nudos",200],["muchos","Muy anudado",450]];
+const EXTRAS = [["unas","Corte de uñas",150],["oidos","Limpieza de oídos",120],["pulgas","Baño antipulgas",250],["perfume","Perfume y moño",80]];
+const st = {tam:"chico", pelo:"rulo", serv:"corte", nudos:"no", extras:new Set(["unas"])};
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + (Math.round(n/10)*10).toLocaleString("es-UY");
+const find = (a,k) => a.find(x=>x[0]===k);
+
+function perro(esc, pelo, x=0, y=0){
+  const fur = {corto:0,medio:2,largo:4,doble:5,rulo:3}[pelo]||0, c=pelo==="rulo"?"#f3e1c8":pelo==="doble"?"#c98b4a":"#e0a96d", cd=pelo==="rulo"?"#d9bf9b":"#a8652f";
+  const rizo = pelo==="rulo"||pelo==="largo"||pelo==="doble";
+  const bola = (cx,cy,r) => rizo ? [0,60,120,180,240,300].map(a=>`<circle cx="${cx+Math.cos(a*Math.PI/180)*r*.7}" cy="${cy+Math.sin(a*Math.PI/180)*r*.7}" r="${r*.45+fur}" fill="${c}"/>`).join("")+`<circle cx="${cx}" cy="${cy}" r="${r*.8}" fill="${c}"/>` : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${esc})">
+    <rect x="40" y="150" width="18" height="60" rx="9" fill="${cd}"/><rect x="130" y="150" width="18" height="60" rx="9" fill="${cd}"/>
+    <path d="M170 120 q40 -30 30 -70" stroke="${c}" stroke-width="${12+fur*2}" fill="none" stroke-linecap="round"/>
+    ${bola(100,135,58)}
+    <rect x="60" y="150" width="18" height="62" rx="9" fill="${c}"/><rect x="112" y="150" width="18" height="62" rx="9" fill="${c}"/>
+    ${bola(52,72,44)}
+    <ellipse cx="20" cy="70" rx="${14+fur}" ry="${30+fur*2}" fill="${cd}"/><ellipse cx="84" cy="66" rx="${14+fur}" ry="${30+fur*2}" fill="${cd}"/>
+    <circle cx="40" cy="66" r="5" fill="#1d2340"/><circle cx="64" cy="66" r="5" fill="#1d2340"/><ellipse cx="52" cy="86" rx="9" ry="6" fill="#1d2340"/>
+    <path d="M44 96 q8 8 16 0" stroke="#1d2340" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 100 q2 12 4 0" fill="#ff7aa2"/>
+  </g>`;
+}
+function calc(){
+  const t=find(TAM,st.tam), p=find(PELO,st.pelo), s=find(SERV,st.serv), n=find(NUDOS,st.nudos);
+  const base=t[4]*p[2]*s[2], ext=[...st.extras].reduce((a,k)=>a+find(EXTRAS,k)[2],0), total=base+n[2]+ext;
+  const min=Math.round((s[3]*t[3]*1.2+p[3]+(st.nudos==="muchos"?30:st.nudos==="algunos"?15:0))/15)*15;
+  return {t,p,s,n,base,ext,total,min};
+}
+function render(){
+  $("#tam").innerHTML=TAM.map(([k,n,d,e])=>`<button class="${st.tam===k?"on":""}" data-v="${k}"><svg width="${Math.round(60*e)}" height="${Math.round(60*e)}" viewBox="0 0 220 220">${perro(1,"corto")}</svg>${n}<small>${d}</small></button>`).join("");
+  $("#pelo").innerHTML=PELO.map(([k,n])=>`<button class="${st.pelo===k?"on":""}" data-v="${k}">${n}</button>`).join("");
+  $("#serv").innerHTML=SERV.map(([k,n])=>`<button class="${st.serv===k?"on":""}" data-v="${k}">${n}</button>`).join("");
+  $("#nudos").innerHTML=NUDOS.map(([k,n])=>`<button class="${st.nudos===k?"on":""}" data-v="${k}">${n}</button>`).join("");
+  $("#extras").innerHTML=EXTRAS.map(([k,n,p])=>`<button class="${st.extras.has(k)?"on":""}" data-v="${k}">${n} +${pesos(p)}</button>`).join("");
+  const c=calc();
+  $("#precio").textContent=pesos(c.total);
+  $("#dur").textContent="⏱ unas "+(c.min>=60?Math.floor(c.min/60)+" h "+(c.min%60?c.min%60+" min":""):c.min+" min");
+  $("#frec").textContent="🔁 "+c.p[4];
+  $("#det").innerHTML=`<li><span>${c.s[1]} · ${c.t[1].toLowerCase()} · pelo ${c.p[1].toLowerCase()}</span><span>${pesos(c.base)}</span></li>`+(c.n[2]?`<li><span>${c.n[1]}</span><span>${pesos(c.n[2])}</span></li>`:"")+[...st.extras].map(k=>`<li><span>${find(EXTRAS,k)[1]}</span><span>${pesos(find(EXTRAS,k)[2])}</span></li>`).join("");
+  ficha();
+}
+["tam","pelo","serv","nudos"].forEach(k=>$("#"+k).onclick=e=>{const b=e.target.closest("button"); if(b){st[k]=b.dataset.v; render();}});
+$("#extras").onclick=e=>{const b=e.target.closest("button"); if(!b) return; const k=b.dataset.v; st.extras.has(k)?st.extras.delete(k):st.extras.add(k); render();};
+
+function ficha(){
+  const nom=$("#fNom").value.trim();
+  $("#cNom").textContent=nom||"Tu perro";
+  $("#fFoto").innerHTML=`<svg width="54" height="54" viewBox="0 0 220 220">${perro(1,st.pelo)}</svg>`;
+  const c=calc();
+  const rows=[["Raza",$("#fRaza").value.trim()||"—"],["Tamaño",c.t[1]],["Pelo",c.p[1]],["Edad",$("#fEdad").value],["Carácter",$("#fCar").value]]; if($("#fAl").value.trim()) rows.push(["Cuidados",$("#fAl").value.trim()]);
+  $("#cRows").innerHTML=rows.map(([a,b])=>`<div class="row"><span>${a}</span><span style="text-align:right">${b.replace(/[<&>]/g,"")}</span></div>`).join("");
+}
+["fNom","fRaza","fAl"].forEach(id=>$("#"+id).oninput=ficha); ["fEdad","fCar"].forEach(id=>$("#"+id).onchange=ficha);
+
+$("#reservar").onclick=()=>{
+  const c=calc(), nom=$("#fNom").value.trim();
+  wa(`¡Hola Estetican! Quiero reservar para ${nom||"mi perro"} 🐶
+• ${c.s[1]} · ${c.t[1].toLowerCase()} · pelo ${c.p[1].toLowerCase()} · ${c.n[1].toLowerCase()}${st.extras.size?"\n• Extras: "+[...st.extras].map(k=>find(EXTRAS,k)[1].toLowerCase()).join(", "):""}
+• Estimado de la web: ${pesos(c.total)}${$("#fRaza").value.trim()?"\n• Raza: "+$("#fRaza").value.trim():""}
+• ${$("#fEdad").value} · ${$("#fCar").value.toLowerCase()}${$("#fAl").value.trim()?"\n• Cuidados: "+$("#fAl").value.trim():""}
+¿Qué día tienen lugar?`);
+};
+$("#heroPerro").innerHTML=perro(1.15,"rulo",80,40);
+render();
+}
+</script>
+</body>
+</html>

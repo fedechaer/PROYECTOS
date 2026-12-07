@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>N.A. Barber · Pocitos</title>
+<meta name="description" content="N.A. Barber, barbería en Jaime Zudáñez 2516 bis, Pocitos. Armá tu fade y pedí turno por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0d;--bg2:#151517;--bg3:#1e1e21;--line:#2b2b30;--txt:#f2f2f2;--muted:#9a9aa3;--neon:#3ee08f;--neon-d:#22b873;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;line-height:1}
+  h2{font-size:clamp(2.2rem,6vw,3.6rem)}
+  .kick{font-family:"Space Grotesk";color:var(--neon);font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+  section{padding:72px 0}
+  .lead{color:var(--muted);max-width:580px;margin-top:10px}
+  nav{position:sticky;top:0;z-index:30;background:rgba(12,12,13,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .logo{font-family:"Space Grotesk";font-weight:700;font-size:1.3rem;text-decoration:none;color:var(--txt)}
+  .logo span{color:var(--neon)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.neon{background:var(--neon);color:#06210f}
+  .btn.neon:hover{background:var(--neon-d)}
+  .btn.line{border:1.5px solid var(--line);color:var(--txt);background:none}
+  .btn.wa{background:var(--wa);color:#fff}
+  .hero{padding:70px 0 50px}
+  .hero h1{font-size:clamp(3.2rem,11vw,8rem)}
+  .hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:2px var(--neon)}
+  .hero p{color:var(--muted);font-size:1.1rem;margin:18px 0 26px;max-width:520px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;margin-top:50px;font-family:"Space Grotesk";font-weight:700;font-size:1.3rem;color:var(--muted)}
+  .marquee div{display:inline-block;animation:mq 22s linear infinite}
+  .marquee span{margin:0 22px}
+  .marquee b{color:var(--neon)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){.marquee div{animation:none}}
+  /* Visualizador */
+  .viz{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:28px;align-items:start}
+  @media(max-width:860px){.viz{grid-template-columns:1fr}}
+  .cabeza{background:radial-gradient(circle at 50% 40%,#1f2a24,var(--bg2) 70%);border:1px solid var(--line);border-radius:24px;padding:18px;position:sticky;top:76px}
+  @media(max-width:860px){.cabeza{position:static}}
+  .cabeza svg{width:100%;max-width:360px;display:block;margin:0 auto}
+  .cabeza .res{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px}
+  .cabeza .res b{font-family:"Space Grotesk";font-size:1.15rem}
+  .campo{margin-bottom:22px}
+  .campo .t{display:flex;justify-content:space-between;font-weight:700;margin-bottom:9px}
+  .campo .t small{color:var(--neon);font-weight:600}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;background:var(--bg2);border:1.5px solid var(--line);border-radius:10px;padding:10px 8px;font-weight:600;font-size:.9rem}
+  .seg button.on{border-color:var(--neon);color:var(--neon);background:#10241a}
+  input[type=range]{width:100%;accent-color:var(--neon)}
+  /* Galería */
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .filtros button{background:none;border:1.5px solid var(--line);border-radius:99px;padding:7px 15px;font-weight:600}
+  .filtros button.on{background:var(--txt);color:var(--bg)}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:18px}
+  .est{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;transition:.2s}
+  .est:hover{border-color:var(--neon);transform:translateY(-3px)}
+  .est svg{width:100%;display:block;background:var(--bg3);border-radius:12px}
+  .est b{display:block;font-family:"Space Grotesk";margin-top:10px}
+  .est small{color:var(--muted)}
+  /* Precios */
+  .precios{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:24px}
+  @media(max-width:700px){.precios{grid-template-columns:1fr}}
+  .precios div{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);font-weight:600}
+  .precios span:last-child{font-family:"Space Grotesk";color:var(--neon)}
+  /* Turnos */
+  .slots{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;margin-top:22px;scroll-snap-type:x mandatory}
+  .slot{flex:0 0 auto;scroll-snap-align:start;background:var(--bg2);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;text-align:left;min-width:132px}
+  .slot small{color:var(--muted);display:block}
+  .slot b{font-family:"Space Grotesk";font-size:1.5rem}
+  .slot:hover,.slot.on{border-color:var(--neon)}
+  .contacto{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">N.A.<span>BARBER</span></a><a class="btn neon" href="#turnos" style="padding:8px 15px;font-size:.9rem">Turno</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="kick">Pocitos · Jaime Zudáñez 2516 bis</span>
+  <h1>Fades<br><em>a medida.</em></h1>
+  <p>Armá tu corte en pantalla, mostráselo al barbero y pedí el turno al próximo lugar libre. Sin llamar, sin vueltas.</p>
+  <div class="ctas"><a class="btn neon" href="#armar">Armá tu fade</a><a class="btn line" href="#turnos">Próximos turnos</a></div>
+</div>
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+</header>
+
+<section id="armar"><div class="wrap">
+  <span class="kick">Visualizador</span>
+  <h2>Armá tu fade</h2>
+  <p class="lead">Elegí la altura del degradé, el largo de arriba y la barba. Lo que ves es lo que le vas a pedir al barbero.</p>
+  <div class="viz">
+    <div class="cabeza"><svg viewBox="0 0 300 340" id="head" role="img" aria-label="Vista previa del corte"></svg>
+      <div class="res"><b id="resumen"></b><button class="btn neon" id="quiero" style="padding:9px 15px;font-size:.88rem">Pedir este corte</button></div></div>
+    <div>
+      <div class="campo"><div class="t">Altura del fade</div><div class="seg" id="fade"></div></div>
+      <div class="campo"><div class="t">Largo arriba <small id="largoTxt"></small></div><input type="range" id="largo" min="1" max="6" value="3"></div>
+      <div class="campo"><div class="t">Terminación</div><div class="seg" id="term"></div></div>
+      <div class="campo"><div class="t">Barba</div><div class="seg" id="barba"></div></div>
+      <div class="campo"><div class="t">Color</div><div class="seg" id="color"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="estilos" style="background:var(--bg2)"><div class="wrap">
+  <span class="kick">Estilos</span>
+  <h2>Elegí de la galería</h2>
+  <div class="filtros" id="filtros"></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="precios"><div class="wrap">
+  <span class="kick">Precios</span>
+  <h2>Lo que sale</h2>
+  <p class="lead">Precios de ejemplo, a confirmar.</p>
+  <div class="precios" id="plist"></div>
+</div></section>
+
+<section id="turnos" style="background:var(--bg2)"><div class="wrap">
+  <span class="kick">Turnos</span>
+  <h2>Próximos lugares</h2>
+  <p class="lead">Tocá un horario y te llega el mensaje listo. Disponibilidad de ejemplo.</p>
+  <div class="slots" id="slots"></div>
+  <div class="contacto"><a class="btn line" id="llamar">Llamar 2711 3634</a><a class="btn line" href="https://maps.google.com/?q=Jaime+Zud%C3%A1%C3%B1ez+2516,+Montevideo" target="_blank" rel="noopener">Cómo llegar ↗</a></div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:var(--txt)">N.A. Barber</b> · Jaime Zudáñez 2516 bis, Pocitos</span><a href="https://www.instagram.com/na.barber_/" target="_blank" rel="noopener" style="color:var(--neon)">@na.barber_</a></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp: "", telefono:"+59827113634", horario:{1:[10,20],2:[10,20],3:[10,20],4:[10,20],5:[10,20],6:[10,18]} };  // demo: 59899076431 · horario a confirmar
+const FADE = [["skin","Skin (a cero)"],["bajo","Bajo"],["medio","Medio"],["alto","Alto"]];
+const TERM = [["texturizado","Texturizado"],["peinado","Peinado atrás"],["flequillo","Flequillo"]];
+const BARBA = [["no","Sin barba"],["candado","Candado"],["corta","Corta"],["full","Completa"]];
+const COLOR = [["#1b1410","Negro"],["#4a2c1a","Castaño"],["#9b6a3a","Claro"]];
+const PRECIOS = [["Corte",450],["Fade",550],["Corte + barba",750],["Barba",350],["Diseño / línea",150],["Corte niño",380]];
+const ESTILOS = [
+  {n:"Skin fade + crop", c:"fade", o:{fade:"skin",largo:2,term:"flequillo",barba:"no",color:"#1b1410"}},
+  {n:"Mid fade texturizado", c:"fade", o:{fade:"medio",largo:3,term:"texturizado",barba:"no",color:"#4a2c1a"}},
+  {n:"Low taper", c:"taper", o:{fade:"bajo",largo:4,term:"peinado",barba:"no",color:"#1b1410"}},
+  {n:"High fade + barba", c:"barba", o:{fade:"alto",largo:2,term:"texturizado",barba:"full",color:"#1b1410"}},
+  {n:"Taper con flequillo", c:"taper", o:{fade:"bajo",largo:5,term:"flequillo",barba:"corta",color:"#9b6a3a"}},
+  {n:"Clásico con candado", c:"barba", o:{fade:"medio",largo:4,term:"peinado",barba:"candado",color:"#4a2c1a"}}
+];
+const st = {fade:"medio", largo:3, term:"texturizado", barba:"corta", color:"#1b1410"};
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + n.toLocaleString("es-UY");
+const nombre = (arr,k) => arr.find(a=>a[0]===k)[1];
+
+function cabeza(o, id){
+  const skin="#c98e66", skinD="#b57a54", hair=o.color;
+  const corte={skin:.92,bajo:.78,medio:.6,alto:.42}[o.fade];     // dónde termina el pelo en los costados (0 arriba, 1 abajo)
+  const top=118-o.largo*9;                                        // altura del pelo arriba
+  let s=`<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hair}"/><stop offset="${Math.max(.05,corte-.3)}" stop-color="${hair}"/><stop offset="${corte}" stop-color="${skin}" stop-opacity="${o.fade==="skin"?0:.25}"/><stop offset="1" stop-color="${skin}" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<rect x="122" y="250" width="56" height="60" fill="${skinD}"/><path d="M60 340 Q70 290 150 288 Q230 290 240 340Z" fill="#26262b"/>`;
+  s+=`<ellipse cx="78" cy="180" rx="13" ry="22" fill="${skinD}"/><ellipse cx="222" cy="180" rx="13" ry="22" fill="${skinD}"/>`;
+  s+=`<path d="M80 150 Q80 82 150 80 Q220 82 220 150 L220 190 Q218 262 150 270 Q82 262 80 190Z" fill="${skin}"/>`;
+  s+=`<path d="M80 150 Q80 82 150 80 Q220 82 220 150 L222 210 L206 210 L206 150 L94 150 L94 210 L78 210Z" fill="url(#${id}g)"/>`;
+  let topPath;
+  if(o.term==="peinado") topPath=`M84 140 Q84 ${top} 150 ${top-4} Q214 ${top} 216 140 Q190 ${top+30} 150 ${top+28} Q110 ${top+26} 84 140Z`;
+  else if(o.term==="flequillo") topPath=`M84 142 Q82 ${top+4} 150 ${top} Q218 ${top+4} 216 142 L210 ${132+o.largo*3} Q180 ${120+o.largo*4} 150 ${124+o.largo*4} Q118 ${120+o.largo*5} 90 ${134+o.largo*2}Z`;
+  else { let p=`M84 142 Q84 ${top+10} 110 ${top+2}`; for(let i=0;i<6;i++){const x=110+i*16; p+=` L${x+8} ${top-6-(i%2)*6} L${x+16} ${top+2}`} topPath=p+` Q216 ${top+10} 216 142 Q150 ${126} 84 142Z`; }
+  s+=`<path d="${topPath}" fill="${hair}"/>`;
+  s+=`<path d="M112 168 q12 -6 24 0 M164 168 q12 -6 24 0" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="124" cy="184" r="4.5" fill="#1a1a1a"/><circle cx="176" cy="184" r="4.5" fill="#1a1a1a"/><path d="M150 188 L144 214 Q150 218 156 214" stroke="${skinD}" stroke-width="3" fill="none"/>`;
+  if(o.barba==="full") s+=`<path d="M86 196 Q88 264 150 274 Q212 264 214 196 Q206 226 186 232 Q150 244 114 232 Q94 226 86 196Z M126 236 Q150 226 174 236 Q150 246 126 236Z" fill="${hair}" opacity=".95"/><path d="M128 226 Q150 218 172 226" stroke="${hair}" stroke-width="7" fill="none"/>`;
+  else if(o.barba==="corta") s+=`<path d="M88 200 Q92 258 150 268 Q208 258 212 200 Q204 228 184 232 Q150 242 116 232 Q96 228 88 200Z" fill="${hair}" opacity=".55"/><path d="M128 226 Q150 220 172 226" stroke="${hair}" stroke-width="5" fill="none" opacity=".8"/>`;
+  else if(o.barba==="candado") s+=`<path d="M128 226 Q150 218 172 226 L170 238 Q150 232 130 238Z M136 244 Q150 238 164 244 L162 266 Q150 272 138 266Z" fill="${hair}"/>`;
+  s+=`<path d="M136 236 Q150 244 164 236" stroke="#8a4b3a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return s;
+}
+function seg(id, arr, k){ $("#"+id).innerHTML=arr.map(([v,n])=>`<button class="${String(st[k])===v?"on":""}" data-v="${v}" ${id==="color"?`style="display:flex;gap:6px;align-items:center;justify-content:center"`:""}>${id==="color"?`<i style="width:12px;height:12px;border-radius:50%;background:${v};border:1px solid #555"></i>`:""}${n}</button>`).join(""); }
+const desc = o => `${nombre(FADE,o.fade)==="Skin (a cero)"?"Skin fade":nombre(FADE,o.fade)+" fade"} · ${o.largo*1.5} cm arriba · ${nombre(TERM,o.term).toLowerCase()}${o.barba!=="no"?" · barba "+nombre(BARBA,o.barba).toLowerCase():""}`;
+function render(){
+  seg("fade",FADE,"fade"); seg("term",TERM,"term"); seg("barba",BARBA,"barba"); seg("color",COLOR.map(([c,n])=>[c,n]),"color");
+  $("#head").innerHTML=cabeza(st,"h"); $("#resumen").textContent=desc(st); $("#largoTxt").textContent=(st.largo*1.5)+" cm";
+}
+[["fade","fade"],["term","term"],["barba","barba"],["color","color"]].forEach(([id,k])=>$("#"+id).onclick=e=>{const b=e.target.closest("button"); if(b){st[k]=b.dataset.v; render();}});
+$("#largo").oninput=e=>{st.largo=+e.target.value; render();};
+$("#quiero").onclick=()=>{location.hash="turnos"; pedido=desc(st);};
+
+/* Galería */
+let filtro="todos", pedido="";
+function gal(){
+  $("#filtros").innerHTML=[["todos","Todos"],["fade","Fade"],["taper","Taper"],["barba","Con barba"]].map(([k,n])=>`<button class="${filtro===k?"on":""}" data-k="${k}">${n}</button>`).join("");
+  $("#gal").innerHTML=ESTILOS.map((e,i)=>({e,i})).filter(({e})=>filtro==="todos"||e.c===filtro).map(({e,i})=>`<button class="est" data-i="${i}"><svg viewBox="0 0 300 340">${cabeza(e.o,"g"+i)}</svg><b>${e.n}</b><small>Tocá para probarlo</small></button>`).join("");
+}
+$("#filtros").onclick=e=>{const b=e.target.closest("button"); if(b){filtro=b.dataset.k; gal();}};
+$("#gal").onclick=e=>{const b=e.target.closest(".est"); if(!b) return; Object.assign(st,ESTILOS[+b.dataset.i].o); $("#largo").value=st.largo; render(); location.hash="armar";};
+
+$("#plist").innerHTML=PRECIOS.map(([n,p])=>`<div><span>${n}</span><span>${pesos(p)}</span></div>`).join("");
+$("#mq").innerHTML=Array(2).fill(["Skin fade","Low taper","Mid fade","Barba","Diseños","Crop","Pocitos"].map(t=>`<span>${t}</span><b>✦</b>`).join("")).join("");
+$("#llamar").href="tel:"+CONFIG.telefono;
+
+/* Próximos turnos (disponibilidad de ejemplo) */
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"}));
+const mezcla = x => { x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); x = Math.imul(x ^ (x >>> 16), 0x45d9f3b); return (x ^ (x >>> 16)) >>> 0; };
+const NOM=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const libres=[];
+for(let i=0;i<7 && libres.length<10;i++){ const d=new Date(hoy); d.setDate(d.getDate()+i); const h=CONFIG.horario[d.getDay()]; if(!h) continue;
+  for(let hh=h[0]; hh<h[1] && libres.length<10; hh++) for(const m of [0,40]){ if(i===0 && (hh<hoy.getHours()+1)) continue; if(mezcla(d.getDate()*97+hh*7+m)%5===0) libres.push({d,h:hh,m}); } }
+$("#slots").innerHTML=libres.map((s,i)=>`<button class="slot" data-i="${i}"><small>${s.d.getDate()===hoy.getDate()?"Hoy":NOM[s.d.getDay()]+" "+s.d.getDate()+"/"+(s.d.getMonth()+1)}</small><b>${s.h}:${String(s.m).padStart(2,"0")}</b></button>`).join("");
+$("#slots").onclick=e=>{const b=e.target.closest(".slot"); if(!b) return; const s=libres[+b.dataset.i];
+  wa(`¡Hola N.A. Barber! ¿Me reservan el turno del ${NOM[s.d.getDay()].toLowerCase()} ${s.d.getDate()}/${s.d.getMonth()+1} a las ${s.h}:${String(s.m).padStart(2,"0")}?${pedido?`\nQuiero: ${pedido}`:""}`);};
+render(); gal();
+}
+</script>
+</body>
+</html>

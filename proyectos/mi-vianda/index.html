@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mi Vianda · Comida casera en el Centro</title>
+<meta name="description" content="Mi Vianda: viandas caseras con planes diarios, semanales y mensuales. Calculá qué plan te conviene y marcá los días.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--or:#ff7a1a;--or-d:#e2620a;--or-l:#fff0e3;--bg:#fffaf5;--dark:#2a1d12;--ink:#2a1d12;--muted:#7a6a5d;--line:#f0e2d4;--green:#3f9a5b;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:60px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:Poppins,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+  h2{font-size:clamp(2rem,5.6vw,3.2rem)}
+  h2 span{color:var(--or)}
+  .kick{color:var(--or);font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+  section{padding:70px 0}
+  .lead{color:var(--muted);max-width:620px;margin-top:10px}
+  nav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:Poppins;font-weight:800;font-size:1.35rem;color:var(--dark);text-decoration:none;display:flex;align-items:center;gap:8px}
+  .logo i{width:30px;height:30px;border-radius:50%;background:var(--or);display:grid;place-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 20px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.or{background:var(--or);color:#fff}
+  .btn.or:hover{background:var(--or-d)}
+  .btn.dark{background:var(--dark);color:#fff}
+  .btn.line{border:1.5px solid var(--line);background:#fff;color:var(--dark)}
+  .btn.wa{background:var(--wa);color:#fff}
+  .hero{padding:50px 0 60px;background:radial-gradient(circle at 85% 30%,var(--or-l),transparent 50%)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+  @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+  .hero h1{font-size:clamp(2.6rem,7.5vw,4.6rem)}
+  .hero h1 span{color:var(--or)}
+  .hero p{color:var(--muted);font-size:1.08rem;margin:16px 0 24px;max-width:480px}
+  .hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .hero svg{width:100%;max-width:400px;display:block;margin:0 auto}
+  .hoy{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:24px;max-width:460px}
+  .hoy b{display:block}
+  .hoy small{color:var(--muted)}
+  /* Semana */
+  .semana{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}
+  @media(max-width:900px){.semana{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.semana{grid-template-columns:1fr}}
+  .dia{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px}
+  .dia.hoyD{border-color:var(--or);box-shadow:0 10px 26px rgba(255,122,26,.14)}
+  .dia .t{display:flex;justify-content:space-between;align-items:center;font-family:Poppins;font-weight:800}
+  .dia .t small{font-family:Inter;font-size:.7rem;background:var(--or);color:#fff;border-radius:99px;padding:2px 8px}
+  .dia ul{list-style:none;margin-top:8px}
+  .dia li{padding:6px 0;border-top:1px dashed var(--line);font-size:.9rem}
+  .dia li small{display:block;color:var(--muted);font-size:.75rem}
+  /* Calculadora */
+  #calcular{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .calc{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.calc{grid-template-columns:1fr}}
+  .sl{margin-bottom:22px}
+  .sl .t{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+  .sl .t b{color:var(--or);font-family:Poppins}
+  input[type=range]{width:100%;accent-color:var(--or)}
+  .planes{display:grid;gap:10px}
+  .plan{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg);position:relative}
+  .plan.mejor{border-color:var(--green);background:#f1faf3}
+  .plan .badge{position:absolute;top:-11px;left:16px;background:var(--green);color:#fff;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px}
+  .plan b{font-family:Poppins;font-size:1.15rem}
+  .plan .tot{font-family:Poppins;font-weight:800;font-size:1.5rem;text-align:right}
+  .plan small{color:var(--muted);grid-column:1/-1}
+  .bar{height:8px;border-radius:4px;background:var(--line);grid-column:1/-1;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--or);border-radius:4px}
+  .plan.mejor .bar i{background:var(--green)}
+  /* Mes */
+  .mes{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.mes{grid-template-columns:1fr}}
+  .cal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px}
+  .cal .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .cal .head b{font-family:Poppins;font-size:1.3rem}
+  .cal .head .rap{display:flex;gap:6px}
+  .cal .head .rap button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .grid .n{font-size:.72rem;font-weight:700;color:var(--muted)}
+  .d{aspect-ratio:1;border:0;border-radius:10px;font-weight:700;background:var(--bg);font-size:.92rem}
+  .d.on{background:var(--or);color:#fff}
+  .d.off{color:#d8cbbf;background:none;cursor:not-allowed}
+  .resumen{background:var(--dark);color:#fff;border-radius:22px;padding:22px;position:sticky;top:80px}
+  @media(max-width:860px){.resumen{position:static}}
+  .resumen .num{font-family:Poppins;font-weight:800;font-size:3rem;color:var(--or);line-height:1}
+  .resumen p{color:#d8c9bb;margin:6px 0 14px}
+  .resumen .rp{background:#ffffff14;border-radius:14px;padding:12px;margin-bottom:14px}
+  .entrega{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+  @media(max-width:760px){.entrega{grid-template-columns:1fr}}
+  .entrega div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .entrega b{font-family:Poppins}
+  .entrega p{color:var(--muted);font-size:.92rem;margin-top:4px}
+  footer{background:var(--dark);color:#cdbcab;padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#"><i><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12a6 6 0 0 1-12 0z" fill="#fff"/><path d="M5 5q1-2 0-4M8 5q1-2 0-4M11 5q1-2 0-4" stroke="#fff" stroke-width="1.4" fill="none"/></svg></i>Mi Vianda</a><a class="btn or" href="#mes" style="padding:8px 15px;font-size:.9rem">Pedir</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Centro · Montevideo</span>
+    <h1>Comida casera, <span>sin pensar qué cocinar.</span></h1>
+    <p>Planes diarios, semanales y mensuales. Calculá cuál te conviene, marcá los días que querés y mandanos el pedido listo.</p>
+    <div class="ctas"><a class="btn or" href="#calcular">¿Qué plan me conviene?</a><a class="btn line" href="#semana">Menú de la semana</a></div>
+    <div class="hoy" id="hoyBox"></div>
+  </div>
+  <svg viewBox="0 0 400 320" aria-hidden="true">
+    <circle cx="200" cy="170" r="140" fill="#fff0e3"/>
+    <rect x="70" y="120" width="260" height="150" rx="24" fill="#2a1d12"/><rect x="82" y="132" width="236" height="126" rx="16" fill="#fff"/>
+    <rect x="94" y="144" width="110" height="102" rx="10" fill="#ffe2c4"/><rect x="214" y="144" width="92" height="46" rx="10" fill="#d9f0d4"/><rect x="214" y="200" width="92" height="46" rx="10" fill="#ffd2a8"/>
+    <g fill="#c4622b"><circle cx="125" cy="180" r="14"/><circle cx="160" cy="175" r="12"/><circle cx="140" cy="212" r="15"/><circle cx="177" cy="208" r="11"/></g>
+    <g fill="#5fae6a"><circle cx="232" cy="164" r="7"/><circle cx="252" cy="170" r="8"/><circle cx="275" cy="162" r="7"/><circle cx="292" cy="172" r="6"/></g>
+    <g fill="#f7b267"><rect x="226" y="212" width="12" height="22" rx="4"/><rect x="246" y="210" width="12" height="24" rx="4"/><rect x="266" y="214" width="12" height="20" rx="4"/><rect x="286" y="211" width="12" height="23" rx="4"/></g>
+    <path d="M140 100 q10 -20 0 -40 M200 96 q10 -20 0 -40 M260 100 q10 -20 0 -40" stroke="#ffb57d" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </svg>
+</div></header>
+
+<section id="semana"><div class="wrap">
+  <span class="kick">Esta semana</span>
+  <h2>Menú de la <span>semana</span></h2>
+  <p class="lead">Dos opciones por día: casera y liviana. Menú de ejemplo.</p>
+  <div class="semana" id="semanaG"></div>
+</div></section>
+
+<section id="calcular"><div class="wrap">
+  <span class="kick">Calculadora</span>
+  <h2>¿Qué plan te <span>conviene?</span></h2>
+  <p class="lead">Mové los controles y te mostramos cuánto pagarías con cada plan. Precios de ejemplo.</p>
+  <div class="calc">
+    <div>
+      <div class="sl"><div class="t">Días por semana <b id="vDias"></b></div><input type="range" id="sDias" min="1" max="5" value="5"></div>
+      <div class="sl"><div class="t">Viandas por día <b id="vVpd"></b></div><input type="range" id="sVpd" min="1" max="3" value="1"></div>
+      <div class="sl"><div class="t">Semanas <b id="vSem"></b></div><input type="range" id="sSem" min="1" max="4" value="4"></div>
+    </div>
+    <div class="planes" id="planes"></div>
+  </div>
+</div></section>
+
+<section id="mes"><div class="wrap">
+  <span class="kick">Tu mes</span>
+  <h2>Marcá los <span>días</span></h2>
+  <p class="lead">Tocá los días que querés vianda (sacá feriados o días que no estás). Te decimos qué plan conviene y armamos el pedido con las fechas.</p>
+  <div class="mes">
+    <div class="cal">
+      <div class="head"><b id="mesN"></b><div class="rap"><button id="todos">Todos</button><button id="ninguno">Ninguno</button><button id="lmv">L-M-V</button></div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="resumen">
+      <div class="num" id="cuantos">0</div><p id="cuantosTxt">viandas marcadas</p>
+      <div class="rp" id="rplan"></div>
+      <button class="btn wa" id="pedir" style="width:100%">Pedir por WhatsApp</button>
+    </div>
+  </div>
+  <div class="entrega">
+    <div><b>🛵 Entrega</b><p>Centro y barrios cercanos. Zonas y horario a confirmar.</p></div>
+    <div><b>⏰ Hasta cuándo pedir</b><p>El día anterior, para que tu vianda esté lista a tiempo (a confirmar).</p></div>
+    <div><b>💳 Pago</b><p>Medios de pago a confirmar.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">Mi Vianda</b> · Centro, Montevideo</span><span>Tel. 095 749 468 · <a href="https://www.instagram.com/mivianda_mvd/" target="_blank" rel="noopener" style="color:var(--or)">@mivianda_mvd</a></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"" };   // demo: 59895749468
+/* PLANES (precios de ejemplo) */
+const P = { diaria:320, semanal:1450, semanalViandas:5, mensual:5400, mensualViandas:20 };
+const MENU = {1:[["Milanesa con puré","Casera"],["Ensalada de pollo","Liviana"]],2:[["Tallarines con tuco","Casera"],["Wok de vegetales","Liviana"]],3:[["Pollo al horno con papas","Casera"],["Tarta de verdura","Liviana"]],4:[["Guiso de lentejas","Casera"],["Bowl de quinoa","Liviana"]],5:[["Pastel de carne","Casera"],["Merluza con ensalada","Liviana"]]};
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const pesos = n => "$ " + Math.round(n).toLocaleString("es-UY");
+const hoy = new Date(new Date().toLocaleString("en-US",{timeZone:"America/Montevideo"})); hoy.setHours(0,0,0,0);
+const NOM=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+$("#semanaG").innerHTML=[1,2,3,4,5].map(d=>`<div class="dia ${d===hoy.getDay()?"hoyD":""}"><div class="t">${NOM[d]}${d===hoy.getDay()?"<small>hoy</small>":""}</div><ul>${MENU[d].map(([n,t])=>`<li>${n}<small>${t}</small></li>`).join("")}</ul></div>`).join("");
+const hd=hoy.getDay()>=1&&hoy.getDay()<=5?hoy.getDay():1;
+$("#hoyBox").innerHTML=`<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#ff7a1a"/><path d="M10 21h20a10 10 0 0 1-20 0z" fill="#fff"/></svg><div><small>${hd===hoy.getDay()?"Hoy":"El lunes"} hay</small><b>${MENU[hd][0][0]} o ${MENU[hd][1][0].toLowerCase()}</b></div>`;
+
+/* Calcular: combina semanales/mensual con viandas sueltas */
+function costo(n){
+  const opc=[];
+  opc.push({n:"Diario", d:`${n} viandas sueltas`, t:n*P.diaria});
+  const s=Math.floor(n/P.semanalViandas), rs=n-s*P.semanalViandas;
+  opc.push({n:"Semanal", d:`${s} ${s===1?"plan":"planes"} de ${P.semanalViandas}${rs?` + ${rs} sueltas`:""}`, t:s*P.semanal+rs*P.diaria, ok:s>0});
+  const m=Math.floor(n/P.mensualViandas), r=n-m*P.mensualViandas, s2=Math.floor(r/P.semanalViandas), r2=r-s2*P.semanalViandas;
+  opc.push({n:"Mensual", d:m?`${m} mensual${s2?` + ${s2} semanal`:""}${r2?` + ${r2} sueltas`:""}`:`Necesitás ${P.mensualViandas} viandas`, t:m*P.mensual+s2*P.semanal+r2*P.diaria, ok:m>0});
+  return opc;
+}
+function planesHTML(n){
+  const o=costo(n), validas=o.filter(x=>x.ok!==false), mejor=validas.reduce((a,b)=>b.t<a.t?b:a), max=Math.max(...o.map(x=>x.t));
+  return {mejor, html:o.map(x=>`<div class="plan ${x===mejor?"mejor":""}" style="${x.ok===false?"opacity:.5":""}">${x===mejor?`<span class="badge">Te conviene · ahorrás ${pesos(o[0].t-x.t)}</span>`:""}<b>${x.n}</b><span class="tot">${pesos(x.t)}</span><small>${x.d} · ${pesos(x.t/n)} c/u</small><div class="bar"><i style="width:${x.t/max*100}%"></i></div></div>`).join("")};
+}
+function calc(){
+  const d=+$("#sDias").value, v=+$("#sVpd").value, s=+$("#sSem").value, n=d*v*s;
+  $("#vDias").textContent=d; $("#vVpd").textContent=v; $("#vSem").textContent=s;
+  $("#planes").innerHTML=`<p style="font-weight:700;margin-bottom:6px">${n} viandas en total</p>`+planesHTML(n).html;
+}
+["sDias","sVpd","sSem"].forEach(id=>$("#"+id).oninput=calc);
+
+/* Mes: próximos días hábiles del mes que viene si este ya está por terminar */
+const base = hoy.getDate()>20 ? new Date(hoy.getFullYear(),hoy.getMonth()+1,1) : new Date(hoy.getFullYear(),hoy.getMonth(),1);
+const nDias=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+const habil = d => d.getDay()>=1 && d.getDay()<=5 && d>hoy;
+const marcados=new Set();
+for(let i=1;i<=nDias;i++){const d=new Date(base.getFullYear(),base.getMonth(),i); if(habil(d)) marcados.add(i);}
+function mes(){
+  {const t=base.toLocaleDateString("es-UY",{month:"long",year:"numeric"}); $("#mesN").textContent=t[0].toUpperCase()+t.slice(1);}
+  let h=["L","M","M","J","V","S","D"].map(x=>`<span class="n">${x}</span>`).join("")+"<span></span>".repeat((base.getDay()+6)%7);
+  for(let i=1;i<=nDias;i++){const d=new Date(base.getFullYear(),base.getMonth(),i); h+=`<button class="d ${habil(d)?(marcados.has(i)?"on":""):"off"}" data-d="${i}" ${habil(d)?"":"disabled"}>${i}</button>`;}
+  $("#grid").innerHTML=h;
+  const n=marcados.size; $("#cuantos").textContent=n; $("#cuantosTxt").textContent=n===1?"vianda marcada":"viandas marcadas";
+  if(!n){$("#rplan").innerHTML="Marcá al menos un día."; return;}
+  const {mejor}=planesHTML(n), o=costo(n);
+  $("#rplan").innerHTML=`<b>${mejor.n}</b> · ${mejor.d}<br><span style="font-family:Poppins;font-weight:800;font-size:1.5rem;color:#fff">${pesos(mejor.t)}</span>${o[0].t>mejor.t?`<br><small style="color:#9bd3a9">Ahorrás ${pesos(o[0].t-mejor.t)} frente a comprarlas sueltas</small>`:""}`;
+}
+$("#grid").onclick=e=>{const b=e.target.closest(".d"); if(!b||b.disabled) return; const i=+b.dataset.d; marcados.has(i)?marcados.delete(i):marcados.add(i); mes();};
+const setAll = f => { marcados.clear(); for(let i=1;i<=nDias;i++){const d=new Date(base.getFullYear(),base.getMonth(),i); if(habil(d)&&f(d)) marcados.add(i);} mes(); };
+$("#todos").onclick=()=>setAll(()=>true); $("#ninguno").onclick=()=>setAll(()=>false); $("#lmv").onclick=()=>setAll(d=>[1,3,5].includes(d.getDay()));
+$("#pedir").onclick=()=>{
+  if(!marcados.size){alert("Marcá los días que querés."); return;}
+  const {mejor}=planesHTML(marcados.size), dias=[...marcados].sort((a,b)=>a-b);
+  wa(`¡Hola Mi Vianda! Quiero viandas para ${base.toLocaleDateString("es-UY",{month:"long"})}:\n• ${dias.length} días: ${dias.join(", ")}\n• Plan sugerido por la web: ${mejor.n} (${mejor.d}) · ${pesos(mejor.t)}\n¿Me confirman y cómo coordinamos la entrega?`);
+};
+calc(); mes();
+}
+</script>
+</body>
+</html>
