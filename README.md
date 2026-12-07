@@ -20,7 +20,11 @@ Webs demo para negocios de barrio (Malvín, Montevideo) que no tienen presencia 
     ├── la-redonda-malvin/      Restaurante/parrilla con indicador "Abierto ahora"
     ├── la-fabrica-malvin/      Patio cervecero con formulario de reserva
     ├── barraca-malvin/         Barraca/ferretería con pedido de presupuesto
-    └── panaderia-nueva-malvin/ Panadería con encargos
+    ├── panaderia-nueva-malvin/ Panadería con encargos
+    ├── bar-michigan/           Propuesta: bar, parrilla y pizzería (Amazonas 1407)
+    ├── parrillada-el-asador/   Propuesta: parrillada (Zum Felde 1967)
+    ├── bocaamada/              Propuesta: parrillada y pizzería (Yacó 1455)
+    └── la-tabla-de-tere/       Propuesta: parrilla y cocina casera (Marco Bruto 1356, Buceo)
 ```
 
 ### Número de WhatsApp

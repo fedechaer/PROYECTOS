@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parrillada El Asador</title>
+<meta name="claude:search" content="Web de una página para un restaurante de barrio: menú, botones para llamar, pedir por WhatsApp y llegar, horarios y reseñas. Estilo de cartel cálido con una ilustración grande de parrilla. Maqueta de sitio para restaurante, landing de gastronomía.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, de barrio. IDEA: la pizarra/menú del local. PICTURE: grill grande. COLOUR: #f4ead8 / #a3261c / #2f5d3a. TYPE: Rye + Inter. LAYOUT: cartel, menú, info, reseñas. */
+:root{color-scheme:light;--bg:#f4ead8;--ink:#2b1a12;--band:#ead9bd;--acc:#a3261c;--sup:#2f5d3a;--mut:color-mix(in srgb,var(--ink) 65%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Rye',Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none;border:2px solid var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:currentColor}.btn:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
+.note{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div style="background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:8px 16px;font-weight:600">Propuesta de diseño para Parrillada El Asador. No es el sitio oficial: menú, horarios y fotos a confirmar con el local.</div>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+header .logo{font-family:'Rye',serif;font-size:24px;text-decoration:none}header nav{display:flex;flex-wrap:wrap;gap:6px 18px}header nav a{text-decoration:none;font-weight:600;padding:10px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(44px,8vw,84px);margin:10px 0 14px}.hero p{font-size:18px;max-width:34ch;margin:0 0 22px}
+.kind{font-weight:600;color:var(--sup)}.badge{display:inline-block;margin-top:18px;font-size:14px;color:var(--mut)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}.art{background:var(--band);border-radius:28px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.art svg{width:92%;height:auto}
+@keyframes flick{50%{opacity:.55}}.art svg path[fill="var(--sup)"]{animation:flick 1.8s ease-in-out infinite}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<header><a class="logo" href="#">El Asador</a><nav><a href="#menu">Menú</a><a href="#info">Horarios</a><a href="#resenas">Reseñas</a><a href="tel:+59826142110">2614 2110</a></nav></header>
+<section class="band"><div class="wrap hero">
+<div><div class="kind">Parrillada familiar · Malvín, a dos cuadras de Av. Italia</div><h1>Parrillada El Asador</h1><p>Parrilla completa y postas de pescado, con envío sin cargo.</p>
+<div class="cta"><a class="btn" id="wa" href="#">Pedir por WhatsApp</a><a class="btn ghost" href="tel:+59826142110">Llamar · 2614 2110</a><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Parrillada%20El%20Asador%20Alberto%20Zum%20Felde%201967%2C%20Malv%C3%ADn%20Montevideo">Cómo llegar</a></div>
+<span class="badge">★ 4,4 · 1.374 reseñas en Google</span></div>
+<div class="art"><svg viewBox="0 0 400 300" role="img" aria-label="Parrilla con brasas">
+<defs><radialGradient id="g1" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="var(--sup)" stop-opacity=".55"/><stop offset="1" stop-color="var(--sup)" stop-opacity="0"/></radialGradient>
+<linearGradient id="m1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b5532f"/><stop offset="1" stop-color="#6d2b17"/></linearGradient></defs>
+<ellipse cx="200" cy="200" rx="190" ry="110" fill="url(#g1)"/>
+<rect x="60" y="205" width="280" height="40" rx="8" fill="#2b2b2b"/><rect x="60" y="205" width="280" height="8" rx="4" fill="#555"/>
+<g fill="var(--acc)"><circle cx="80" cy="232" r="6" opacity=".9"/><circle cx="102" cy="235" r="8" opacity=".9"/><circle cx="124" cy="238" r="6" opacity=".9"/><circle cx="146" cy="232" r="8" opacity=".9"/><circle cx="168" cy="235" r="6" opacity=".9"/><circle cx="190" cy="238" r="8" opacity=".9"/><circle cx="212" cy="232" r="6" opacity=".9"/><circle cx="234" cy="235" r="8" opacity=".9"/><circle cx="256" cy="238" r="6" opacity=".9"/><circle cx="278" cy="232" r="8" opacity=".9"/><circle cx="300" cy="235" r="6" opacity=".9"/><circle cx="322" cy="238" r="8" opacity=".9"/></g>
+<g stroke="#9a9a9a" stroke-width="4"><line x1="70" y1="190" x2="70" y2="205"/><line x1="96" y1="190" x2="96" y2="205"/><line x1="122" y1="190" x2="122" y2="205"/><line x1="148" y1="190" x2="148" y2="205"/><line x1="174" y1="190" x2="174" y2="205"/><line x1="200" y1="190" x2="200" y2="205"/><line x1="226" y1="190" x2="226" y2="205"/><line x1="252" y1="190" x2="252" y2="205"/><line x1="278" y1="190" x2="278" y2="205"/><line x1="304" y1="190" x2="304" y2="205"/><line x1="330" y1="190" x2="330" y2="205"/></g>
+<rect x="55" y="184" width="290" height="8" rx="4" fill="#bdbdbd"/>
+<path d="M90 184c10-30 70-34 90-10 6 8 4 10-4 10z" fill="url(#m1)"/><path d="M100 176c20-10 50-10 66 0" stroke="#f0d3b8" stroke-width="3" fill="none" opacity=".7"/>
+<rect x="200" y="166" width="110" height="18" rx="9" fill="#7a2a1c"/><rect x="206" y="168" width="98" height="5" rx="2.5" fill="#c26a4d" opacity=".6"/>
+<path d="M180 150c-6-18 8-26 4-44 14 12 18 26 10 44z" fill="var(--sup)" opacity=".8"/><path d="M230 140c-4-14 6-20 3-34 11 9 14 21 7 34z" fill="var(--acc)" opacity=".7"/>
+</svg></div></div></section>
+<style>
+#menu{background:var(--band)}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 40px;margin-top:24px}
+.menu h2,#info h2,#resenas h2{font-size:clamp(32px,5vw,48px)}.cat h3{font-size:22px;color:var(--acc);margin-bottom:8px}
+.cat ul{list-style:none;margin:0;padding:0}.cat li{display:flex;align-items:baseline;gap:8px;padding:6px 0}.cat li i{flex:1;border-bottom:2px dotted color-mix(in srgb,var(--ink) 30%,transparent)}.cat li b{white-space:nowrap;color:var(--mut);font-weight:600}
+</style>
+<section class="band" id="menu"><div class="wrap"><h2>Menú</h2><p class="note">Platos tomados de lo que el local publica; precios a cargar con el dueño.</p><div class="menu"><div class="cat"><h3>Parrilla completa</h3><ul><li><span>Asado</span><i></i><b>$ —</b></li><li><span>Pulpón</span><i></i><b>$ —</b></li><li><span>Bife de vacío</span><i></i><b>$ —</b></li><li><span>Entrecot</span><i></i><b>$ —</b></li><li><span>Matambrillo</span><i></i><b>$ —</b></li><li><span>Chorizo y morcilla</span><i></i><b>$ —</b></li><li><span>Chinchulines y mollejas</span><i></i><b>$ —</b></li></ul></div><div class="cat"><h3>Pamplonas</h3><ul><li><span>Pamplona de pollo</span><i></i><b>$ —</b></li><li><span>Pamplona de cerdo</span><i></i><b>$ —</b></li></ul></div><div class="cat"><h3>Pescados</h3><ul><li><span>Postas de pescado a la parrilla</span><i></i><b>$ —</b></li><li><span>Pescado frito</span><i></i><b>$ —</b></li></ul></div><div class="cat"><h3>Al plomo</h3><ul><li><span>Morrones asados</span><i></i><b>$ —</b></li><li><span>Papas al plomo</span><i></i><b>$ —</b></li><li><span>Verduras asadas</span><i></i><b>$ —</b></li></ul></div></div></div></section>
+<style>
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px;margin-top:20px}
+.hrs{border-collapse:collapse;width:100%}.hrs th,.hrs td{text-align:left;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}.hrs td{text-align:right;white-space:nowrap}
+.ex{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.ex li{border:2px solid var(--sup);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.map{border-radius:20px;background:var(--band);padding:22px}.map strong{display:block;font-size:18px;margin-bottom:10px}
+</style>
+<section class="band" id="info"><div class="wrap"><h2>Visitanos</h2><div class="info">
+<div><h3 style="font-size:20px;margin-bottom:8px">Horarios</h3><p class="note">[A confirmar con el cliente]</p></div>
+<div class="map"><strong>Alberto Zum Felde 1967, Malvín</strong><p style="margin:0 0 14px">Tel. 2614 2110</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Parrillada%20El%20Asador%20Alberto%20Zum%20Felde%201967%2C%20Malv%C3%ADn%20Montevideo">Abrir en Google Maps</a></div>
+<div><h3 style="font-size:20px;margin-bottom:10px">Servicios</h3><ul class="ex"><li>Envíos sin cargo</li><li>Ambiente cálido y familiar</li><li>Postres caseros</li></ul></div>
+</div></div></section>
+<style>
+#resenas{background:var(--acc);color:#fff}#resenas .btn.ghost{color:#fff}.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.rate .big{font-family:'Rye',serif;font-size:clamp(64px,12vw,110px);line-height:1}.rate .big span{color:var(--sup);font-size:.6em;margin-left:8px}.rate p{margin:6px 0 16px}
+.qr{background:#fff;color:#1a1a1a;border-radius:20px;padding:22px}.qr b{display:block;font-size:18px;margin-bottom:6px}
+@media(max-width:700px){.rv{grid-template-columns:1fr}}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<section class="band" id="resenas"><div class="wrap rv"><div><h2>Lo que dicen los vecinos</h2><div class="rate"><div class="big">4,4<span>★</span></div><p>1.374 reseñas en Google</p>
+<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Parrillada%20El%20Asador%20Alberto%20Zum%20Felde%201967%2C%20Malv%C3%ADn%20Montevideo">Ver reseñas y dejar la tuya</a></div></div>
+<div class="qr"><b>¿Comiste rico?</b>Escaneá el QR del mostrador y contalo en Google. Nos ayuda a que más gente del barrio nos encuentre.</div></div></section>
+<footer><span>Parrillada El Asador · Alberto Zum Felde 1967, Malvín</span><span>Tel. 2614 2110</span></footer>
+<div id="aviso" role="status" style="display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:9"></div>
+<script>{
+  const WHATSAPP = ""; // 598 + número sin el 0, ej: "59899123456"
+  const msg = "Hola! Quería hacer un pedido.";
+  const wa = document.getElementById("wa"), aviso = document.getElementById("aviso");
+  if (WHATSAPP) wa.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+  wa.addEventListener("click", e => {
+    if (WHATSAPP) return;
+    e.preventDefault();
+    aviso.textContent = "Demo: acá se abre WhatsApp con el mensaje “" + msg + "”. Falta configurar el número del local.";
+    aviso.style.display = "block";
+    clearTimeout(window._t); window._t = setTimeout(() => aviso.style.display = "none", 4500);
+  });
+}</script>
+</body></html>

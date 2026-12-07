@@ -36,6 +36,7 @@ const EJEMPLOS = [
   {ruta:"ejemplos/peluqueria/", img:"previews/ejemplo-peluqueria.jpg", tag:"Peluquería", rubro:"Belleza", nombre:"Studio Bruma", desc:"Servicios con precio y duración, turno guiado paso a paso y galería de antes y después."},
   {ruta:"ejemplos/barberia/", img:"previews/ejemplo-barberia.jpg", tag:"Barbería", rubro:"Belleza", nombre:"Filo Barbería", desc:"Precios con combos, turno exprés al próximo lugar libre y galería de estilos."},
   {ruta:"ejemplos/restaurante/", img:"previews/ejemplo-restaurante.jpg", tag:"Restaurante", rubro:"Gastronomía", nombre:"Parrilla El Fogón", desc:"Momentos del día y cartel de \"Abierto ahora\" en vivo."},
+  {ruta:"ejemplos/parrilla-pizzeria/", img:"previews/ejemplo-parrilla-pizzeria.jpg", tag:"Parrilla y pizzería", rubro:"Gastronomía", nombre:"Parrilla Don Aurelio", desc:"Parrilla de barrio con menú por categorías, pedido por WhatsApp, horarios, cómo llegar y QR para reseñas en Google."},
   {ruta:"ejemplos/cerveceria/", img:"previews/ejemplo-cerveceria.jpg", tag:"Bar y cervecería", rubro:"Gastronomía", nombre:"Patio Lúpulo", desc:"Días de apertura, canillas y reserva de mesa por WhatsApp."}
 ];
 
