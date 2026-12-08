@@ -12,7 +12,13 @@ public sealed class App : WebApplicationFactory<Program>
 {
     readonly string _carpeta = Path.Combine(Path.GetTempPath(), "entregas-test-" + Guid.NewGuid().ToString("N"));
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseSetting("Datos:Carpeta", _carpeta);
+    public int IntentosPorMinuto { get; init; } = 1000;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("Datos:Carpeta", _carpeta);
+        builder.UseSetting("Seguridad:IntentosPorMinuto", IntentosPorMinuto.ToString());
+    }
 
     public async Task<HttpClient> LoginAsync(string email, string clave = "demo1234")
     {
@@ -39,9 +45,16 @@ public class ApiTests
     static async Task<JsonElement> Leer(HttpResponseMessage r) =>
         JsonSerializer.Deserialize<JsonElement>(await r.Content.ReadAsStringAsync(), Json);
 
-    static MultipartFormDataContent Cierre(string estado, string? recibio = "Juan", string? obs = null, bool conFirma = true)
+    static readonly string Futuro = DateTime.UtcNow.AddHours(-3).AddDays(3).ToString("yyyy-MM-dd");
+
+    static async Task<int> PrimeraPendienteAsync(HttpClient chofer) =>
+        (await Leer(await chofer.GetAsync("/api/chofer/entregas"))).EnumerateArray()
+            .First(e => e.GetProperty("estado").GetString() == "Pendiente").GetProperty("id").GetInt32();
+
+    static MultipartFormDataContent Cierre(string estado, string? recibio = "Juan", string? obs = null, bool conFirma = true, string? idCierre = null)
     {
         var f = new MultipartFormDataContent { { new StringContent(estado), "estado" } };
+        if (idCierre is not null) f.Add(new StringContent(idCierre), "idCierre");
         if (recibio is not null) f.Add(new StringContent(recibio), "recibio");
         if (obs is not null) f.Add(new StringContent(obs), "observacion");
         if (conFirma)
@@ -186,12 +199,12 @@ public class ApiTests
                     "Bar El Sol\tComercio 1500\t2 bidones 20L\tlucia@demo.uy\n" +
                     "Almacén La Esquina;;3 fardos;\n" +      // cliente existente pero sin dirección → falta dato
                     "Otro;Calle 1;algo;Pedro\n";              // chofer inexistente
-        var r = await Leer(await admin.PostAsJsonAsync("/api/entregas/importar", new { fecha = "2030-01-15", texto }));
+        var r = await Leer(await admin.PostAsJsonAsync("/api/entregas/importar", new { fecha = Futuro, texto }));
 
         Assert.Equal(2, r.GetProperty("creadas").GetInt32());
         Assert.Equal(2, r.GetProperty("errores").GetArrayLength());
 
-        var dia = await Leer(await admin.GetAsync("/api/entregas?fecha=2030-01-15"));
+        var dia = await Leer(await admin.GetAsync($"/api/entregas?fecha={Futuro}"));
         Assert.Equal(2, dia.GetArrayLength());
         Assert.Equal("Lucía", dia[1].GetProperty("chofer").GetString());
     }
@@ -208,5 +221,151 @@ public class ApiTests
         await admin.PutAsJsonAsync($"/api/choferes/{id}/activo", new { activo = false });
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await martin.GetAsync("/api/chofer/entregas")).StatusCode);
+    }
+
+    // ================= Bloque 2: uso real, validaciones, sin señal =================
+
+    [Fact]
+    public async Task Reordenar_paradas_cambia_lo_que_ve_el_chofer()
+    {
+        using var app = new App();
+        var admin = await app.LoginAsync("admin@demo.uy");
+        var ids = (await Leer(await admin.GetAsync("/api/entregas"))).EnumerateArray().Select(e => e.GetProperty("id").GetInt32()).ToArray();
+        var invertido = ids.Reverse().ToArray();
+
+        var r = await admin.PutAsJsonAsync("/api/entregas/orden", new { ids = invertido });
+        Assert.Equal(HttpStatusCode.NoContent, r.StatusCode);
+        var ahora = (await Leer(await admin.GetAsync("/api/entregas"))).EnumerateArray().Select(e => e.GetProperty("id").GetInt32());
+        Assert.Equal(invertido, ahora);
+
+        // Si falta alguna, se rechaza (para no dejar órdenes repetidos).
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync("/api/entregas/orden", new { ids = invertido.Skip(1) })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Chofer_cambia_su_contrasena()
+    {
+        using var app = new App();
+        var martin = await app.LoginAsync("martin@demo.uy");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await martin.PostAsJsonAsync("/api/auth/clave", new { actual = "mala", nueva = "nueva123" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await martin.PostAsJsonAsync("/api/auth/clave", new { actual = "demo1234", nueva = "123" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await martin.PostAsJsonAsync("/api/auth/clave", new { actual = "demo1234", nueva = "nueva123" })).StatusCode);
+
+        await app.LoginAsync("martin@demo.uy", "nueva123");
+        var vieja = await app.CreateClient().PostAsJsonAsync("/api/auth/login", new { email = "martin@demo.uy", password = "demo1234" });
+        Assert.Equal(HttpStatusCode.Unauthorized, vieja.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_edita_chofer_y_le_resetea_la_clave()
+    {
+        using var app = new App();
+        var admin = await app.LoginAsync("admin@demo.uy");
+        var diego = (await Leer(await admin.GetAsync("/api/choferes"))).EnumerateArray()
+            .First(c => c.GetProperty("email").GetString() == "diego@demo.uy").GetProperty("id").GetInt32();
+
+        // Sin contraseña: solo cambia nombre/email.
+        var r = await admin.PutAsJsonAsync($"/api/choferes/{diego}", new { nombre = "Diego R.", email = "diego.r@demo.uy" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        await app.LoginAsync("diego.r@demo.uy");
+
+        // Email ya usado por otro → 409.
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync($"/api/choferes/{diego}", new { nombre = "Diego", email = "lucia@demo.uy" })).StatusCode);
+
+        // Con contraseña: se resetea.
+        await admin.PutAsJsonAsync($"/api/choferes/{diego}", new { nombre = "Diego R.", email = "diego.r@demo.uy", password = "reseteada1" });
+        await app.LoginAsync("diego.r@demo.uy", "reseteada1");
+    }
+
+    [Fact]
+    public async Task Editar_cliente_valida_los_datos()
+    {
+        using var app = new App();
+        var admin = await app.LoginAsync("admin@demo.uy");
+        var clientes = (await Leer(await admin.GetAsync("/api/clientes"))).EnumerateArray().ToList();
+        var id = clientes[0].GetProperty("id").GetInt32();
+        var otroNombre = clientes[1].GetProperty("nombre").GetString();
+
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync($"/api/clientes/{id}", new { nombre = "Nuevo Nombre", direccion = "Calle 1", telefono = "2600 1234" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"/api/clientes/{id}", new { nombre = "X", direccion = "Calle 1", telefono = "123" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"/api/clientes/{id}", new { nombre = "X", direccion = "" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync($"/api/clientes/{id}", new { nombre = otroNombre, direccion = "Calle 1" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Textos_demasiado_largos_o_fechas_absurdas_se_rechazan()
+    {
+        using var app = new App();
+        var admin = await app.LoginAsync("admin@demo.uy");
+
+        var largo = new string('x', 301);
+        var r = await admin.PostAsJsonAsync("/api/entregas", new { cliente = "Bar Central", detalle = largo });
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Contains("300", (await Leer(r)).GetProperty("error").GetString());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/api/entregas", new { cliente = "Bar Central", detalle = "ok", fecha = "2099-01-01" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/api/entregas", new { cliente = "Nuevo", direccion = "Calle 2", telefono = "abc", detalle = "ok" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/api/choferes", new { nombre = "Pepe", email = "no-es-email", password = "123456" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Reabrir_entrega_deja_historial_y_marca_el_comprobante()
+    {
+        using var app = new App();
+        var martin = await app.LoginAsync("martin@demo.uy");
+        var id = await PrimeraPendienteAsync(martin);
+        var token = (await Leer(await martin.PostAsync($"/api/chofer/entregas/{id}/cerrar", Cierre("Entregado")))).GetProperty("token").GetString();
+
+        var admin = await app.LoginAsync("admin@demo.uy");
+        // Sin motivo no se puede.
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync($"/api/entregas/{id}/reabrir", new { motivo = "" })).StatusCode);
+        var r = await admin.PostAsJsonAsync($"/api/entregas/{id}/reabrir", new { motivo = "Faltó mercadería" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("Pendiente", (await Leer(r)).GetProperty("estado").GetString());
+
+        // Mientras está abierta, el comprobante no se ve.
+        var anon = app.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await anon.GetAsync($"/api/comprobantes/{token}")).StatusCode);
+
+        // El chofer la vuelve a cerrar; el comprobante avisa que fue corregido.
+        await martin.PostAsync($"/api/chofer/entregas/{id}/cerrar", Cierre("Parcial", obs: "Faltó 1 cajón"));
+        var comp = await Leer(await anon.GetAsync($"/api/comprobantes/{token}"));
+        Assert.True(comp.GetProperty("corregida").GetBoolean());
+        Assert.Equal("Parcial", comp.GetProperty("estado").GetString());
+
+        var hist = (await Leer(await admin.GetAsync($"/api/entregas/{id}/historial"))).EnumerateArray()
+            .Select(m => m.GetProperty("accion").GetString()).ToList();
+        Assert.Equal(["Cerrada", "Reabierta", "Cerrada"], hist);
+    }
+
+    [Fact]
+    public async Task Mismo_cierre_enviado_dos_veces_no_da_error()
+    {
+        using var app = new App();
+        var martin = await app.LoginAsync("martin@demo.uy");
+        var id = await PrimeraPendienteAsync(martin);
+
+        var primero = await martin.PostAsync($"/api/chofer/entregas/{id}/cerrar", Cierre("Entregado", idCierre: "abc-123"));
+        var reintento = await martin.PostAsync($"/api/chofer/entregas/{id}/cerrar", Cierre("Entregado", idCierre: "abc-123"));
+        Assert.Equal(HttpStatusCode.OK, primero.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, reintento.StatusCode);
+        Assert.Equal((await Leer(primero)).GetProperty("hora").GetString(), (await Leer(reintento)).GetProperty("hora").GetString());
+
+        // Otro cierre distinto sobre la misma entrega sí es un conflicto.
+        Assert.Equal(HttpStatusCode.Conflict, (await martin.PostAsync($"/api/chofer/entregas/{id}/cerrar", Cierre("Entregado", idCierre: "otro"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Muchos_intentos_de_login_se_bloquean()
+    {
+        using var app = new App { IntentosPorMinuto = 5 };
+        var c = app.CreateClient();
+        var codigos = new List<HttpStatusCode>();
+        for (var i = 0; i < 7; i++)
+            codigos.Add((await c.PostAsJsonAsync("/api/auth/login", new { email = "admin@demo.uy", password = "mala" })).StatusCode);
+
+        Assert.All(codigos.Take(5), x => Assert.Equal(HttpStatusCode.Unauthorized, x));
+        Assert.Equal(HttpStatusCode.TooManyRequests, codigos[6]);
     }
 }

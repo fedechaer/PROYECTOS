@@ -21,21 +21,29 @@ public static class ChoferEndpoints
             return Results.Ok(lista.Select(EntregaDto.De));
         });
 
-        // multipart/form-data: estado, recibio, observacion, lat, lng, firma (png), foto (jpg, opcional)
+        // multipart/form-data: idCierre, estado, recibio, observacion, lat, lng, firma (png), foto (jpg, opcional)
         g.MapPost("/entregas/{id:int}/cerrar", async (int id, HttpRequest req, AppDb db, ITenant t, Almacen almacen) =>
         {
             var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer)
                 .FirstOrDefaultAsync(x => x.Id == id && x.ChoferId == t.UsuarioId);
             if (e is null) return Results.NotFound();
-            if (e.Estado != EstadoEntrega.Pendiente) return Error("Esta entrega ya fue cerrada", 409);
             if (!req.HasFormContentType) return Error("Formato inválido");
 
             var form = await req.ReadFormAsync();
+            var idCierre = Validar.Opcional(form["idCierre"], "el id de cierre", 64);
+
+            if (e.Estado != EstadoEntrega.Pendiente)
+            {
+                // El celular reintentó algo que ya había llegado (mala señal): respondemos OK sin tocar nada.
+                if (idCierre is not null && idCierre == e.IdCierre) return Results.Ok(EntregaDto.De(e));
+                return Error("Esta entrega ya fue cerrada", 409);
+            }
+
             if (!Enum.TryParse<EstadoEntrega>(form["estado"], true, out var estado) || estado == EstadoEntrega.Pendiente)
                 return Error("Estado inválido");
 
-            var recibio = Limpio(form["recibio"]);
-            var observacion = Limpio(form["observacion"]);
+            var recibio = Validar.Opcional(form["recibio"], "el nombre de quien recibe", Validar.Nombre);
+            var observacion = Validar.Opcional(form["observacion"], "el motivo", Validar.Observacion);
             var firma = form.Files["firma"];
             var foto = form.Files["foto"];
 
@@ -60,10 +68,10 @@ public static class ChoferEndpoints
             e.RecibioNombre = recibio;
             e.Observacion = observacion;
             e.CerradaEn = DateTime.UtcNow;
+            e.IdCierre = idCierre;
+            db.Registrar(e, Acciones.Cerrada, estado + (observacion is null ? "" : $": {observacion}") + (recibio is null ? "" : $" · recibió {recibio}"));
             await db.SaveChangesAsync();
             return Results.Ok(EntregaDto.De(e));
         }).DisableAntiforgery();
     }
-
-    static string? Limpio(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using Entregas.Api.Datos;
 using Microsoft.AspNetCore.Identity;
 
@@ -9,6 +10,7 @@ public interface ITenant
 {
     int EmpresaId { get; }
     int UsuarioId { get; }
+    string Nombre { get; }
 }
 
 public class TenantDesdeSesion(IHttpContextAccessor acc) : ITenant
@@ -16,6 +18,7 @@ public class TenantDesdeSesion(IHttpContextAccessor acc) : ITenant
     ClaimsPrincipal? Usuario => acc.HttpContext?.User;
     public int EmpresaId => int.TryParse(Usuario?.FindFirstValue("empresa"), out var v) ? v : 0;
     public int UsuarioId => int.TryParse(Usuario?.FindFirstValue(ClaimTypes.NameIdentifier), out var v) ? v : 0;
+    public string Nombre => Usuario?.FindFirstValue(ClaimTypes.Name) ?? "Sistema";
 }
 
 /// <summary>Dónde viven la base SQLite y las fotos/firmas. Hoy disco local; mañana S3 o similar.</summary>
@@ -40,9 +43,11 @@ public class Almacen
 
     public static bool EsImagenValida(IFormFile f) => f.Length is > 0 and <= 5_000_000 && Extensiones.ContainsKey(f.ContentType);
 
+    /// <summary>Guarda con nombre único: si una entrega se reabre y se vuelve a cerrar, la firma anterior no se pisa.</summary>
     public async Task<string> GuardarAsync(int empresaId, string nombreBase, IFormFile archivo)
     {
-        var relativo = Path.Combine(empresaId.ToString(), nombreBase + Extensiones[archivo.ContentType]);
+        var nombre = $"{nombreBase}-{Guid.NewGuid().ToString("N")[..8]}{Extensiones[archivo.ContentType]}";
+        var relativo = Path.Combine(empresaId.ToString(), nombre);
         var destino = Path.Combine(Archivos, relativo);
         Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
         await using var s = File.Create(destino);
@@ -77,6 +82,9 @@ public static class Reloj
     public static DateTime AUtc(DateTime local) =>
         TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Zona);
 
+    public static DateTime ALocal(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zona);
+
     public static string? Hora(DateTime? utc) => utc is null
         ? null
         : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc), Zona).ToString("HH:mm");
@@ -90,6 +98,67 @@ public static class Claves
         Hasher.VerifyHashedPassword(u, u.PasswordHash, clave ?? "") != PasswordVerificationResult.Failed;
 }
 
+/// <summary>Dato inválido que manda el usuario: se responde 400 con el mensaje (ver middleware en Program.cs).</summary>
+public class ValidacionException(string mensaje) : Exception(mensaje);
+
+/// <summary>Validaciones comunes. Cada una devuelve el valor limpio o tira ValidacionException.</summary>
+public static partial class Validar
+{
+    public const int Nombre = 100, Direccion = 200, Detalle = 300, Observacion = 500;
+
+    public static string Requerido(string? valor, string campo, int max)
+    {
+        valor = valor?.Trim();
+        if (string.IsNullOrEmpty(valor)) throw new ValidacionException($"Falta {campo}");
+        return Largo(valor, campo, max);
+    }
+
+    public static string? Opcional(string? valor, string campo, int max)
+    {
+        valor = valor?.Trim();
+        return string.IsNullOrEmpty(valor) ? null : Largo(valor, campo, max);
+    }
+
+    static string Largo(string valor, string campo, int max) => valor.Length <= max
+        ? valor
+        : throw new ValidacionException($"{char.ToUpper(campo[0])}{campo[1..]} no puede superar los {max} caracteres");
+
+    public static string Email(string? valor)
+    {
+        var e = (valor ?? "").Trim().ToLowerInvariant();
+        if (e.Length > 150 || !RegexEmail().IsMatch(e)) throw new ValidacionException("Email inválido");
+        return e;
+    }
+
+    public static string Clave(string? valor) => (valor ?? "").Length is >= 6 and <= 100
+        ? valor!
+        : throw new ValidacionException("La contraseña tiene que tener entre 6 y 100 caracteres");
+
+    /// <summary>Teléfono uruguayo: celular 09X XXX XXX, fijo 2XXX XXXX / 4XXX XXXX, o con 598 adelante.</summary>
+    public static string? Telefono(string? valor)
+    {
+        valor = valor?.Trim();
+        if (string.IsNullOrEmpty(valor)) return null;
+        var d = new string(valor.Where(char.IsDigit).ToArray());
+        if (d.StartsWith("598")) d = "0" + d[3..];
+        if (d.Length == 8 && d[0] is '2' or '4') d = "0" + d; // fijo sin el 0 → lo dejamos igual de largo que un celular
+        var ok = d.Length == 9 && d[0] == '0' && d[1] is '9' or '2' or '4';
+        if (!ok || valor.Length > 30) throw new ValidacionException("Teléfono inválido (ej: 099 123 456 o 2600 1234)");
+        return valor;
+    }
+
+    public static DateOnly Fecha(DateOnly? fecha)
+    {
+        var f = fecha ?? Reloj.Hoy;
+        if (Math.Abs(f.DayNumber - Reloj.Hoy.DayNumber) > 366)
+            throw new ValidacionException("La fecha tiene que estar dentro del último año o del próximo");
+        return f;
+    }
+
+    [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+    private static partial Regex RegexEmail();
+}
+
 public static class Respuestas
 {
     public static IResult Error(string mensaje, int codigo = 400) => Results.Json(new { error = mensaje }, statusCode: codigo);
@@ -100,12 +169,23 @@ public record EntregaDto(
     int ClienteId, string Cliente, string Direccion, string? Telefono,
     int? ChoferId, string? Chofer, string Detalle, EstadoEntrega Estado,
     string? Observacion, string? Recibio, string? Hora, double? Lat, double? Lng,
-    string Token, bool TieneFirma, bool TieneFoto)
+    string Token, bool TieneFirma, bool TieneFoto, bool Corregida)
 {
     public static EntregaDto De(Entrega e) => new(
         e.Id, e.Fecha, e.Orden,
         e.ClienteId, e.Cliente?.Nombre ?? "", e.Cliente?.Direccion ?? "", e.Cliente?.Telefono,
         e.ChoferId, e.Chofer?.Nombre, e.Detalle, e.Estado,
         e.Observacion, e.RecibioNombre, Reloj.Hora(e.CerradaEn), e.Lat, e.Lng,
-        e.Token, e.FirmaArchivo != null, e.FotoArchivo != null);
+        e.Token, e.FirmaArchivo != null, e.FotoArchivo != null, e.Corregida);
+}
+
+public static class Acciones
+{
+    public const string Creada = "Creada";
+    public const string Importada = "Importada";
+    public const string Asignada = "Chofer asignado";
+    public const string Editada = "Editada";
+    public const string Ordenada = "Orden cambiado";
+    public const string Cerrada = "Cerrada";
+    public const string Reabierta = "Reabierta";
 }

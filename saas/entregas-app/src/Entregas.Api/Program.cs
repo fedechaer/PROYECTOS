@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Entregas.Api;
 using Entregas.Api.Datos;
 using Entregas.Api.Endpoints;
@@ -53,6 +54,21 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("admin", p => p.RequireRole(nameof(Rol.Admin)))
     .AddPolicy("chofer", p => p.RequireRole(nameof(Rol.Chofer)));
 
+// Límite de intentos en login/registro/cambio de clave, por IP (configurable en Seguridad:IntentosPorMinuto).
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = ctx.RequestServices.GetRequiredService<IConfiguration>().GetValue("Seguridad:IntentosPorMinuto", 10),
+            Window = TimeSpan.FromMinutes(1),
+        }));
+    o.OnRejected = (c, ct) => new ValueTask(c.HttpContext.Response.WriteAsJsonAsync(
+        new { error = "Demasiados intentos. Esperá un minuto y probá de nuevo." }, ct));
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -63,10 +79,22 @@ using (var scope = app.Services.CreateScope())
         await Semilla.EjecutarAsync(db);
 }
 
+// Cualquier ValidacionException se devuelve como 400 con el mensaje para el usuario.
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (ValidacionException ex) when (!ctx.Response.HasStarted)
+    {
+        ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await ctx.Response.WriteAsJsonAsync(new { error = ex.Message });
+    }
+});
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapAuth();
 app.MapAdmin();

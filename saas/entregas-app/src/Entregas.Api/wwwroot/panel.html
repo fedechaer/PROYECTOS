@@ -10,7 +10,9 @@
 <header class="top"><div class="in">
   <a class="logo" href="/panel.html">entre<span>gas</span></a>
   <span class="sub" id="empresa"></span>
-  <div class="right"><span class="sub" id="usuario"></span><button class="link" onclick="salir()">Salir</button></div>
+  <div class="right"><span class="sub" id="usuario"></span>
+    <button class="link" onclick="cambiarClave()">Cambiar contraseña</button>
+    <button class="link" onclick="salir()">Salir</button></div>
 </div></header>
 
 <main>
@@ -27,10 +29,11 @@
     <div class="card">
       <h2>Entregas del día <span class="muted" id="cuenta"></span></h2>
       <div style="overflow-x:auto"><table>
-        <thead><tr><th>#</th><th>Cliente</th><th>Detalle</th><th>Chofer</th><th>Estado</th><th>Hora</th><th></th></tr></thead>
+        <thead><tr><th></th><th>#</th><th>Cliente</th><th>Detalle</th><th>Chofer</th><th>Estado</th><th>Hora</th><th></th></tr></thead>
         <tbody id="tabla"></tbody>
       </table></div>
       <div id="vacio" class="empty hidden">No hay entregas para este día. Cargá una o importá la lista.</div>
+      <p class="muted" style="margin-top:8px">Con las flechas armás el recorrido: el chofer ve las paradas en ese orden.</p>
     </div>
 
     <div class="col">
@@ -39,14 +42,13 @@
       <div class="card"><h2>Últimos 7 días</h2><div class="bars" id="semana"></div>
         <p class="muted" style="margin-top:6px">Verde: entregadas · naranja: parciales o rechazadas.</p></div>
       <div class="card">
-        <h2>Choferes</h2>
-        <div id="choferes"></div>
-        <form id="formChofer" class="form" style="margin-top:12px">
-          <input name="nombre" placeholder="Nombre" required>
-          <input name="email" type="email" placeholder="Email (lo usa para entrar)" required>
-          <input name="password" type="text" placeholder="Contraseña inicial (mín. 6)" minlength="6" required>
-          <button class="btn sec">Agregar chofer</button>
-        </form>
+        <h2>Choferes <button class="btn sec sm" id="btnNuevoChofer">+ Agregar</button></h2>
+        <div id="choferes" class="lista-mini"></div>
+      </div>
+      <div class="card">
+        <h2>Clientes <span class="muted" id="cuentaClientes"></span></h2>
+        <input id="buscarCliente" placeholder="Buscar cliente…" style="margin-bottom:6px">
+        <div id="clientes" class="lista-mini"></div>
       </div>
     </div>
   </div>
@@ -56,11 +58,11 @@
   <h3>Nueva entrega</h3>
   <form id="formNueva" class="form" method="dialog">
     <label class="f">Cliente</label>
-    <input name="cliente" list="listaClientes" required placeholder="Escribí o elegí uno existente" autocomplete="off">
+    <input name="cliente" list="listaClientes" required maxlength="100" placeholder="Escribí o elegí uno existente" autocomplete="off">
     <datalist id="listaClientes"></datalist>
-    <label class="f">Dirección</label><input name="direccion" placeholder="Solo si es cliente nuevo">
-    <label class="f">Teléfono (para mandarle el comprobante)</label><input name="telefono" placeholder="099 123 456">
-    <label class="f">Detalle</label><input name="detalle" required placeholder="Ej: 6 cajones agua 2L">
+    <label class="f">Dirección</label><input name="direccion" maxlength="200" placeholder="Solo si es cliente nuevo">
+    <label class="f">Teléfono (para mandarle el comprobante)</label><input name="telefono" maxlength="30" placeholder="099 123 456">
+    <label class="f">Detalle</label><input name="detalle" required maxlength="300" placeholder="Ej: 6 cajones agua 2L">
     <label class="f">Chofer</label><select name="choferId" class="selChofer"></select>
     <div class="actions"><button type="button" class="btn sec" onclick="dlgNueva.close()">Cancelar</button><button class="btn">Guardar</button></div>
   </form>
@@ -77,9 +79,35 @@
   </form>
 </dialog>
 
+<dialog id="dlgEntrega"><div id="fichaEntrega"></div></dialog>
+
+<dialog id="dlgChofer">
+  <h3 id="tituloChofer">Chofer</h3>
+  <form id="formChofer" class="form" method="dialog">
+    <input type="hidden" name="id">
+    <label class="f">Nombre</label><input name="nombre" required maxlength="100">
+    <label class="f">Email (lo usa para entrar)</label><input name="email" type="email" required maxlength="150">
+    <label class="f" id="lblClave">Contraseña inicial (mínimo 6)</label>
+    <input name="password" type="text" minlength="6" maxlength="100" autocomplete="off">
+    <p class="muted" id="ayudaClave"></p>
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgChofer.close()">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCliente">
+  <h3>Editar cliente</h3>
+  <form id="formCliente" class="form" method="dialog">
+    <input type="hidden" name="id">
+    <label class="f">Nombre</label><input name="nombre" required maxlength="100">
+    <label class="f">Dirección</label><input name="direccion" required maxlength="200">
+    <label class="f">Teléfono</label><input name="telefono" maxlength="30" placeholder="099 123 456">
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgCliente.close()">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
 <script src="app.js"></script>
 <script>
-let yo, choferes = [], clientes = [];
+let yo, entregas = [], choferes = [], clientes = [];
 const fechaSel = () => $("#fecha").value || hoyISO();
 
 async function init() {
@@ -95,8 +123,9 @@ async function init() {
 async function cargar() {
   const f = fechaSel();
   $("#titulo").textContent = "Reparto del " + fechaLarga(f);
-  const [entregas, t] = await Promise.all([api(`/api/entregas?fecha=${f}`), api(`/api/tablero?fecha=${f}`)]);
-  pintarTabla(entregas);
+  const [lista, t] = await Promise.all([api(`/api/entregas?fecha=${f}`), api(`/api/tablero?fecha=${f}`)]);
+  entregas = lista;
+  pintarTabla();
   pintarTablero(t);
 }
 
@@ -106,22 +135,22 @@ function opcionesChofer(sel) {
     activos.map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
 }
 
-function pintarTabla(lista) {
-  $("#cuenta").textContent = lista.length ? `${lista.length} paradas` : "";
-  $("#vacio").classList.toggle("hidden", lista.length > 0);
-  $("#tabla").innerHTML = lista.map(e => `<tr>
+function pintarTabla() {
+  const n = entregas.length;
+  $("#cuenta").textContent = n ? `${n} paradas` : "";
+  $("#vacio").classList.toggle("hidden", n > 0);
+  $("#tabla").innerHTML = entregas.map((e, i) => `<tr>
+    <td><div class="ord"><button data-subir="${i}" ${i === 0 ? "disabled" : ""} title="Subir">▲</button>
+      <button data-bajar="${i}" ${i === n - 1 ? "disabled" : ""} title="Bajar">▼</button></div></td>
     <td>${e.orden}</td>
     <td><b>${esc(e.cliente)}</b><br><span class="muted">${esc(e.direccion)}</span></td>
     <td>${esc(e.detalle)}${e.observacion ? `<br><span class="muted">⚠ ${esc(e.observacion)}</span>` : ""}</td>
     <td>${e.estado === "Pendiente"
       ? `<select data-asignar="${e.id}">${opcionesChofer(e.choferId)}</select>`
       : esc(e.chofer || "—")}</td>
-    <td>${pill(e.estado)}</td>
+    <td>${pill(e.estado)}${e.corregida ? `<br><span class="muted">corregida</span>` : ""}</td>
     <td>${e.hora || "—"}</td>
-    <td style="white-space:nowrap">${e.estado === "Pendiente"
-      ? `<button class="btn danger sm" data-borrar="${e.id}" title="Borrar">✕</button>`
-      : `<a class="btn sec sm" href="${urlComprobante(e.token)}" target="_blank">Ver</a>
-         <a class="btn wa sm" href="${linkWhatsApp(e, yo.empresa)}" target="_blank" rel="noopener" title="Enviar por WhatsApp">WA</a>`}</td>
+    <td><button class="btn sec sm" data-abrir="${e.id}">Abrir</button></td>
   </tr>`).join("");
 }
 
@@ -154,19 +183,31 @@ function pintarTablero(t) {
 async function cargarChoferes() {
   choferes = await api("/api/choferes");
   document.querySelectorAll(".selChofer").forEach(s => s.innerHTML = opcionesChofer(null));
-  $("#choferes").innerHTML = choferes.map(c => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
-    <div style="flex:1"><b style="${c.activo ? "" : "text-decoration:line-through;color:var(--muted)"}">${esc(c.nombre)}</b><br>
+  $("#choferes").innerHTML = choferes.map(c => `<div class="it">
+    <div><b style="${c.activo ? "" : "text-decoration:line-through;color:var(--muted)"}">${esc(c.nombre)}</b><br>
     <span class="muted">${esc(c.email)}</span></div>
-    <button class="btn sm ${c.activo ? "danger" : "sec"}" data-activo="${c.id}" data-valor="${!c.activo}">${c.activo ? "Dar de baja" : "Reactivar"}</button>
+    <button class="btn sec sm" data-editar-chofer="${c.id}">Editar</button>
+    <button class="btn sm ${c.activo ? "danger" : "sec"}" data-activo="${c.id}" data-valor="${!c.activo}">${c.activo ? "Baja" : "Reactivar"}</button>
   </div>`).join("") || `<p class="muted">Todavía no hay choferes.</p>`;
 }
 
 async function cargarClientes() {
   clientes = await api("/api/clientes");
   $("#listaClientes").innerHTML = clientes.map(c => `<option value="${esc(c.nombre)}">${esc(c.direccion)}</option>`).join("");
+  pintarClientes();
 }
+function pintarClientes() {
+  const q = $("#buscarCliente").value.trim().toLowerCase();
+  const lista = clientes.filter(c => !q || (c.nombre + " " + c.direccion).toLowerCase().includes(q));
+  $("#cuentaClientes").textContent = clientes.length;
+  $("#clientes").innerHTML = lista.map(c => `<div class="it">
+    <div><b>${esc(c.nombre)}</b><br><span class="muted">${esc(c.direccion)}${c.telefono ? " · " + esc(c.telefono) : ""}</span></div>
+    <button class="btn sec sm" data-editar-cliente="${c.id}">Editar</button></div>`).join("")
+    || `<p class="muted">${q ? "Sin resultados." : "Se crean solos al cargar entregas."}</p>`;
+}
+$("#buscarCliente").oninput = pintarClientes;
 
-// ---- eventos
+// ---- reparto: asignar, ordenar, abrir ficha
 $("#tabla").onchange = async e => {
   const id = e.target.dataset.asignar; if (!id) return;
   try {
@@ -175,11 +216,61 @@ $("#tabla").onchange = async e => {
   } catch (err) { toast(err.message, true); cargar(); }
 };
 $("#tabla").onclick = async e => {
-  const id = e.target.dataset.borrar; if (!id || !confirm("¿Borrar esta entrega?")) return;
-  try { await api(`/api/entregas/${id}`, { method: "DELETE" }); toast("Entrega borrada"); cargar(); }
-  catch (err) { toast(err.message, true); }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.abrir) return abrirFicha(+b.dataset.abrir);
+  const i = b.dataset.subir ?? b.dataset.bajar; if (i === undefined) return;
+  const desde = +i, hasta = b.dataset.subir !== undefined ? desde - 1 : desde + 1;
+  [entregas[desde], entregas[hasta]] = [entregas[hasta], entregas[desde]];
+  entregas.forEach((x, k) => x.orden = k + 1);
+  pintarTabla();
+  try { await api("/api/entregas/orden", { method: "PUT", body: { fecha: fechaSel(), ids: entregas.map(x => x.id) } }); }
+  catch (err) { toast(err.message, true); cargar(); }
 };
 
+async function abrirFicha(id) {
+  const e = entregas.find(x => x.id === id);
+  const hist = await api(`/api/entregas/${id}/historial`);
+  const cerrada = e.estado !== "Pendiente";
+  $("#fichaEntrega").innerHTML = `
+    <h3>#${e.orden} · ${esc(e.cliente)}</h3>
+    <div class="muted">${esc(e.direccion)}${e.telefono ? " · " + esc(e.telefono) : ""}</div>
+    <p style="margin:8px 0">${esc(e.detalle)}</p>
+    ${pill(e.estado)} ${e.chofer ? `<span class="muted">· ${esc(e.chofer)}</span>` : ""} ${e.hora ? `<span class="muted">· ${e.hora}</span>` : ""}
+    ${e.observacion ? `<p class="inc">${esc(e.observacion)}</p>` : ""}
+    <label class="f">Historial</label>
+    <ul class="hist">${hist.map(m => `<li><b>${esc(m.accion)}</b> · ${esc(m.usuario)} · ${m.hora}
+      ${m.detalle ? `<br><span class="muted">${esc(m.detalle)}</span>` : ""}</li>`).join("")
+      || `<li class="muted">Sin movimientos registrados (dato de prueba).</li>`}</ul>
+    ${cerrada ? `<div id="bloqueReabrir" class="hidden">
+      <label class="f">¿Por qué se corrige?</label>
+      <textarea id="motivoReabrir" rows="2" maxlength="500" placeholder="Ej: el chofer marcó Entregado pero faltó mercadería"></textarea>
+      <p class="muted">La entrega vuelve a Pendiente para que el chofer la cierre de nuevo. Lo anterior queda en el historial y el comprobante muestra que fue corregido.</p>
+    </div>` : ""}
+    <div class="actions">
+      ${cerrada ? `<a class="btn sec" href="${urlComprobante(e.token)}" target="_blank">Comprobante</a>
+        <a class="btn wa" href="${linkWhatsApp(e, yo.empresa)}" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn danger" id="btnReabrir">Corregir…</button>`
+      : `<button class="btn danger" id="btnBorrar">Borrar</button>`}
+      <button class="btn sec" onclick="dlgEntrega.close()">Cerrar</button>
+    </div>`;
+  const reabrir = $("#btnReabrir"), borrar = $("#btnBorrar");
+  if (reabrir) reabrir.onclick = async () => {
+    const bloque = $("#bloqueReabrir");
+    if (bloque.classList.contains("hidden")) { bloque.classList.remove("hidden"); reabrir.textContent = "Confirmar corrección"; $("#motivoReabrir").focus(); return; }
+    try {
+      await api(`/api/entregas/${id}/reabrir`, { method: "POST", body: { motivo: $("#motivoReabrir").value } });
+      dlgEntrega.close(); toast("Entrega reabierta"); cargar();
+    } catch (err) { toast(err.message, true); }
+  };
+  if (borrar) borrar.onclick = async () => {
+    if (!confirm("¿Borrar esta entrega?")) return;
+    try { await api(`/api/entregas/${id}`, { method: "DELETE" }); dlgEntrega.close(); toast("Entrega borrada"); cargar(); }
+    catch (err) { toast(err.message, true); }
+  };
+  dlgEntrega.showModal();
+}
+
+// ---- nueva entrega
 $("#btnNueva").onclick = () => { $("#formNueva").reset(); dlgNueva.showModal(); };
 $("#formNueva [name=cliente]").oninput = e => {
   const c = clientes.find(x => x.nombre.toLowerCase() === e.target.value.trim().toLowerCase());
@@ -198,6 +289,7 @@ $("#formNueva").onsubmit = async e => {
   } catch (err) { toast(err.message, true); }
 };
 
+// ---- importar
 $("#btnImportar").onclick = () => { $("#formImportar").reset(); dlgImportar.showModal(); };
 $("#archivoCsv").onchange = async e => { const f = e.target.files[0]; if (f) $("#formImportar [name=texto]").value = await f.text(); };
 $("#formImportar").onsubmit = async e => {
@@ -211,18 +303,53 @@ $("#formImportar").onsubmit = async e => {
   } catch (err) { toast(err.message, true); }
 };
 
+// ---- choferes
+function abrirChofer(c) {
+  const f = $("#formChofer");
+  f.reset();
+  f.id.value = c?.id ?? "";
+  f.nombre.value = c?.nombre ?? "";
+  f.email.value = c?.email ?? "";
+  f.password.required = !c;
+  $("#tituloChofer").textContent = c ? "Editar chofer" : "Nuevo chofer";
+  $("#lblClave").textContent = c ? "Nueva contraseña (opcional)" : "Contraseña inicial (mínimo 6)";
+  $("#ayudaClave").textContent = c ? "Dejala vacía para no cambiarla. Si la cambiás, avisale al chofer." : "Después el chofer la puede cambiar desde su celular.";
+  dlgChofer.showModal();
+}
+$("#btnNuevoChofer").onclick = () => abrirChofer(null);
 $("#formChofer").onsubmit = async e => {
   e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const body = { nombre: f.nombre, email: f.email, password: f.password };
   try {
-    await api("/api/choferes", { method: "POST", body: Object.fromEntries(new FormData(e.target)) });
-    e.target.reset(); toast("Chofer agregado"); await cargarChoferes(); cargar();
+    if (f.id) await api(`/api/choferes/${f.id}`, { method: "PUT", body });
+    else await api("/api/choferes", { method: "POST", body });
+    dlgChofer.close(); toast(f.id ? "Chofer actualizado" : "Chofer agregado"); await cargarChoferes(); cargar();
   } catch (err) { toast(err.message, true); }
 };
 $("#choferes").onclick = async e => {
+  const editar = e.target.dataset.editarChofer;
+  if (editar) return abrirChofer(choferes.find(c => c.id === +editar));
   const id = e.target.dataset.activo; if (!id) return;
   try {
     await api(`/api/choferes/${id}/activo`, { method: "PUT", body: { activo: e.target.dataset.valor === "true" } });
     await cargarChoferes(); cargar();
+  } catch (err) { toast(err.message, true); }
+};
+
+// ---- clientes
+$("#clientes").onclick = e => {
+  const id = e.target.dataset.editarCliente; if (!id) return;
+  const c = clientes.find(x => x.id === +id), f = $("#formCliente");
+  f.id.value = c.id; f.nombre.value = c.nombre; f.direccion.value = c.direccion; f.telefono.value = c.telefono || "";
+  dlgCliente.showModal();
+};
+$("#formCliente").onsubmit = async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  try {
+    await api(`/api/clientes/${f.id}`, { method: "PUT", body: { nombre: f.nombre, direccion: f.direccion, telefono: f.telefono } });
+    dlgCliente.close(); toast("Cliente actualizado"); await cargarClientes(); cargar();
   } catch (err) { toast(err.message, true); }
 };
 

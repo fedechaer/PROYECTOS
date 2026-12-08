@@ -9,6 +9,8 @@ public static class AdminEndpoints
 {
     public record NuevaEntregaReq(DateOnly? Fecha, int? ClienteId, string? Cliente, string? Direccion, string? Telefono, string? Detalle, int? ChoferId);
     public record EditarEntregaReq(int? ChoferId, string? Detalle);
+    public record OrdenReq(DateOnly? Fecha, int[]? Ids);
+    public record ReabrirReq(string? Motivo);
     public record ImportarReq(DateOnly? Fecha, string? Texto);
     public record ChoferReq(string? Nombre, string? Email, string? Password);
     public record ActivoReq(bool Activo);
@@ -29,22 +31,23 @@ public static class AdminEndpoints
 
         g.MapPost("/entregas", async (NuevaEntregaReq r, AppDb db) =>
         {
-            if (string.IsNullOrWhiteSpace(r.Detalle)) return Error("Falta el detalle de la mercadería");
+            var detalle = Validar.Requerido(r.Detalle, "el detalle de la mercadería", Validar.Detalle);
+            var f = Validar.Fecha(r.Fecha);
             if (r.ChoferId is int cid && !await EsChoferActivo(db, cid)) return Error("Chofer inválido");
 
             var cliente = await ResolverClienteAsync(db, r.ClienteId, r.Cliente, r.Direccion, r.Telefono);
             if (cliente is null) return Error("Falta el cliente (nombre y dirección)");
 
-            var f = r.Fecha ?? Reloj.Hoy;
             var e = new Entrega
             {
                 Fecha = f,
                 Orden = await SiguienteOrdenAsync(db, f),
                 Cliente = cliente,
                 ChoferId = r.ChoferId,
-                Detalle = r.Detalle.Trim(),
+                Detalle = detalle,
             };
             db.Entregas.Add(e);
+            db.Registrar(e, Acciones.Creada, detalle);
             await db.SaveChangesAsync();
             await db.Entry(e).Reference(x => x.Chofer).LoadAsync();
             return Results.Created($"/api/entregas/{e.Id}", EntregaDto.De(e));
@@ -52,16 +55,47 @@ public static class AdminEndpoints
 
         g.MapPut("/entregas/{id:int}", async (int id, EditarEntregaReq r, AppDb db) =>
         {
-            var e = await db.Entregas.Include(x => x.Cliente).FirstOrDefaultAsync(x => x.Id == id);
+            var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer).FirstOrDefaultAsync(x => x.Id == id);
             if (e is null) return Results.NotFound();
-            if (e.Estado != EstadoEntrega.Pendiente) return Error("La entrega ya está cerrada", 409);
-            if (r.ChoferId is int cid && !await EsChoferActivo(db, cid)) return Error("Chofer inválido");
+            if (e.Estado != EstadoEntrega.Pendiente) return Error("La entrega ya está cerrada; para corregirla hay que reabrirla", 409);
 
-            e.ChoferId = r.ChoferId;
-            if (!string.IsNullOrWhiteSpace(r.Detalle)) e.Detalle = r.Detalle.Trim();
+            if (r.ChoferId != e.ChoferId)
+            {
+                Usuario? nuevo = null;
+                if (r.ChoferId is int cid)
+                {
+                    nuevo = await db.Usuarios.FirstOrDefaultAsync(u => u.Id == cid && u.Rol == Rol.Chofer && u.Activo);
+                    if (nuevo is null) return Error("Chofer inválido");
+                }
+                db.Registrar(e, Acciones.Asignada, $"{e.Chofer?.Nombre ?? "Sin asignar"} → {nuevo?.Nombre ?? "Sin asignar"}");
+                e.ChoferId = nuevo?.Id;
+                e.Chofer = nuevo;
+            }
+
+            var detalle = Validar.Opcional(r.Detalle, "el detalle", Validar.Detalle);
+            if (detalle is not null && detalle != e.Detalle)
+            {
+                db.Registrar(e, Acciones.Editada, $"Detalle: {e.Detalle} → {detalle}");
+                e.Detalle = detalle;
+            }
+
             await db.SaveChangesAsync();
-            await db.Entry(e).Reference(x => x.Chofer).LoadAsync();
             return Results.Ok(EntregaDto.De(e));
+        });
+
+        // Orden de las paradas del día: se manda la lista completa de ids en el orden nuevo.
+        g.MapPut("/entregas/orden", async (OrdenReq r, AppDb db) =>
+        {
+            var f = r.Fecha ?? Reloj.Hoy;
+            var ids = r.Ids ?? [];
+            var delDia = await db.Entregas.Where(e => e.Fecha == f).ToListAsync();
+            if (ids.Length != delDia.Count || ids.Distinct().Count() != ids.Length || !delDia.All(e => ids.Contains(e.Id)))
+                return Error("La lista tiene que incluir todas las entregas del día, una sola vez");
+
+            for (var i = 0; i < ids.Length; i++)
+                delDia.First(e => e.Id == ids[i]).Orden = i + 1;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
         });
 
         g.MapDelete("/entregas/{id:int}", async (int id, AppDb db) =>
@@ -74,10 +108,50 @@ public static class AdminEndpoints
             return Results.NoContent();
         });
 
+        // Corregir una entrega cerrada: vuelve a Pendiente y lo que tenía queda guardado en el historial.
+        g.MapPost("/entregas/{id:int}/reabrir", async (int id, ReabrirReq r, AppDb db) =>
+        {
+            var motivo = Validar.Requerido(r.Motivo, "el motivo de la corrección", Validar.Observacion);
+            var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer).FirstOrDefaultAsync(x => x.Id == id);
+            if (e is null) return Results.NotFound();
+            if (e.Estado == EstadoEntrega.Pendiente) return Error("La entrega no está cerrada", 409);
+
+            var antes = $"Estaba {e.Estado} ({Reloj.Hora(e.CerradaEn)}, {e.Chofer?.Nombre ?? "sin chofer"})"
+                        + (e.RecibioNombre is null ? "" : $" · recibió {e.RecibioNombre}")
+                        + (e.Observacion is null ? "" : $" · obs: {e.Observacion}")
+                        + (e.FirmaArchivo is null ? "" : $" · firma: {e.FirmaArchivo}")
+                        + (e.FotoArchivo is null ? "" : $" · foto: {e.FotoArchivo}")
+                        + $". Motivo: {motivo}";
+            db.Registrar(e, Acciones.Reabierta, antes);
+
+            e.Estado = EstadoEntrega.Pendiente;
+            e.RecibioNombre = e.Observacion = e.FirmaArchivo = e.FotoArchivo = e.IdCierre = null;
+            e.Lat = e.Lng = null;
+            e.CerradaEn = null;
+            e.Corregida = true;
+            await db.SaveChangesAsync();
+            return Results.Ok(EntregaDto.De(e));
+        });
+
+        g.MapGet("/entregas/{id:int}/historial", async (int id, AppDb db) =>
+        {
+            if (!await db.Entregas.AnyAsync(e => e.Id == id)) return Results.NotFound();
+            var movs = await db.Movimientos.Where(m => m.EntregaId == id).OrderBy(m => m.Id).ToListAsync();
+            return Results.Ok(movs.Select(m => new
+            {
+                m.Accion,
+                m.Detalle,
+                m.Usuario,
+                fecha = DateOnly.FromDateTime(Reloj.ALocal(m.Fecha)),
+                hora = Reloj.Hora(m.Fecha),
+            }));
+        });
+
         // Pegar desde Excel o subir un CSV: cliente;dirección;detalle;chofer
         g.MapPost("/entregas/importar", async (ImportarReq r, AppDb db) =>
         {
-            var f = r.Fecha ?? Reloj.Hoy;
+            var f = Validar.Fecha(r.Fecha);
+            if ((r.Texto ?? "").Length > 200_000) return Error("El archivo es demasiado grande (máximo ~2000 filas)");
             var choferes = await db.Usuarios.Where(u => u.Rol == Rol.Chofer && u.Activo).ToListAsync();
             var orden = await SiguienteOrdenAsync(db, f);
             var creadas = 0;
@@ -99,22 +173,28 @@ public static class AdminEndpoints
                     continue;
                 }
 
-                Usuario? chofer = null;
-                if (c.Length > 3 && c[3] != "")
+                try
                 {
-                    chofer = choferes.FirstOrDefault(u =>
-                        u.Nombre.Equals(c[3], StringComparison.OrdinalIgnoreCase) ||
-                        u.Email.Equals(c[3], StringComparison.OrdinalIgnoreCase));
-                    if (chofer is null)
+                    Usuario? chofer = null;
+                    if (c.Length > 3 && c[3] != "")
                     {
-                        errores.Add($"Línea {i + 1}: no existe el chofer \"{c[3]}\"");
-                        continue;
+                        chofer = choferes.FirstOrDefault(u =>
+                            u.Nombre.Equals(c[3], StringComparison.OrdinalIgnoreCase) ||
+                            u.Email.Equals(c[3], StringComparison.OrdinalIgnoreCase));
+                        if (chofer is null) throw new ValidacionException($"no existe el chofer \"{c[3]}\"");
                     }
-                }
 
-                var cliente = await ResolverClienteAsync(db, null, c[0], c[1], null);
-                db.Entregas.Add(new Entrega { Fecha = f, Orden = orden++, Cliente = cliente!, ChoferId = chofer?.Id, Detalle = c[2] });
-                creadas++;
+                    var detalle = Validar.Requerido(c[2], "el detalle", Validar.Detalle);
+                    var cliente = await ResolverClienteAsync(db, null, c[0], c[1], null);
+                    var e = new Entrega { Fecha = f, Orden = orden++, Cliente = cliente!, ChoferId = chofer?.Id, Detalle = detalle };
+                    db.Entregas.Add(e);
+                    db.Registrar(e, Acciones.Importada, detalle);
+                    creadas++;
+                }
+                catch (ValidacionException ex)
+                {
+                    errores.Add($"Línea {i + 1}: {ex.Message}");
+                }
             }
 
             await db.SaveChangesAsync();
@@ -164,19 +244,33 @@ public static class AdminEndpoints
 
         g.MapPost("/choferes", async (ChoferReq r, AppDb db) =>
         {
-            var nombre = r.Nombre?.Trim();
-            var email = (r.Email ?? "").Trim().ToLowerInvariant();
-            if (string.IsNullOrEmpty(nombre)) return Error("Falta el nombre");
-            if (!email.Contains('@')) return Error("Email inválido");
-            if ((r.Password ?? "").Length < 6) return Error("La contraseña tiene que tener al menos 6 caracteres");
+            var nombre = Validar.Requerido(r.Nombre, "el nombre", Validar.Nombre);
+            var email = Validar.Email(r.Email);
+            var clave = Validar.Clave(r.Password);
             if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.Email == email))
                 return Error("Ya existe un usuario con ese email", 409);
 
             var u = new Usuario { Nombre = nombre, Email = email, Rol = Rol.Chofer };
-            u.PasswordHash = Claves.Hash(u, r.Password!);
+            u.PasswordHash = Claves.Hash(u, clave);
             db.Usuarios.Add(u);
             await db.SaveChangesAsync();
             return Results.Created($"/api/choferes/{u.Id}", new { u.Id, u.Nombre, u.Email, u.Activo });
+        });
+
+        // Editar nombre/email. La contraseña es opcional: si viene, se la resetea (el chofer después la cambia).
+        g.MapPut("/choferes/{id:int}", async (int id, ChoferReq r, AppDb db) =>
+        {
+            var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Id == id && x.Rol == Rol.Chofer);
+            if (u is null) return Results.NotFound();
+            var nombre = Validar.Requerido(r.Nombre, "el nombre", Validar.Nombre);
+            var email = Validar.Email(r.Email);
+            if (email != u.Email && await db.Usuarios.IgnoreQueryFilters().AnyAsync(x => x.Email == email))
+                return Error("Ya existe un usuario con ese email", 409);
+            u.Nombre = nombre;
+            u.Email = email;
+            if (!string.IsNullOrEmpty(r.Password)) u.PasswordHash = Claves.Hash(u, Validar.Clave(r.Password));
+            await db.SaveChangesAsync();
+            return Results.Ok(new { u.Id, u.Nombre, u.Email, u.Activo });
         });
 
         g.MapPut("/choferes/{id:int}/activo", async (int id, ActivoReq r, AppDb db) =>
@@ -196,11 +290,13 @@ public static class AdminEndpoints
         {
             var c = await db.Clientes.FirstOrDefaultAsync(x => x.Id == id);
             if (c is null) return Results.NotFound();
-            if (string.IsNullOrWhiteSpace(r.Nombre) || string.IsNullOrWhiteSpace(r.Direccion))
-                return Error("Nombre y dirección son obligatorios");
-            c.Nombre = r.Nombre.Trim();
-            c.Direccion = r.Direccion.Trim();
-            c.Telefono = string.IsNullOrWhiteSpace(r.Telefono) ? null : r.Telefono.Trim();
+            var nombre = Validar.Requerido(r.Nombre, "el nombre", Validar.Nombre);
+            if (!nombre.Equals(c.Nombre, StringComparison.OrdinalIgnoreCase) &&
+                await db.Clientes.AnyAsync(x => x.Id != id && x.Nombre.ToLower() == nombre.ToLower()))
+                return Error("Ya hay otro cliente con ese nombre", 409);
+            c.Nombre = nombre;
+            c.Direccion = Validar.Requerido(r.Direccion, "la dirección", Validar.Direccion);
+            c.Telefono = Validar.Telefono(r.Telefono);
             await db.SaveChangesAsync();
             return Results.Ok(new { c.Id, c.Nombre, c.Direccion, c.Telefono });
         });
@@ -217,20 +313,16 @@ public static class AdminEndpoints
     {
         if (id is int cid) return await db.Clientes.FirstOrDefaultAsync(c => c.Id == cid);
 
-        nombre = nombre?.Trim();
-        if (string.IsNullOrEmpty(nombre)) return null;
+        nombre = Validar.Opcional(nombre, "el nombre del cliente", Validar.Nombre);
+        if (nombre is null) return null;
         var clave = nombre.ToLower();
         var existente = db.Clientes.Local.FirstOrDefault(c => c.Nombre.ToLower() == clave)
                         ?? await db.Clientes.FirstOrDefaultAsync(c => c.Nombre.ToLower() == clave);
         if (existente is not null) return existente;
 
-        if (string.IsNullOrWhiteSpace(direccion)) return null;
-        var nuevo = new Cliente
-        {
-            Nombre = nombre,
-            Direccion = direccion.Trim(),
-            Telefono = string.IsNullOrWhiteSpace(telefono) ? null : telefono.Trim(),
-        };
+        var dir = Validar.Opcional(direccion, "la dirección", Validar.Direccion);
+        if (dir is null) return null;
+        var nuevo = new Cliente { Nombre = nombre, Direccion = dir, Telefono = Validar.Telefono(telefono) };
         db.Clientes.Add(nuevo);
         return nuevo;
     }

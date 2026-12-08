@@ -24,6 +24,7 @@
       <div class="muted">${esc(c.empresa)}</div>
       <h2 style="margin-top:2px">Comprobante de entrega #${c.id}</h2>
       ${pill(c.estado)}
+      ${c.corregida ? `<p class="inc" style="margin-top:10px">Este comprobante fue <b>corregido</b> por la empresa después del primer registro.</p>` : ""}
       <dl>
         <dt>Fecha</dt><dd>${fechaLarga(c.fecha)} · ${c.hora || ""}</dd>
         <dt>Cliente</dt><dd>${esc(c.cliente)}</dd>

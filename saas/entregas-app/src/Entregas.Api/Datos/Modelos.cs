@@ -64,4 +64,26 @@ public class Entrega : IDeEmpresa
 
     /// <summary>Identificador público del comprobante (lo que va en el link de WhatsApp).</summary>
     public string Token { get; set; } = Guid.NewGuid().ToString("N");
+
+    /// <summary>Id que genera el celular al confirmar: si llega dos veces (mala señal), la segunda no hace nada.</summary>
+    public string? IdCierre { get; set; }
+
+    /// <summary>Se reabrió alguna vez (el comprobante lo muestra, para que quede a la vista).</summary>
+    public bool Corregida { get; set; }
+
+    public List<Movimiento> Movimientos { get; set; } = [];
+}
+
+/// <summary>Historial de cada entrega: quién hizo qué y cuándo. No se edita ni se borra.</summary>
+public class Movimiento : IDeEmpresa
+{
+    public int Id { get; set; }
+    public int EmpresaId { get; set; }
+    public int EntregaId { get; set; }
+    public Entrega? Entrega { get; set; }
+    public int? UsuarioId { get; set; }
+    public string Usuario { get; set; } = "";
+    public DateTime Fecha { get; set; } = DateTime.UtcNow;
+    public string Accion { get; set; } = "";
+    public string? Detalle { get; set; }
 }

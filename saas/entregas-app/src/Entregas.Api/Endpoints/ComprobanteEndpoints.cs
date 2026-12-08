@@ -23,7 +23,7 @@ public static class ComprobanteEndpoints
             {
                 empresa,
                 d.Id, d.Fecha, d.Cliente, d.Direccion, d.Detalle, d.Estado, d.Observacion,
-                d.Recibio, d.Chofer, d.Hora, d.Lat, d.Lng, d.TieneFirma, d.TieneFoto,
+                d.Recibio, d.Chofer, d.Hora, d.Lat, d.Lng, d.TieneFirma, d.TieneFoto, d.Corregida,
             });
         });
 

@@ -11,6 +11,7 @@ public static class AuthEndpoints
 {
     public record LoginReq(string? Email, string? Password);
     public record RegistroReq(string? Empresa, string? Nombre, string? Email, string? Password);
+    public record CambioClaveReq(string? Actual, string? Nueva);
 
     public static void MapAuth(this WebApplication app)
     {
@@ -24,18 +25,15 @@ public static class AuthEndpoints
                 return Error("Email o contraseña incorrectos", 401);
             await EntrarAsync(http, u);
             return Results.Ok(await PerfilAsync(db, u));
-        });
+        }).RequireRateLimiting("login");
 
         // Alta self-service de una empresa nueva (cada empresa ve solo sus datos).
         g.MapPost("/registro", async (RegistroReq r, AppDb db, HttpContext http) =>
         {
-            var empresa = r.Empresa?.Trim();
-            var nombre = r.Nombre?.Trim();
-            var email = (r.Email ?? "").Trim().ToLowerInvariant();
-            if (string.IsNullOrEmpty(empresa) || string.IsNullOrEmpty(nombre))
-                return Error("Completá el nombre de la empresa y el tuyo");
-            if (!email.Contains('@')) return Error("Email inválido");
-            if ((r.Password ?? "").Length < 6) return Error("La contraseña tiene que tener al menos 6 caracteres");
+            var empresa = Validar.Requerido(r.Empresa, "el nombre de la empresa", Validar.Nombre);
+            var nombre = Validar.Requerido(r.Nombre, "tu nombre", Validar.Nombre);
+            var email = Validar.Email(r.Email);
+            var clave = Validar.Clave(r.Password);
             if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(x => x.Email == email))
                 return Error("Ya existe un usuario con ese email", 409);
 
@@ -44,13 +42,13 @@ public static class AuthEndpoints
             await db.SaveChangesAsync();
 
             var u = new Usuario { EmpresaId = emp.Id, Nombre = nombre, Email = email, Rol = Rol.Admin };
-            u.PasswordHash = Claves.Hash(u, r.Password!);
+            u.PasswordHash = Claves.Hash(u, clave);
             db.Usuarios.Add(u);
             await db.SaveChangesAsync();
 
             await EntrarAsync(http, u);
             return Results.Ok(await PerfilAsync(db, u));
-        });
+        }).RequireRateLimiting("login");
 
         g.MapPost("/logout", async (HttpContext http) =>
         {
@@ -63,6 +61,17 @@ public static class AuthEndpoints
             var u = await db.Usuarios.FirstAsync(x => x.Id == t.UsuarioId);
             return Results.Ok(await PerfilAsync(db, u));
         }).RequireAuthorization();
+
+        // Cualquier usuario (dueño o chofer) cambia su propia contraseña.
+        g.MapPost("/clave", async (CambioClaveReq r, AppDb db, ITenant t) =>
+        {
+            var u = await db.Usuarios.FirstAsync(x => x.Id == t.UsuarioId);
+            if (!Claves.Coincide(u, r.Actual)) return Error("La contraseña actual no es correcta");
+            var nueva = Validar.Clave(r.Nueva);
+            u.PasswordHash = Claves.Hash(u, nueva);
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).RequireAuthorization().RequireRateLimiting("login");
     }
 
     static async Task<object> PerfilAsync(AppDb db, Usuario u)

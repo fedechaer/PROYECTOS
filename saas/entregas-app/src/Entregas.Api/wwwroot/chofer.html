@@ -11,12 +11,13 @@
 <header class="top"><div class="in">
   <span class="logo">entre<span>gas</span></span>
   <span class="sub" id="empresa"></span>
-  <div class="right"><button class="link" onclick="salir()">Salir</button></div>
+  <div class="right"><button class="link" onclick="cambiarClave()">Contraseña</button><button class="link" onclick="salir()">Salir</button></div>
 </div></header>
 
 <main class="phone">
   <section id="vistaLista">
     <div class="hero"><b id="saludo"></b><div id="resumen" style="opacity:.9"></div></div>
+    <div id="avisoCola" class="cola hidden"></div>
     <div id="lista"></div>
     <button class="btn sec big" id="refrescar">Actualizar lista</button>
   </section>
@@ -35,12 +36,12 @@
 
       <div id="bloqueObs" class="hidden">
         <label class="f">Motivo / qué faltó</label>
-        <textarea id="observacion" rows="2" placeholder="Ej: faltaron 2 cajones, local cerrado..."></textarea>
+        <textarea id="observacion" rows="2" maxlength="500" placeholder="Ej: faltaron 2 cajones, local cerrado..."></textarea>
       </div>
 
       <div id="bloqueRecibe">
         <label class="f">Nombre de quien recibe</label>
-        <input id="recibio" placeholder="Nombre y apellido" autocomplete="off">
+        <input id="recibio" placeholder="Nombre y apellido" maxlength="100" autocomplete="off">
         <label class="f">Firma <button class="btn sec sm" id="borrarFirma" type="button" style="float:right">Borrar</button></label>
         <canvas class="firma" id="firma"></canvas>
       </div>
@@ -50,14 +51,14 @@
       <img id="fotoPrev" class="prev hidden" alt="">
 
       <button class="btn big" id="confirmar">Confirmar</button>
-      <p class="muted" style="margin-top:8px">Se guardan la hora y la ubicación del celular.</p>
+      <p class="muted" style="margin-top:8px">Se guardan la hora y la ubicación del celular. Si no hay señal, queda guardado y se envía solo.</p>
     </div>
   </section>
 
   <section id="vistaListo" class="hidden">
     <div class="card" style="text-align:center">
-      <div style="font-size:3rem">✅</div>
-      <h2 style="justify-content:center">Entrega registrada</h2>
+      <div style="font-size:3rem" id="listoIcono">✅</div>
+      <h2 style="justify-content:center" id="listoTitulo">Entrega registrada</h2>
       <p class="muted" id="listoTxt"></p>
       <a class="btn wa big" id="listoWa" target="_blank" rel="noopener">Mandar comprobante por WhatsApp</a>
       <button class="btn sec big" id="siguiente">Siguiente entrega</button>
@@ -67,8 +68,77 @@
 
 <script src="app.js"></script>
 <script>
-let yo, entregas = [], actual = null, resultado = null, fotoBlob = null;
+let yo, entregas = [], actual = null, resultado = null, fotoBlob = null, enCola = [];
 
+// ================= Cola sin señal (IndexedDB: guarda también la firma y la foto) =================
+const cola = {
+  _db: null,
+  abrir() {
+    return this._db ??= new Promise((ok, mal) => {
+      const r = indexedDB.open("entregas-cola", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("cierres", { keyPath: "idCierre" });
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => mal(r.error);
+    });
+  },
+  async op(modo, fn) {
+    const db = await this.abrir();
+    return new Promise((ok, mal) => {
+      const t = db.transaction("cierres", modo), req = fn(t.objectStore("cierres"));
+      t.oncomplete = () => ok(req.result);
+      t.onerror = () => mal(t.error);
+    });
+  },
+  guardar: item => cola.op("readwrite", s => s.put(item)),
+  quitar: id => cola.op("readwrite", s => s.delete(id)),
+  todos: () => cola.op("readonly", s => s.getAll()),
+};
+
+// Un error de red (sin señal) es TypeError; un error del servidor viene con mensaje.
+const esErrorDeRed = err => err instanceof TypeError || !navigator.onLine;
+
+async function enviarCierre(item) {
+  const fd = new FormData();
+  for (const k of ["idCierre", "estado", "recibio", "observacion", "lat", "lng"])
+    if (item[k] != null && item[k] !== "") fd.append(k, item[k]);
+  if (item.firma) fd.append("firma", item.firma, "firma.png");
+  if (item.foto) fd.append("foto", item.foto, "foto.jpg");
+  return api(`/api/chofer/entregas/${item.entregaId}/cerrar`, { method: "POST", body: fd });
+}
+
+let sincronizando = false;
+async function sincronizar() {
+  if (sincronizando) return;
+  sincronizando = true;
+  try {
+    const pendientes = await cola.todos();
+    let enviados = 0;
+    for (const item of pendientes) {
+      try {
+        await enviarCierre(item);
+        await cola.quitar(item.idCierre); enviados++;
+      } catch (err) {
+        if (esErrorDeRed(err)) break;                  // sigue sin señal: probamos más tarde
+        await cola.quitar(item.idCierre);              // el servidor lo rechazó: no tiene sentido reintentar
+        toast(`${item.cliente}: ${err.message}`, true);
+      }
+    }
+    if (enviados) { toast(`Se enviaron ${enviados} entrega(s) guardadas`); await cargar(); }
+    else await pintarCola();
+  } finally { sincronizando = false; }
+}
+window.addEventListener("online", sincronizar);
+setInterval(sincronizar, 20000);
+
+async function pintarCola() {
+  enCola = await cola.todos().catch(() => []);
+  const n = enCola.length;
+  $("#avisoCola").classList.toggle("hidden", n === 0);
+  $("#avisoCola").textContent = `📶 ${n} entrega(s) guardadas en el celular, se envían solas cuando vuelva la señal.`;
+  pintarLista();
+}
+
+// ================= Pantallas =================
 function mostrar(vista) {
   ["vistaLista", "vistaDetalle", "vistaListo"].forEach(v => $("#" + v).classList.toggle("hidden", v !== vista));
   window.scrollTo(0, 0);
@@ -79,23 +149,31 @@ async function init() {
   $("#empresa").textContent = yo.empresa;
   $("#saludo").textContent = `Hola, ${yo.nombre} 👋`;
   await cargar();
+  sincronizar();
 }
 
 async function cargar() {
   entregas = await api(`/api/chofer/entregas?fecha=${hoyISO()}`);
-  const pend = entregas.filter(e => e.estado === "Pendiente").length;
+  await pintarCola();
+}
+
+function pintarLista() {
+  const esperando = new Set(enCola.map(c => c.entregaId));
+  const pend = entregas.filter(e => e.estado === "Pendiente" && !esperando.has(e.id)).length;
   $("#resumen").textContent = entregas.length
     ? (pend ? `${pend} de ${entregas.length} entregas pendientes hoy` : `Terminaste las ${entregas.length} entregas de hoy 🎉`)
     : "No tenés entregas asignadas hoy.";
   $("#lista").innerHTML = entregas.map(e => `<div class="stop">
     <div class="n">${e.orden}</div>
     <div class="info"><b>${esc(e.cliente)}</b><small>${esc(e.direccion)}<br>${esc(e.detalle)}</small></div>
-    ${e.estado === "Pendiente" ? `<button class="btn sm" data-id="${e.id}">Entregar</button>` : pill(e.estado)}
+    ${esperando.has(e.id) ? `<span class="pill Encola">Sin enviar</span>`
+      : e.estado === "Pendiente" ? `<button class="btn sm" data-id="${e.id}">Entregar</button>` : pill(e.estado)}
   </div>`).join("");
 }
 
 $("#lista").onclick = e => { const b = e.target.closest("[data-id]"); if (b) abrir(+b.dataset.id); };
-$("#refrescar").onclick = () => cargar().then(() => toast("Lista actualizada")).catch(err => toast(err.message, true));
+$("#refrescar").onclick = () => cargar().then(() => { toast("Lista actualizada"); sincronizar(); })
+  .catch(err => toast(esErrorDeRed(err) ? "Sin señal: se muestra la última lista" : err.message, true));
 $("#volver").onclick = () => mostrar("vistaLista");
 $("#siguiente").onclick = () => mostrar("vistaLista");
 
@@ -120,7 +198,7 @@ $("#choices").onclick = e => {
   document.querySelectorAll("#choices button").forEach(x => x.classList.toggle("on", x === b));
   $("#bloqueObs").classList.toggle("hidden", resultado === "Entregado");
   $("#bloqueRecibe").classList.toggle("hidden", resultado === "Rechazado");
-  if (resultado !== "Rechazado") prepararFirma();
+  if (resultado !== "Rechazado" && !firmado) prepararFirma();
 };
 
 // ---- firma
@@ -161,6 +239,15 @@ const ubicacion = () => new Promise(res => {
 });
 const blobDeCanvas = () => new Promise(res => cv.toBlob(res, "image/png"));
 
+function pantallaListo({ titulo, icono, texto, wa }) {
+  $("#listoTitulo").textContent = titulo;
+  $("#listoIcono").textContent = icono;
+  $("#listoTxt").textContent = texto;
+  $("#listoWa").classList.toggle("hidden", !wa);
+  if (wa) $("#listoWa").href = wa;
+  mostrar("vistaListo");
+}
+
 $("#confirmar").onclick = async () => {
   if (!resultado) return toast("Elegí el resultado de la entrega", true);
   if (resultado !== "Entregado" && !$("#observacion").value.trim()) return toast("Contá el motivo o qué faltó", true);
@@ -168,23 +255,30 @@ $("#confirmar").onclick = async () => {
   if (resultado !== "Rechazado" && !firmado) return toast("Falta la firma", true);
 
   const btn = $("#confirmar"); btn.disabled = true; btn.textContent = "Guardando…";
+  const pos = await ubicacion();
+  const item = {
+    idCierre: nuevoId(),          // el mismo id en cada reintento: el servidor no lo registra dos veces
+    entregaId: actual.id,
+    cliente: actual.cliente,
+    estado: resultado,
+    recibio: $("#recibio").value.trim(),
+    observacion: $("#observacion").value.trim(),
+    lat: pos?.latitude ?? null,
+    lng: pos?.longitude ?? null,
+    firma: resultado !== "Rechazado" ? await blobDeCanvas() : null,
+    foto: fotoBlob,
+  };
   try {
-    const fd = new FormData();
-    fd.append("estado", resultado);
-    fd.append("recibio", $("#recibio").value);
-    fd.append("observacion", $("#observacion").value);
-    if (resultado !== "Rechazado") fd.append("firma", await blobDeCanvas(), "firma.png");
-    if (fotoBlob) fd.append("foto", fotoBlob, "foto.jpg");
-    const pos = await ubicacion();
-    if (pos) { fd.append("lat", pos.latitude); fd.append("lng", pos.longitude); }
-
-    const e = await api(`/api/chofer/entregas/${actual.id}/cerrar`, { method: "POST", body: fd });
-    $("#listoTxt").textContent = `${e.cliente} · ${e.estado} · ${e.hora}`;
-    $("#listoWa").href = linkWhatsApp(e, yo.empresa);
+    const e = await enviarCierre(item);
     await cargar();
-    mostrar("vistaListo");
-  } catch (err) { toast(err.message, true); }
-  finally { btn.disabled = false; btn.textContent = "Confirmar"; }
+    pantallaListo({ titulo: "Entrega registrada", icono: "✅", texto: `${e.cliente} · ${e.estado} · ${e.hora}`, wa: linkWhatsApp(e, yo.empresa) });
+  } catch (err) {
+    if (!esErrorDeRed(err)) return toast(err.message, true);
+    await cola.guardar(item);
+    await pintarCola();
+    pantallaListo({ titulo: "Guardada en el celular", icono: "📶",
+      texto: `${item.cliente} · ${item.estado}. No hay señal: se envía sola cuando vuelva. Podés seguir con la próxima.` });
+  } finally { btn.disabled = false; btn.textContent = "Confirmar"; }
 };
 
 init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
