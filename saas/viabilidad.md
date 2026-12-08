@@ -138,7 +138,7 @@ Churn B2B logístico suele ser bajo una vez que el chofer se acostumbra: eso es 
   al principio.
 - **Fotos/firmas:** almacenamiento de objetos (S3 o compatible).
 - **Reportes:** Power BI embebido más adelante; al inicio, tablero propio simple.
-- **Cobro:** suscripción con Mercado Pago o transferencia + factura electrónica propia.
+- **Cobro:** manual, sin pagos online en la web: transferencia o depósito mensual + factura electrónica propia. En el sistema solo se marca si la empresa está al día (activa o suspendida).
 
 ## Lo legal / administrativo (Uruguay)
 

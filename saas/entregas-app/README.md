@@ -97,5 +97,5 @@ Decisiones de diseño:
 3. **Modo sin señal** para el chofer: PWA con cola local que sincroniza después (hoy necesita conexión al confirmar).
 4. **HTTPS + dominio** y hosting (ej. Azure App Service, Railway, Fly.io).
 5. **Límite de intentos de login** y recuperación de contraseña por email.
-6. **Cobro de la suscripción** (Mercado Pago) y factura electrónica.
+6. **Control de abonos** (sin pagos online): el cobro es por transferencia y factura; en el sistema solo marcar cada empresa como activa o suspendida y su fecha de vencimiento.
 7. Términos de uso y política de privacidad, y registro de las bases de datos ante la URCDP (Ley 18.331).
