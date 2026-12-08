@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6e5c">
+<title>Entregas · Chofer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo">entre<span>gas</span></span>
+  <span class="sub" id="empresa"></span>
+  <div class="right"><button class="link" onclick="salir()">Salir</button></div>
+</div></header>
+
+<main class="phone">
+  <section id="vistaLista">
+    <div class="hero"><b id="saludo"></b><div id="resumen" style="opacity:.9"></div></div>
+    <div id="lista"></div>
+    <button class="btn sec big" id="refrescar">Actualizar lista</button>
+  </section>
+
+  <section id="vistaDetalle" class="hidden">
+    <button class="btn sec sm" id="volver">← Volver</button>
+    <div class="card" style="margin-top:10px">
+      <h2 id="dCliente"></h2>
+      <div class="muted" id="dDir"></div>
+      <div style="margin-top:6px;font-weight:600" id="dDetalle"></div>
+
+      <label class="f">Resultado</label>
+      <div class="choices" id="choices">
+        <button data-v="Entregado">✅ Entregado</button><button data-v="Parcial">⚠️ Parcial</button><button data-v="Rechazado">⛔ Rechazado</button>
+      </div>
+
+      <div id="bloqueObs" class="hidden">
+        <label class="f">Motivo / qué faltó</label>
+        <textarea id="observacion" rows="2" placeholder="Ej: faltaron 2 cajones, local cerrado..."></textarea>
+      </div>
+
+      <div id="bloqueRecibe">
+        <label class="f">Nombre de quien recibe</label>
+        <input id="recibio" placeholder="Nombre y apellido" autocomplete="off">
+        <label class="f">Firma <button class="btn sec sm" id="borrarFirma" type="button" style="float:right">Borrar</button></label>
+        <canvas class="firma" id="firma"></canvas>
+      </div>
+
+      <label class="f">Foto (opcional)</label>
+      <input type="file" id="foto" accept="image/*" capture="environment">
+      <img id="fotoPrev" class="prev hidden" alt="">
+
+      <button class="btn big" id="confirmar">Confirmar</button>
+      <p class="muted" style="margin-top:8px">Se guardan la hora y la ubicación del celular.</p>
+    </div>
+  </section>
+
+  <section id="vistaListo" class="hidden">
+    <div class="card" style="text-align:center">
+      <div style="font-size:3rem">✅</div>
+      <h2 style="justify-content:center">Entrega registrada</h2>
+      <p class="muted" id="listoTxt"></p>
+      <a class="btn wa big" id="listoWa" target="_blank" rel="noopener">Mandar comprobante por WhatsApp</a>
+      <button class="btn sec big" id="siguiente">Siguiente entrega</button>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+<script>
+let yo, entregas = [], actual = null, resultado = null, fotoBlob = null;
+
+function mostrar(vista) {
+  ["vistaLista", "vistaDetalle", "vistaListo"].forEach(v => $("#" + v).classList.toggle("hidden", v !== vista));
+  window.scrollTo(0, 0);
+}
+
+async function init() {
+  yo = await sesion("Chofer");
+  $("#empresa").textContent = yo.empresa;
+  $("#saludo").textContent = `Hola, ${yo.nombre} 👋`;
+  await cargar();
+}
+
+async function cargar() {
+  entregas = await api(`/api/chofer/entregas?fecha=${hoyISO()}`);
+  const pend = entregas.filter(e => e.estado === "Pendiente").length;
+  $("#resumen").textContent = entregas.length
+    ? (pend ? `${pend} de ${entregas.length} entregas pendientes hoy` : `Terminaste las ${entregas.length} entregas de hoy 🎉`)
+    : "No tenés entregas asignadas hoy.";
+  $("#lista").innerHTML = entregas.map(e => `<div class="stop">
+    <div class="n">${e.orden}</div>
+    <div class="info"><b>${esc(e.cliente)}</b><small>${esc(e.direccion)}<br>${esc(e.detalle)}</small></div>
+    ${e.estado === "Pendiente" ? `<button class="btn sm" data-id="${e.id}">Entregar</button>` : pill(e.estado)}
+  </div>`).join("");
+}
+
+$("#lista").onclick = e => { const b = e.target.closest("[data-id]"); if (b) abrir(+b.dataset.id); };
+$("#refrescar").onclick = () => cargar().then(() => toast("Lista actualizada")).catch(err => toast(err.message, true));
+$("#volver").onclick = () => mostrar("vistaLista");
+$("#siguiente").onclick = () => mostrar("vistaLista");
+
+function abrir(id) {
+  actual = entregas.find(e => e.id === id);
+  resultado = null; fotoBlob = null;
+  $("#dCliente").textContent = actual.cliente;
+  $("#dDir").textContent = actual.direccion;
+  $("#dDetalle").textContent = actual.detalle;
+  $("#recibio").value = ""; $("#observacion").value = ""; $("#foto").value = "";
+  $("#fotoPrev").classList.add("hidden");
+  document.querySelectorAll("#choices button").forEach(b => b.classList.remove("on"));
+  $("#bloqueObs").classList.add("hidden");
+  $("#bloqueRecibe").classList.remove("hidden");
+  mostrar("vistaDetalle");
+  prepararFirma();
+}
+
+$("#choices").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  resultado = b.dataset.v;
+  document.querySelectorAll("#choices button").forEach(x => x.classList.toggle("on", x === b));
+  $("#bloqueObs").classList.toggle("hidden", resultado === "Entregado");
+  $("#bloqueRecibe").classList.toggle("hidden", resultado === "Rechazado");
+  if (resultado !== "Rechazado") prepararFirma();
+};
+
+// ---- firma
+const cv = $("#firma"), ctx = cv.getContext("2d");
+let dibujando = false, firmado = false;
+function prepararFirma() {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#14202b";
+  firmado = false;
+}
+const punto = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.onpointerdown = e => { dibujando = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...punto(e)); };
+cv.onpointermove = e => { if (!dibujando) return; ctx.lineTo(...punto(e)); ctx.stroke(); firmado = true; };
+cv.onpointerup = cv.onpointercancel = () => dibujando = false;
+$("#borrarFirma").onclick = prepararFirma;
+
+// ---- foto: se achica en el celular antes de subirla (ahorra datos)
+$("#foto").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { fotoBlob = b; $("#fotoPrev").src = URL.createObjectURL(b); $("#fotoPrev").classList.remove("hidden"); }, "image/jpeg", .75);
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+const ubicacion = () => new Promise(res => {
+  if (!navigator.geolocation) return res(null);
+  navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null), { timeout: 5000, maximumAge: 60000 });
+});
+const blobDeCanvas = () => new Promise(res => cv.toBlob(res, "image/png"));
+
+$("#confirmar").onclick = async () => {
+  if (!resultado) return toast("Elegí el resultado de la entrega", true);
+  if (resultado !== "Entregado" && !$("#observacion").value.trim()) return toast("Contá el motivo o qué faltó", true);
+  if (resultado !== "Rechazado" && !$("#recibio").value.trim()) return toast("Falta el nombre de quien recibe", true);
+  if (resultado !== "Rechazado" && !firmado) return toast("Falta la firma", true);
+
+  const btn = $("#confirmar"); btn.disabled = true; btn.textContent = "Guardando…";
+  try {
+    const fd = new FormData();
+    fd.append("estado", resultado);
+    fd.append("recibio", $("#recibio").value);
+    fd.append("observacion", $("#observacion").value);
+    if (resultado !== "Rechazado") fd.append("firma", await blobDeCanvas(), "firma.png");
+    if (fotoBlob) fd.append("foto", fotoBlob, "foto.jpg");
+    const pos = await ubicacion();
+    if (pos) { fd.append("lat", pos.latitude); fd.append("lng", pos.longitude); }
+
+    const e = await api(`/api/chofer/entregas/${actual.id}/cerrar`, { method: "POST", body: fd });
+    $("#listoTxt").textContent = `${e.cliente} · ${e.estado} · ${e.hora}`;
+    $("#listoWa").href = linkWhatsApp(e, yo.empresa);
+    await cargar();
+    mostrar("vistaListo");
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; btn.textContent = "Confirmar"; }
+};
+
+init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+</script>
+</body>
+</html>

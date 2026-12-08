@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entregas · Ingresar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="auth">
+  <div style="text-align:center;margin-bottom:20px">
+    <div class="logo" style="font-size:2rem;color:var(--ink)">entre<span style="color:var(--brand)">gas</span></div>
+    <p class="muted">Remito digital con firma, foto y ubicación</p>
+  </div>
+  <div class="card">
+    <div class="tabs"><button class="on" data-tab="login">Ingresar</button><button data-tab="registro">Crear empresa</button></div>
+
+    <form id="login" class="form">
+      <label class="f">Email</label><input name="email" type="email" autocomplete="username" required>
+      <label class="f">Contraseña</label><input name="password" type="password" autocomplete="current-password" required>
+      <button class="btn big">Ingresar</button>
+    </form>
+
+    <form id="registro" class="form hidden">
+      <label class="f">Nombre de la empresa</label><input name="empresa" required placeholder="Ej: Distribuidora Malvín">
+      <label class="f">Tu nombre</label><input name="nombre" required>
+      <label class="f">Email</label><input name="email" type="email" autocomplete="username" required>
+      <label class="f">Contraseña (mínimo 6)</label><input name="password" type="password" minlength="6" autocomplete="new-password" required>
+      <button class="btn big">Crear empresa y entrar</button>
+    </form>
+
+    <div class="demo">
+      <b>Usuarios de prueba</b> (contraseña <code>demo1234</code>):<br>
+      Dueño: <button data-demo="admin@demo.uy">admin@demo.uy</button><br>
+      Choferes: <button data-demo="martin@demo.uy">martin@demo.uy</button> ·
+      <button data-demo="lucia@demo.uy">lucia@demo.uy</button> ·
+      <button data-demo="diego@demo.uy">diego@demo.uy</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+const ir = yo => location.href = yo.rol === "Admin" ? "/panel.html" : "/chofer.html";
+
+// Si ya hay sesión, directo a su pantalla.
+api("/api/auth/yo", { sinRedirigir: true }).then(ir).catch(() => {});
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#login").classList.toggle("hidden", b.dataset.tab !== "login");
+  $("#registro").classList.toggle("hidden", b.dataset.tab !== "registro");
+});
+
+async function enviar(form, url) {
+  const btn = form.querySelector("button"); btn.disabled = true;
+  try { ir(await api(url, { method: "POST", body: Object.fromEntries(new FormData(form)), sinRedirigir: true })); }
+  catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; }
+}
+$("#login").onsubmit = e => { e.preventDefault(); enviar(e.target, "/api/auth/login"); };
+$("#registro").onsubmit = e => { e.preventDefault(); enviar(e.target, "/api/auth/registro"); };
+
+document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => {
+  $("#login [name=email]").value = b.dataset.demo;
+  $("#login [name=password]").value = "demo1234";
+  enviar($("#login"), "/api/auth/login");
+});
+</script>
+</body>
+</html>

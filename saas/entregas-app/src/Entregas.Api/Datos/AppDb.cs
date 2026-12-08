@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Entregas.Api.Datos;
+
+/// <summary>
+/// Base multi-empresa: cada consulta a Usuarios, Clientes y Entregas se filtra sola por la empresa
+/// del usuario logueado. Para saltear el filtro (login, comprobante público, semilla) hay que pedirlo
+/// explícitamente con IgnoreQueryFilters().
+/// </summary>
+public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(options)
+{
+    public int EmpresaActual => tenant.EmpresaId;
+
+    public DbSet<Empresa> Empresas => Set<Empresa>();
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<Entrega> Entregas => Set<Entrega>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<Usuario>(e =>
+        {
+            e.HasIndex(x => x.Email).IsUnique();
+            e.Property(x => x.Rol).HasConversion<string>();
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
+            e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
+        });
+
+        b.Entity<Cliente>(e =>
+        {
+            e.HasIndex(x => new { x.EmpresaId, x.Nombre });
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
+            e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
+        });
+
+        b.Entity<Entrega>(e =>
+        {
+            e.HasIndex(x => x.Token).IsUnique();
+            e.HasIndex(x => new { x.EmpresaId, x.Fecha });
+            e.Property(x => x.Estado).HasConversion<string>();
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
+            e.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Chofer).WithMany().HasForeignKey(x => x.ChoferId).OnDelete(DeleteBehavior.SetNull);
+            e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
+        });
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+    {
+        // Lo nuevo queda automáticamente en la empresa del usuario logueado.
+        foreach (var e in ChangeTracker.Entries<IDeEmpresa>())
+            if (e.State == EntityState.Added && e.Entity.EmpresaId == 0)
+                e.Entity.EmpresaId = EmpresaActual;
+        return base.SaveChangesAsync(ct);
+    }
+}

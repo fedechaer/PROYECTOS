@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Comprobante de entrega</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="phone recibo">
+  <div class="card" id="recibo"><p class="muted">Cargando…</p></div>
+  <p class="muted" style="text-align:center;margin-top:14px">Comprobante generado con <b>entregas</b></p>
+</main>
+<script src="app.js"></script>
+<script>
+(async () => {
+  const token = new URLSearchParams(location.search).get("t") || "";
+  try {
+    const c = await api(`/api/comprobantes/${encodeURIComponent(token)}`, { sinRedirigir: true });
+    const base = `/api/comprobantes/${encodeURIComponent(token)}`;
+    const mapa = c.lat != null ? `<a href="https://maps.google.com/?q=${c.lat},${c.lng}" target="_blank" rel="noopener">Ver en el mapa</a>` : "—";
+    $("#recibo").innerHTML = `
+      <div class="muted">${esc(c.empresa)}</div>
+      <h2 style="margin-top:2px">Comprobante de entrega #${c.id}</h2>
+      ${pill(c.estado)}
+      <dl>
+        <dt>Fecha</dt><dd>${fechaLarga(c.fecha)} · ${c.hora || ""}</dd>
+        <dt>Cliente</dt><dd>${esc(c.cliente)}</dd>
+        <dt>Dirección</dt><dd>${esc(c.direccion)}</dd>
+        <dt>Mercadería</dt><dd>${esc(c.detalle)}</dd>
+        ${c.observacion ? `<dt>Observación</dt><dd>${esc(c.observacion)}</dd>` : ""}
+        <dt>Recibió</dt><dd>${esc(c.recibio || "—")}</dd>
+        <dt>Chofer</dt><dd>${esc(c.chofer || "—")}</dd>
+        <dt>Ubicación</dt><dd>${mapa}</dd>
+      </dl>
+      ${c.tieneFirma ? `<div class="muted">Firma</div><img src="${base}/firma" alt="Firma">` : ""}
+      ${c.tieneFoto ? `<div class="muted" style="margin-top:10px">Foto</div><img src="${base}/foto" alt="Foto de la entrega">` : ""}
+      <div class="actions" style="justify-content:flex-start"><button class="btn sec" onclick="print()">Imprimir / PDF</button></div>`;
+  } catch {
+    $("#recibo").innerHTML = `<h2>Comprobante no encontrado</h2><p class="muted">Revisá que el link esté completo.</p>`;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entregas · Panel</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/panel.html">entre<span>gas</span></a>
+  <span class="sub" id="empresa"></span>
+  <div class="right"><span class="sub" id="usuario"></span><button class="link" onclick="salir()">Salir</button></div>
+</div></header>
+
+<main>
+  <div class="toolbar">
+    <h1 id="titulo">Reparto</h1>
+    <input type="date" id="fecha" style="width:auto">
+    <button class="btn sec" id="btnImportar">Importar</button>
+    <button class="btn" id="btnNueva">+ Nueva entrega</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Entregas del día <span class="muted" id="cuenta"></span></h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Detalle</th><th>Chofer</th><th>Estado</th><th>Hora</th><th></th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table></div>
+      <div id="vacio" class="empty hidden">No hay entregas para este día. Cargá una o importá la lista.</div>
+    </div>
+
+    <div class="col">
+      <div class="card"><h2>Avance por chofer</h2><div class="bars" id="porChofer"></div></div>
+      <div class="card"><h2>Incidencias</h2><div id="incidencias"></div></div>
+      <div class="card"><h2>Últimos 7 días</h2><div class="bars" id="semana"></div>
+        <p class="muted" style="margin-top:6px">Verde: entregadas · naranja: parciales o rechazadas.</p></div>
+      <div class="card">
+        <h2>Choferes</h2>
+        <div id="choferes"></div>
+        <form id="formChofer" class="form" style="margin-top:12px">
+          <input name="nombre" placeholder="Nombre" required>
+          <input name="email" type="email" placeholder="Email (lo usa para entrar)" required>
+          <input name="password" type="text" placeholder="Contraseña inicial (mín. 6)" minlength="6" required>
+          <button class="btn sec">Agregar chofer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlgNueva">
+  <h3>Nueva entrega</h3>
+  <form id="formNueva" class="form" method="dialog">
+    <label class="f">Cliente</label>
+    <input name="cliente" list="listaClientes" required placeholder="Escribí o elegí uno existente" autocomplete="off">
+    <datalist id="listaClientes"></datalist>
+    <label class="f">Dirección</label><input name="direccion" placeholder="Solo si es cliente nuevo">
+    <label class="f">Teléfono (para mandarle el comprobante)</label><input name="telefono" placeholder="099 123 456">
+    <label class="f">Detalle</label><input name="detalle" required placeholder="Ej: 6 cajones agua 2L">
+    <label class="f">Chofer</label><select name="choferId" class="selChofer"></select>
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgNueva.close()">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgImportar">
+  <h3>Importar entregas</h3>
+  <p class="muted">Pegá filas desde Excel o subí un CSV. Columnas: <b>cliente; dirección; detalle; chofer</b>.
+    El chofer es opcional (nombre o email). Los clientes nuevos se crean solos.</p>
+  <form id="formImportar" class="form" method="dialog">
+    <textarea name="texto" rows="7" placeholder="Almacén Don Pepe;Av. Italia 3000;5 cajones agua;Martín&#10;Bar El Sol;Comercio 1500;2 bidones 20L;Lucía"></textarea>
+    <input type="file" id="archivoCsv" accept=".csv,.txt,text/csv">
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgImportar.close()">Cancelar</button><button class="btn">Importar</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+let yo, choferes = [], clientes = [];
+const fechaSel = () => $("#fecha").value || hoyISO();
+
+async function init() {
+  yo = await sesion("Admin");
+  $("#empresa").textContent = yo.empresa;
+  $("#usuario").textContent = yo.nombre;
+  $("#fecha").value = hoyISO();
+  $("#fecha").onchange = cargar;
+  await Promise.all([cargarChoferes(), cargarClientes()]);
+  await cargar();
+}
+
+async function cargar() {
+  const f = fechaSel();
+  $("#titulo").textContent = "Reparto del " + fechaLarga(f);
+  const [entregas, t] = await Promise.all([api(`/api/entregas?fecha=${f}`), api(`/api/tablero?fecha=${f}`)]);
+  pintarTabla(entregas);
+  pintarTablero(t);
+}
+
+function opcionesChofer(sel) {
+  const activos = choferes.filter(c => c.activo || c.id === sel);
+  return `<option value="">Sin asignar</option>` +
+    activos.map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
+}
+
+function pintarTabla(lista) {
+  $("#cuenta").textContent = lista.length ? `${lista.length} paradas` : "";
+  $("#vacio").classList.toggle("hidden", lista.length > 0);
+  $("#tabla").innerHTML = lista.map(e => `<tr>
+    <td>${e.orden}</td>
+    <td><b>${esc(e.cliente)}</b><br><span class="muted">${esc(e.direccion)}</span></td>
+    <td>${esc(e.detalle)}${e.observacion ? `<br><span class="muted">⚠ ${esc(e.observacion)}</span>` : ""}</td>
+    <td>${e.estado === "Pendiente"
+      ? `<select data-asignar="${e.id}">${opcionesChofer(e.choferId)}</select>`
+      : esc(e.chofer || "—")}</td>
+    <td>${pill(e.estado)}</td>
+    <td>${e.hora || "—"}</td>
+    <td style="white-space:nowrap">${e.estado === "Pendiente"
+      ? `<button class="btn danger sm" data-borrar="${e.id}" title="Borrar">✕</button>`
+      : `<a class="btn sec sm" href="${urlComprobante(e.token)}" target="_blank">Ver</a>
+         <a class="btn wa sm" href="${linkWhatsApp(e, yo.empresa)}" target="_blank" rel="noopener" title="Enviar por WhatsApp">WA</a>`}</td>
+  </tr>`).join("");
+}
+
+function pintarTablero(t) {
+  const hechas = t.total - t.pendientes;
+  $("#kpis").innerHTML = [
+    ["Paradas", t.total], ["Pendientes", t.pendientes], ["Entregadas", t.entregadas],
+    ["Parciales", t.parciales], ["Rechazadas", t.rechazadas],
+    ["Avance", t.total ? Math.round(hechas * 100 / t.total) + "%" : "—"],
+  ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("");
+
+  $("#porChofer").innerHTML = t.porChofer.map(c => `<div class="row"><span>${esc(c.chofer)}</span>
+    <div class="track"><div class="fill" style="width:${c.total ? c.hechas * 100 / c.total : 0}%"></div></div>
+    <span>${c.hechas}/${c.total}</span></div>`).join("") || `<p class="muted">Sin entregas.</p>`;
+
+  $("#incidencias").innerHTML = t.incidencias.map(i => `<div class="inc ${i.estado}">
+    <b>${esc(i.cliente)}</b> · ${i.estado} · ${i.hora || ""}<br>${esc(i.observacion || "")}
+    <span class="muted">— ${esc(i.chofer || "")}</span></div>`).join("") || `<p class="muted">Ninguna por ahora 👌</p>`;
+
+  const max = Math.max(1, ...t.semana.map(d => d.total));
+  $("#semana").innerHTML = t.semana.map(d => {
+    const dia = new Date(d.fecha + "T12:00").toLocaleDateString("es-UY", { weekday: "short", day: "numeric" });
+    return `<div class="row"><span>${dia}</span><div class="track">
+      <div class="fill" style="width:${d.entregadas * 100 / max}%"></div>
+      <div class="fill warn" style="width:${d.conProblema * 100 / max}%"></div></div>
+      <span>${d.total}</span></div>`;
+  }).join("");
+}
+
+async function cargarChoferes() {
+  choferes = await api("/api/choferes");
+  document.querySelectorAll(".selChofer").forEach(s => s.innerHTML = opcionesChofer(null));
+  $("#choferes").innerHTML = choferes.map(c => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+    <div style="flex:1"><b style="${c.activo ? "" : "text-decoration:line-through;color:var(--muted)"}">${esc(c.nombre)}</b><br>
+    <span class="muted">${esc(c.email)}</span></div>
+    <button class="btn sm ${c.activo ? "danger" : "sec"}" data-activo="${c.id}" data-valor="${!c.activo}">${c.activo ? "Dar de baja" : "Reactivar"}</button>
+  </div>`).join("") || `<p class="muted">Todavía no hay choferes.</p>`;
+}
+
+async function cargarClientes() {
+  clientes = await api("/api/clientes");
+  $("#listaClientes").innerHTML = clientes.map(c => `<option value="${esc(c.nombre)}">${esc(c.direccion)}</option>`).join("");
+}
+
+// ---- eventos
+$("#tabla").onchange = async e => {
+  const id = e.target.dataset.asignar; if (!id) return;
+  try {
+    await api(`/api/entregas/${id}`, { method: "PUT", body: { choferId: e.target.value ? +e.target.value : null } });
+    toast("Chofer asignado"); cargar();
+  } catch (err) { toast(err.message, true); cargar(); }
+};
+$("#tabla").onclick = async e => {
+  const id = e.target.dataset.borrar; if (!id || !confirm("¿Borrar esta entrega?")) return;
+  try { await api(`/api/entregas/${id}`, { method: "DELETE" }); toast("Entrega borrada"); cargar(); }
+  catch (err) { toast(err.message, true); }
+};
+
+$("#btnNueva").onclick = () => { $("#formNueva").reset(); dlgNueva.showModal(); };
+$("#formNueva [name=cliente]").oninput = e => {
+  const c = clientes.find(x => x.nombre.toLowerCase() === e.target.value.trim().toLowerCase());
+  const f = $("#formNueva");
+  f.direccion.placeholder = c ? c.direccion : "Solo si es cliente nuevo";
+  f.telefono.placeholder = c?.telefono || "099 123 456";
+};
+$("#formNueva").onsubmit = async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  try {
+    await api("/api/entregas", { method: "POST", body: {
+      fecha: fechaSel(), cliente: f.cliente, direccion: f.direccion, telefono: f.telefono,
+      detalle: f.detalle, choferId: f.choferId ? +f.choferId : null } });
+    dlgNueva.close(); toast("Entrega agregada"); cargarClientes(); cargar();
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#btnImportar").onclick = () => { $("#formImportar").reset(); dlgImportar.showModal(); };
+$("#archivoCsv").onchange = async e => { const f = e.target.files[0]; if (f) $("#formImportar [name=texto]").value = await f.text(); };
+$("#formImportar").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await api("/api/entregas/importar", { method: "POST", body: { fecha: fechaSel(), texto: e.target.texto.value } });
+    dlgImportar.close();
+    toast(`${r.creadas} entregas importadas` + (r.errores.length ? ` · ${r.errores.length} con error` : ""), r.errores.length > 0);
+    if (r.errores.length) alert("Filas no importadas:\n\n" + r.errores.join("\n"));
+    cargarClientes(); cargar();
+  } catch (err) { toast(err.message, true); }
+};
+
+$("#formChofer").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api("/api/choferes", { method: "POST", body: Object.fromEntries(new FormData(e.target)) });
+    e.target.reset(); toast("Chofer agregado"); await cargarChoferes(); cargar();
+  } catch (err) { toast(err.message, true); }
+};
+$("#choferes").onclick = async e => {
+  const id = e.target.dataset.activo; if (!id) return;
+  try {
+    await api(`/api/choferes/${id}/activo`, { method: "PUT", body: { activo: e.target.dataset.valor === "true" } });
+    await cargarChoferes(); cargar();
+  } catch (err) { toast(err.message, true); }
+};
+
+// Se actualiza solo cada 30 s para ver lo que van cerrando los choferes.
+setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) cargar().catch(() => {}); }, 30000);
+
+init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+</script>
+</body>
+</html>
