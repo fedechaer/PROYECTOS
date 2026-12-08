@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entregas · Demo</title>
+<meta name="description" content="Demo: remito digital con firma, foto y ubicación para distribuidoras y transportistas.">
+<style>
+  :root{--bg:#f4f6f8;--ink:#14202b;--muted:#5d6b78;--brand:#0f6e5c;--brand2:#e6f4f1;--card:#fff;--line:#dfe5ea;
+        --ok:#1a7f37;--warn:#b26a00;--bad:#c62828;--r:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  button{font:inherit;cursor:pointer}
+  .ribbon{background:#fff3cd;color:#6b4e00;text-align:center;font-size:.85rem;padding:6px 10px}
+  header{background:var(--ink);color:#fff}
+  header .in{max-width:1150px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:1.25rem;letter-spacing:.3px}
+  .logo span{color:#5fd3b8}
+  .company{color:#b9c6d2;font-size:.9rem}
+  .switch{margin-left:auto;display:flex;background:#24323f;border-radius:99px;padding:4px}
+  .switch button{border:0;background:none;color:#cfd9e2;padding:8px 16px;border-radius:99px;font-weight:600}
+  .switch button.on{background:#fff;color:var(--ink)}
+  main{max-width:1150px;margin:0 auto;padding:20px 18px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .kpi small{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
+  .kpi b{display:block;font-size:1.8rem;margin-top:2px}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card h2{font-size:1.05rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase}
+  tr.click{cursor:pointer}
+  tr.click:hover{background:#f8fafb}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+  .p-pend{background:#eef1f4;color:var(--muted)}
+  .p-ok{background:#e3f4e8;color:var(--ok)}
+  .p-par{background:#fff2dc;color:var(--warn)}
+  .p-rech{background:#fde7e7;color:var(--bad)}
+  .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--brand);color:#fff}
+  .btn.sec{background:var(--brand2);color:var(--brand)}
+  .btn.sm{padding:6px 10px;font-size:.85rem}
+  .bars .row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.9rem}
+  .bars .row span:first-child{width:92px;color:var(--muted)}
+  .bars .track{flex:1;height:10px;background:#eef1f4;border-radius:99px;overflow:hidden}
+  .bars .fill{height:100%;background:var(--brand)}
+  .muted{color:var(--muted);font-size:.88rem}
+  form.add{display:grid;gap:8px;margin-top:6px}
+  input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+  /* chofer */
+  .phone{max-width:420px;margin:0 auto}
+  .phone .top{background:var(--brand);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px}
+  .phone .top b{font-size:1.2rem}
+  .stop{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+  .stop .n{width:34px;height:34px;border-radius:50%;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none}
+  .stop .info{flex:1;min-width:0}
+  .stop .info b{display:block}
+  .stop .info small{color:var(--muted)}
+  .big{display:block;width:100%;padding:16px;font-size:1.05rem;border-radius:12px;margin-top:10px}
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .choices button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-weight:700}
+  .choices button.on[data-v=ok]{border-color:var(--ok);background:#e3f4e8}
+  .choices button.on[data-v=par]{border-color:var(--warn);background:#fff2dc}
+  .choices button.on[data-v=rech]{border-color:var(--bad);background:#fde7e7}
+  canvas{width:100%;height:170px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
+  label.f{display:block;font-weight:700;font-size:.9rem;margin-top:12px;margin-bottom:4px}
+  .photo-prev{max-width:100%;border-radius:10px;margin-top:8px;display:none}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto;z-index:10}
+  .modal.show{display:flex}
+  .sheet{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px}
+  .sheet h3{margin-bottom:4px}
+  .sheet img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+  .sheet dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:12px 0;font-size:.92rem}
+  .sheet dt{color:var(--muted)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .wa{background:#25d366}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="ribbon">Demo con datos inventados · todo se guarda solo en este navegador · <button id="reset" style="border:0;background:none;text-decoration:underline;color:inherit">reiniciar demo</button></div>
+<header><div class="in">
+  <div class="logo">entre<span>gas</span></div>
+  <div class="company">Distribuidora Ejemplo S.A.</div>
+  <div class="switch"><button data-view="panel" class="on">Panel</button><button data-view="chofer">App del chofer</button></div>
+</div></header>
+
+<main>
+  <!-- PANEL -->
+  <section id="panel">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Reparto de hoy <span class="muted" id="fecha"></span></h2>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>#</th><th>Cliente</th><th>Chofer</th><th>Estado</th><th>Hora</th></tr></thead>
+          <tbody id="tabla"></tbody>
+        </table></div>
+        <p class="muted" style="margin-top:8px">Tocá una entrega terminada para ver el comprobante.</p>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="card">
+          <h2>Avance por chofer</h2>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="card">
+          <h2>Agregar parada</h2>
+          <form class="add" id="add">
+            <input name="cliente" placeholder="Cliente (ej: Almacén Don Pepe)" required>
+            <input name="dir" placeholder="Dirección" required>
+            <input name="detalle" placeholder="Detalle (ej: 6 cajones agua 2L)" required>
+            <select name="chofer" id="choferSel"></select>
+            <button class="btn">Agregar al reparto</button>
+          </form>
+          <p class="muted" style="margin-top:8px">En la versión real: importar desde Excel o desde el sistema de facturación.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHOFER -->
+  <section id="chofer" class="hidden">
+    <div class="phone">
+      <div class="top">
+        <select id="quien" style="margin-bottom:8px"></select>
+        <b id="saludo"></b><div id="resumenChofer" style="opacity:.9"></div>
+      </div>
+      <div id="lista"></div>
+      <div id="detalle" class="hidden">
+        <button class="btn sec sm" id="volver">← Volver</button>
+        <div class="card" style="margin-top:10px">
+          <h2 id="dCliente"></h2>
+          <div class="muted" id="dDir"></div>
+          <div style="margin-top:6px" id="dDetalle"></div>
+          <label class="f">Resultado</label>
+          <div class="choices" id="choices">
+            <button data-v="ok">✅ Entregado</button><button data-v="par">⚠️ Parcial</button><button data-v="rech">⛔ Rechazado</button>
+          </div>
+          <div id="motivoBox" class="hidden">
+            <label class="f">Motivo / qué faltó</label>
+            <textarea id="motivo" rows="2" placeholder="Ej: faltaron 2 cajones, local cerrado..."></textarea>
+          </div>
+          <label class="f">Nombre de quien recibe</label>
+          <input id="recibe" placeholder="Nombre y apellido">
+          <label class="f">Firma <button class="btn sec sm" id="limpiar" type="button" style="float:right">Borrar</button></label>
+          <canvas id="firma"></canvas>
+          <label class="f">Foto de la entrega (opcional)</label>
+          <input type="file" id="foto" accept="image/*" capture="environment">
+          <img id="fotoPrev" class="photo-prev" alt="">
+          <button class="btn big" id="confirmar">Confirmar entrega</button>
+          <p class="muted" style="margin-top:8px">Se guarda hora y ubicación. En la versión real funciona sin señal y sincroniza después.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const KEY = "entregas-demo-v1";
+const CHOFERES = ["Martín", "Lucía", "Diego"];
+const SEED = [
+  ["Almacén La Esquina","Av. Italia 4321","10 cajones agua 2L · 4 fardos refresco","Martín"],
+  ["Autoservice Malvín","Orinoco 5012","6 cajones cerveza · 2 bidones 20L","Martín"],
+  ["Kiosco El Puerto","Rambla O'Higgins 4600","3 fardos refresco · 1 caja snacks","Martín"],
+  ["Bar Central","Michigan 1550","8 cajones cerveza · 4 cajones agua","Lucía"],
+  ["Rotisería Sur","Amazonas 1390","2 fardos refresco · 2 cajones agua","Lucía"],
+  ["Super Familiar","Comercio 2210","20 cajones agua · 10 fardos refresco","Lucía"],
+  ["Club Deportivo Este","Hipólito Yrigoyen 1700","6 bidones 20L","Diego"],
+  ["Panadería Centro","Concepción del Uruguay 1300","4 cajones agua · 2 fardos","Diego"],
+];
+function seed(){
+  const stops = SEED.map((s,i)=>({id:i+1,cliente:s[0],dir:s[1],detalle:s[2],chofer:s[3],estado:"pend"}));
+  // un par ya hechas para que el panel no arranque vacío
+  Object.assign(stops[0],{estado:"ok",hora:"08:42",recibe:"Carlos P.",lat:-34.889,lng:-56.106});
+  Object.assign(stops[3],{estado:"par",hora:"09:05",recibe:"Ana G.",motivo:"Faltaron 2 cajones de cerveza",lat:-34.887,lng:-56.098});
+  return {stops,next:stops.length+1};
+}
+let db = JSON.parse(localStorage.getItem(KEY) || "null") || seed();
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LBL = {pend:["Pendiente","p-pend"],ok:["Entregado","p-ok"],par:["Parcial","p-par"],rech:["Rechazado","p-rech"]};
+const pill = e => `<span class="pill ${LBL[e][1]}">${LBL[e][0]}</span>`;
+
+$("#fecha").textContent = new Date().toLocaleDateString("es-UY",{weekday:"long",day:"numeric",month:"long"});
+$("#choferSel").innerHTML = $("#quien").innerHTML = CHOFERES.map(c=>`<option>${c}</option>`).join("");
+
+// ---- vistas
+document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".switch button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#panel").classList.toggle("hidden",b.dataset.view!=="panel");
+  $("#chofer").classList.toggle("hidden",b.dataset.view!=="chofer");
+  render();
+});
+
+function render(){ renderPanel(); renderChofer(); }
+
+function renderPanel(){
+  const s = db.stops, n = k => s.filter(x=>x.estado===k).length;
+  const done = s.length - n("pend");
+  $("#kpis").innerHTML = [
+    ["Paradas", s.length], ["Entregadas", n("ok")], ["Parciales", n("par")], ["Rechazadas", n("rech")],
+    ["Avance", s.length ? Math.round(done*100/s.length)+"%" : "—"]
+  ].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("");
+  $("#tabla").innerHTML = s.map(x=>`<tr class="${x.estado!=="pend"?"click":""}" data-id="${x.id}">
+    <td>${x.id}</td><td><b>${esc(x.cliente)}</b><br><span class="muted">${esc(x.dir)}</span></td>
+    <td>${esc(x.chofer)}</td><td>${pill(x.estado)}</td><td>${x.hora||"—"}</td></tr>`).join("");
+  $("#bars").innerHTML = CHOFERES.map(c=>{
+    const mine = s.filter(x=>x.chofer===c), d = mine.filter(x=>x.estado!=="pend").length;
+    const p = mine.length ? d*100/mine.length : 0;
+    return `<div class="row"><span>${c}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${d}/${mine.length}</span></div>`;
+  }).join("");
+}
+$("#tabla").onclick = e => { const tr = e.target.closest("tr.click"); if(tr) comprobante(+tr.dataset.id); };
+
+$("#add").onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  db.stops.push({id:db.next++,cliente:f.get("cliente"),dir:f.get("dir"),detalle:f.get("detalle"),chofer:f.get("chofer"),estado:"pend"});
+  save(); e.target.reset(); render();
+};
+
+// ---- chofer
+let actual = null, resultado = null, fotoData = null;
+$("#quien").onchange = () => { cerrarDetalle(); renderChofer(); };
+function renderChofer(){
+  const c = $("#quien").value, mine = db.stops.filter(x=>x.chofer===c);
+  const pend = mine.filter(x=>x.estado==="pend");
+  $("#saludo").textContent = `Hola, ${c} 👋`;
+  $("#resumenChofer").textContent = `${pend.length} de ${mine.length} entregas pendientes`;
+  $("#lista").innerHTML = mine.map((x,i)=>`<div class="stop">
+      <div class="n">${i+1}</div>
+      <div class="info"><b>${esc(x.cliente)}</b><small>${esc(x.dir)} · ${esc(x.detalle)}</small></div>
+      ${x.estado==="pend" ? `<button class="btn sm" data-id="${x.id}">Entregar</button>` : pill(x.estado)}
+    </div>`).join("") || `<p class="muted">Sin paradas asignadas.</p>`;
+}
+$("#lista").onclick = e => { const b = e.target.closest("button[data-id]"); if(b) abrirDetalle(+b.dataset.id); };
+
+function abrirDetalle(id){
+  actual = db.stops.find(x=>x.id===id); resultado = null; fotoData = null;
+  $("#dCliente").textContent = actual.cliente; $("#dDir").textContent = actual.dir; $("#dDetalle").textContent = actual.detalle;
+  $("#recibe").value = ""; $("#motivo").value = ""; $("#foto").value = ""; $("#fotoPrev").style.display = "none";
+  document.querySelectorAll("#choices button").forEach(b=>b.classList.remove("on"));
+  $("#motivoBox").classList.add("hidden");
+  $("#lista").classList.add("hidden"); $("#detalle").classList.remove("hidden");
+  sizeCanvas(); window.scrollTo(0,0);
+}
+function cerrarDetalle(){ $("#detalle").classList.add("hidden"); $("#lista").classList.remove("hidden"); }
+$("#volver").onclick = cerrarDetalle;
+$("#choices").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  resultado = b.dataset.v;
+  document.querySelectorAll("#choices button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#motivoBox").classList.toggle("hidden", resultado==="ok");
+};
+
+// firma
+const cv = $("#firma"), ctx = cv.getContext("2d"); let drawing=false, signed=false;
+function sizeCanvas(){
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio||1;
+  cv.width = r.width*dpr; cv.height = r.height*dpr; ctx.scale(dpr,dpr);
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = "#14202b"; signed = false;
+}
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+cv.onpointerdown = e => { drawing = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); };
+cv.onpointermove = e => { if(!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); signed = true; };
+cv.onpointerup = cv.onpointercancel = () => drawing = false;
+$("#limpiar").onclick = sizeCanvas;
+
+// foto (se achica para no llenar el almacenamiento)
+$("#foto").onchange = e => {
+  const file = e.target.files[0]; if(!file) return;
+  const img = new Image(); img.onload = () => {
+    const k = Math.min(1, 640/img.width), c = document.createElement("canvas");
+    c.width = img.width*k; c.height = img.height*k; c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    fotoData = c.toDataURL("image/jpeg",.7); $("#fotoPrev").src = fotoData; $("#fotoPrev").style.display = "block";
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+$("#confirmar").onclick = () => {
+  if(!resultado) return alert("Elegí el resultado de la entrega.");
+  if(resultado!=="ok" && !$("#motivo").value.trim()) return alert("Contá el motivo o qué faltó.");
+  if(resultado!=="rech" && !$("#recibe").value.trim()) return alert("Falta el nombre de quien recibe.");
+  if(resultado!=="rech" && !signed) return alert("Falta la firma.");
+  const x = actual;
+  Object.assign(x,{estado:resultado,recibe:$("#recibe").value.trim(),motivo:$("#motivo").value.trim(),
+    hora:new Date().toLocaleTimeString("es-UY",{hour:"2-digit",minute:"2-digit",hour12:false}),
+    firma: signed ? cv.toDataURL("image/png") : null, foto:fotoData});
+  const fin = () => { try{ save(); }catch(_){ x.foto=null; save(); } cerrarDetalle(); render(); comprobante(x.id); };
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(p=>{x.lat=p.coords.latitude;x.lng=p.coords.longitude;fin();}, fin, {timeout:4000});
+  } else fin();
+};
+
+// comprobante
+function comprobante(id){
+  const x = db.stops.find(s=>s.id===id);
+  const loc = x.lat ? `<a href="https://maps.google.com/?q=${x.lat},${x.lng}" target="_blank" rel="noopener">Ver en mapa</a>` : "—";
+  const txt = `Comprobante de entrega #${x.id} - Distribuidora Ejemplo\nCliente: ${x.cliente}\nEstado: ${LBL[x.estado][0]}\n`+
+    `Detalle: ${x.detalle}\n${x.motivo?`Observación: ${x.motivo}\n`:""}Recibió: ${x.recibe||"-"}\nHora: ${x.hora}`;
+  $("#sheet").innerHTML = `<h3>Comprobante de entrega #${x.id}</h3>${pill(x.estado)}
+    <dl><dt>Cliente</dt><dd>${esc(x.cliente)}</dd><dt>Dirección</dt><dd>${esc(x.dir)}</dd>
+    <dt>Detalle</dt><dd>${esc(x.detalle)}</dd>${x.motivo?`<dt>Observación</dt><dd>${esc(x.motivo)}</dd>`:""}
+    <dt>Chofer</dt><dd>${esc(x.chofer)}</dd><dt>Recibió</dt><dd>${esc(x.recibe||"—")}</dd>
+    <dt>Hora</dt><dd>${x.hora}</dd><dt>Ubicación</dt><dd>${loc}</dd></dl>
+    ${x.firma?`<div class="muted">Firma</div><img src="${x.firma}" alt="Firma">`:""}
+    ${x.foto?`<div class="muted" style="margin-top:8px">Foto</div><img src="${x.foto}" alt="Foto de la entrega">`:""}
+    <div class="actions"><a class="btn wa" style="text-decoration:none" target="_blank" rel="noopener"
+      href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a>
+    <button class="btn sec" onclick="document.getElementById('modal').classList.remove('show')">Cerrar</button></div>`;
+  $("#modal").classList.add("show");
+}
+$("#modal").onclick = e => { if(e.target.id==="modal") e.target.classList.remove("show"); };
+$("#reset").onclick = () => { localStorage.removeItem(KEY); db = seed(); cerrarDetalle(); render(); };
+
+render();
+</script>
+</body>
+</html>
