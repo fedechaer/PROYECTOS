@@ -310,3 +310,5 @@ body{padding-bottom:52px}
 .prod.show .add:disabled{background:#bbb;cursor:not-allowed}
 .inped{border:0;background:none;color:var(--a2);font-weight:600;font-size:.9rem;padding:2px;align-self:center}
 .drawer textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);resize:vertical;min-height:44px}
+footer .foot-contact{display:flex;flex-wrap:wrap;gap:8px 18px}
+footer .foot-contact a{color:var(--ink);text-decoration:none;font-weight:600;overflow-wrap:anywhere}

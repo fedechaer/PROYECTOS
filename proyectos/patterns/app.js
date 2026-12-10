@@ -48,6 +48,10 @@ function prepararLinks(){
       a.onclick = e => { e.preventDefault(); toast(`Demo: falta cargar ${c.nombre} en la planilla (pestaña Contacto)`); };
     }
   });
+  if (CFG.whatsapp) {
+    const loc = CFG.whatsapp.startsWith("598") ? "0" + CFG.whatsapp.slice(3) : "+" + CFG.whatsapp;
+    $("#waTxt").textContent = (loc.length === 9 ? loc.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : loc) + " →";
+  }
   if (CFG.instagram) $("#igUser").textContent = "@" + CFG.instagram + " →";
   if (CFG.email) $("#mailTxt").textContent = CFG.email + " →";
 }
