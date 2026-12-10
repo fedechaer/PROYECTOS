@@ -22,9 +22,10 @@ Los datos de prospectos y clientes viven **solo en la planilla**, nunca en este 
 1. **Tono**: formal pero distendido. Mensajes de presentación, no de venta: "soy Federico, hago páginas web para emprendimientos como el tuyo; si te interesa te muestro ejemplos sin compromiso". Nada de marcarles problemas ni presionar.
 2. **Horarios hacia prospectos**:
    - Mail automático: lunes a viernes de 10 a 16 h.
-   - WhatsApp: lunes a viernes de 10 a 20 h.
-   - Instagram: hasta las 22:30.
+   - WhatsApp: de 10 a 21 h.
+   - Instagram: a cualquier hora.
    - Domingos nunca.
+   - **Mensajes en 2 pasos** por Instagram y WhatsApp: el primero se presenta y pregunta "¿te lo paso?", **sin link**. La demo se manda cuando la piden (botón "Pidió el link" de la Mesa, que pasa la fila a Interesado). Por mail el link va directo.
 3. **Mails**: solo los aprobados en la Mesa, máximo **5 primeros contactos por día**, cada uno con la línea "si no te interesa, avisame y no te escribo más". Un único seguimiento a los 4 días hábiles. Sin respuesta después del seguimiento, el prospecto pasa a "No interesado".
 4. **Nunca** escribir a filas marcadas AMIGO en notas: esas las maneja Federico en persona.
 5. **No inventar**: ni datos del negocio, ni reseñas, ni emails. Un email se usa solo si sale de una fuente oficial del negocio (su web, su ficha de Google, su Facebook o Instagram); se anota la fuente en la columna Z.
