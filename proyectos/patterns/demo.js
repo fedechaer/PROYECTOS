@@ -7,77 +7,22 @@ const TIENDA_DEMO = {
   "config": {
     "marca": "PATTERNS",
     "whatsapp": "",
-    "instagram": "",
+    "instagram": "patterns.uy",
     "email": "",
     "moneda": "$",
     "pocasUnidades": 2,
     "promo": ["Envíos a todo Uruguay", "Nueva colección disponible", "Cambios de talle sin costo", "Hecho en Uruguay"]
   },
-  "talles": ["S", "M", "L", "XL", "XXL"],
+  "talles": ["S", "M", "L", "XL"],
   "productos": [
-    {
-      "id": "ondas", "nombre": "Ondas", "precio": 990, "patron": "ondas", "cat": "Clásicas", "tag": "Nuevo",
-      "desc": "Ondas que se repiten como el mar de la rambla. Estampa frontal.",
-      "colores": [
-        {"nombre": "Blanco", "tee": "#fafafa", "tinta": "#2f4bff", "img": "", "stock": {"S": 4, "M": 6, "L": 5, "XL": 2, "XXL": 1}},
-        {"nombre": "Negro",  "tee": "#1a1a1a", "tinta": "#ffd23f", "img": "", "stock": {"S": 3, "M": 5, "L": 4, "XL": 3, "XXL": 0}}
-      ]
-    },
-    {
-      "id": "puntos", "nombre": "Puntos", "precio": 990, "patron": "puntos", "cat": "Clásicas", "tag": "",
-      "desc": "Un clásico que nunca falla. Puntos en grilla perfecta.",
-      "colores": [
-        {"nombre": "Negro", "tee": "#1a1a1a", "tinta": "#ffffff", "img": "", "stock": {"S": 2, "M": 4, "L": 4, "XL": 2, "XXL": 1}},
-        {"nombre": "Arena", "tee": "#e8dcc6", "tinta": "#ff5a36", "img": "", "stock": {"S": 1, "M": 3, "L": 2, "XL": 0, "XXL": 0}}
-      ]
-    },
-    {
-      "id": "rayas", "nombre": "Rayas 45°", "precio": 1090, "patron": "rayas", "cat": "Clásicas", "tag": "Más vendida",
-      "desc": "Rayas diagonales con mucha actitud.",
-      "colores": [
-        {"nombre": "Blanco", "tee": "#fafafa", "tinta": "#111111", "img": "", "stock": {"S": 0, "M": 2, "L": 1, "XL": 1, "XXL": 0}},
-        {"nombre": "Azul",   "tee": "#2f4bff", "tinta": "#ffffff", "img": "", "stock": {"S": 2, "M": 3, "L": 3, "XL": 2, "XXL": 1}}
-      ]
-    },
-    {
-      "id": "cuadros", "nombre": "Damero", "precio": 1090, "patron": "cuadros", "cat": "Gráficas", "tag": "",
-      "desc": "Cuadros blancos y negros, inspiración skate.",
-      "colores": [
-        {"nombre": "Blanco", "tee": "#fafafa", "tinta": "#111111", "img": "", "stock": {"S": 3, "M": 4, "L": 4, "XL": 2, "XXL": 2}},
-        {"nombre": "Verde",  "tee": "#16a37f", "tinta": "#ffffff", "img": "", "stock": {"S": 1, "M": 2, "L": 2, "XL": 1, "XXL": 0}}
-      ]
-    },
-    {
-      "id": "triangulos", "nombre": "Triángulos", "precio": 1190, "patron": "triangulos", "cat": "Gráficas", "tag": "Nuevo",
-      "desc": "Geometría pura en una estampa de impacto.",
-      "colores": [
-        {"nombre": "Negro",  "tee": "#1a1a1a", "tinta": "#ff5a36", "img": "", "stock": {"S": 2, "M": 5, "L": 5, "XL": 3, "XXL": 1}},
-        {"nombre": "Blanco", "tee": "#fafafa", "tinta": "#16a37f", "img": "", "stock": {"S": 2, "M": 3, "L": 3, "XL": 1, "XXL": 1}}
-      ]
-    },
-    {
-      "id": "zigzag", "nombre": "Zigzag", "precio": 1190, "patron": "zigzag", "cat": "Gráficas", "tag": "",
-      "desc": "Movimiento constante, para los que no paran.",
-      "colores": [
-        {"nombre": "Amarillo", "tee": "#ffd23f", "tinta": "#111111", "img": "", "stock": {"S": 1, "M": 2, "L": 2, "XL": 1, "XXL": 0}},
-        {"nombre": "Negro",    "tee": "#1a1a1a", "tinta": "#ffd23f", "img": "", "stock": {"S": 2, "M": 3, "L": 3, "XL": 2, "XXL": 1}}
-      ]
-    },
-    {
-      "id": "grilla", "nombre": "Grilla", "precio": 990, "patron": "grilla", "cat": "Minimal", "tag": "",
-      "desc": "Líneas finas, diseño sutil para todos los días.",
-      "colores": [
-        {"nombre": "Gris",   "tee": "#cfcfcf", "tinta": "#111111", "img": "", "stock": {"S": 3, "M": 4, "L": 4, "XL": 3, "XXL": 2}},
-        {"nombre": "Blanco", "tee": "#fafafa", "tinta": "#2f4bff", "img": "", "stock": {"S": 2, "M": 3, "L": 3, "XL": 2, "XXL": 1}}
-      ]
-    },
-    {
-      "id": "circulos", "nombre": "Órbitas", "precio": 1290, "patron": "circulos", "cat": "Edición limitada", "tag": "Limitada",
-      "desc": "Círculos concéntricos. Pocas unidades por talle.",
-      "colores": [
-        {"nombre": "Negro", "tee": "#1a1a1a", "tinta": "#ff5a36", "img": "", "stock": {"S": 0, "M": 0, "L": 0, "XL": 0, "XXL": 0}},
-        {"nombre": "Arena", "tee": "#e8dcc6", "tinta": "#2f4bff", "img": "", "stock": {"S": 0, "M": 0, "L": 0, "XL": 0, "XXL": 0}}
-      ]
-    }
+    {"id":"bee-yourself","nombre":"BEE YOURSELF","precio":1000,"patron":"puntos","cat":"Remeras","tag":"Nuevo","desc":"Estampa inspirada en la abeja, frente y espalda.",
+     "colores":[{"nombre":"Blanco","tee":"#fafafa","tinta":"#111111","img":"img/white.bee.front.png|img/white.bee.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}},
+                {"nombre":"Negro","tee":"#1a1a1a","tinta":"#ffffff","img":"img/black.bee.front.png|img/black.bee.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}}]},
+    {"id":"stingray","nombre":"STINGRAY","precio":1000,"patron":"ondas","cat":"Remeras","tag":"","desc":"Estampa inspirada en la raya, frente y espalda.",
+     "colores":[{"nombre":"Blanco","tee":"#fafafa","tinta":"#111111","img":"img/white.sting.front.png|img/white.sting.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}},
+                {"nombre":"Negro","tee":"#1a1a1a","tinta":"#ffffff","img":"img/black.sting.front.png|img/black.sting.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}}]},
+    {"id":"snake-in","nombre":"SNAKE IN","precio":1000,"patron":"zigzag","cat":"Remeras","tag":"","desc":"Estampa inspirada en la piel de serpiente, frente y espalda.",
+     "colores":[{"nombre":"Blanco","tee":"#fafafa","tinta":"#111111","img":"img/white.snake.front.png|img/white.snake.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}},
+                {"nombre":"Negro","tee":"#1a1a1a","tinta":"#ffffff","img":"img/black.snake.front.png|img/black.snake.back.png","stock":{"S":3,"M":4,"L":4,"XL":2}}]}
   ]
 };

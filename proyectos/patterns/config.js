@@ -26,12 +26,10 @@ const AJUSTES = {
 };
 
 /* Medidas de cada talle en cm: [ancho de axila a axila, largo].
-   Se usan en la guía de talles y en la calculadora "¿Qué talle soy?".
-   Medidas de ejemplo: reemplazar por las reales. */
+   Medidas reales de las remeras PATTERNS (de la guía de talles de la marca). */
 const MEDIDAS = {
-  S:   [50, 70],
-  M:   [53, 72],
-  L:   [56, 74],
-  XL:  [59, 76],
-  XXL: [62, 78]
+  S:  [46, 70],
+  M:  [51, 73],
+  L:  [56, 76],
+  XL: [61, 78]
 };

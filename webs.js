@@ -9,7 +9,7 @@ const EN_PORTADA = 6;
 
 // Proyectos reales (carpeta en /proyectos)
 const PROYECTOS = [
-  {ruta:"proyectos/patterns/", img:"previews/patterns.jpg", tag:"Mi marca", rubro:"Tiendas", nombre:"PATTERNS", desc:"Tienda de remeras: catálogo con stock desde Google Sheets, carrito y pedidos por WhatsApp, Instagram o correo."},
+  {ruta:"proyectos/patterns/", img:"previews/patterns.jpg", tag:"Mi marca", rubro:"Tiendas", nombre:"PATTERNS", desc:"Tienda de remeras con fotos reales de la colección: catálogo con stock desde Google Sheets, carrito y pedidos por WhatsApp, Instagram o correo."},
   {ruta:"proyectos/colab-dental/", img:"previews/colab-dental.jpg", tag:"En curso", rubro:"Salud y deporte", nombre:"Colab Dental", desc:"Propuesta de web para un laboratorio dental: servicios, proceso, plazos y contacto directo para odontólogos."}
 ];
 
@@ -31,6 +31,11 @@ const EJEMPLOS = [
   {ruta:"proyectos/veterinaria-rivera/", img:"previews/veterinaria-rivera.jpg", tag:"Veterinaria", rubro:"Mascotas", nombre:"Veterinaria Rivera", desc:"Semáforo de \"¿es urgencia?\", calendario de vacunas según la edad y datos de contacto oficiales."},
   {ruta:"proyectos/estetican/", img:"previews/estetican.jpg", tag:"Peluquería canina", rubro:"Mascotas", nombre:"Estetican", desc:"Cotizador por tamaño y pelaje con duración estimada, y ficha del perro que viaja con la reserva."},
   {ruta:"proyectos/cerrajeria-leo/", img:"previews/cerrajeria-leo.jpg", tag:"Cerrajería", rubro:"Servicios", nombre:"Cerrajería Leo", desc:"Página de urgencias: elegís qué pasó, compartís tu ubicación y sale el mensaje armado o la llamada."},
+  {ruta:"proyectos/mathias-flores/", img:"previews/mathias-flores.jpg", tag:"Florería", rubro:"Comercios", nombre:"Mathías Flores", desc:"Armá tu ramo con dibujo en vivo (flor, color, tamaño, envoltorio), ideas por ocasión y precio en dólares para pedir desde el exterior."},
+  {ruta:"proyectos/lavadero-espumamania/", img:"previews/lavadero-espumamania.jpg", tag:"Lavadero", rubro:"Servicios", nombre:"EspumaMania", desc:"Calculadora de lavado por prenda, express y retiro a domicilio con día y franja, todo armado para WhatsApp."},
+  {ruta:"proyectos/el-charque-bicis/", img:"previews/el-charque-bicis.jpg", tag:"Taller de bicis", rubro:"Servicios", nombre:"El Charque Bicis", desc:"Diagnóstico tocando la bici: síntomas, semáforo de si podés seguir andando y service recomendado, con turno."},
+  {ruta:"proyectos/depil-arte/", img:"previews/depil-arte.jpg", tag:"Depilación", rubro:"Belleza", nombre:"Depil Arte", desc:"Elegís las zonas en una figura, cera o láser, combo con descuento y agenda por WhatsApp."},
+  {ruta:"proyectos/india-studio/", img:"previews/india-studio.jpg", tag:"Pilates y yoga", rubro:"Salud y deporte", nombre:"India Studio", desc:"Grilla semanal con cupos y filtro, test de qué plan te conviene y masajes por duración."},
   {ruta:"ejemplos/viandas/", img:"previews/ejemplo-viandas.jpg", tag:"Viandas", rubro:"Gastronomía", nombre:"Vianda Casera", desc:"Menú de la semana día por día, planes y pedido armado por WhatsApp."},
   {ruta:"ejemplos/panaderia/", img:"previews/ejemplo-panaderia.jpg", tag:"Panadería y pastelería", rubro:"Gastronomía", nombre:"Horno de Barrio", desc:"Productos del día y encargos de tortas para cumpleaños y eventos."},
   {ruta:"ejemplos/peluqueria/", img:"previews/ejemplo-peluqueria.jpg", tag:"Peluquería", rubro:"Belleza", nombre:"Studio Bruma", desc:"Servicios con precio y duración, turno guiado paso a paso y galería de antes y después."},

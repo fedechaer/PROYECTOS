@@ -427,10 +427,10 @@ function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add(
 /* ---------------- Inicio ---------------- */
 $("#promo").textContent = (CFG.promo.join("  ✦  ") + "  ✦  ").repeat(6);
 $("#yr").textContent = new Date().getFullYear();
-$("#heroA").innerHTML = swatchSVG("leopardo", "#2a1a0e", "#e0a84c");
-$("#heroB").innerHTML = swatchSVG("cebra", "#111", "#f4f2ee");
-$("#heroC").innerHTML = swatchSVG("vibora", "#16a37f", "#111");
-$("#aboutArt").innerHTML = swatchSVG("jirafa", "#7a4e2d", "#f2dcb3");
+$("#heroA").innerHTML = `<img src="img/black.bee.back.png" alt="Remera BEE YOURSELF negra, espalda">`;
+$("#heroB").innerHTML = `<img src="img/white.sting.back.png" alt="Remera STINGRAY blanca, espalda" loading="lazy">`;
+$("#heroC").innerHTML = `<img src="img/black.snake.back.png" alt="Remera SNAKE IN negra, espalda" loading="lazy">`;
+$("#aboutArt").innerHTML = `<img src="img/white.snake.back.png" alt="Remera SNAKE IN blanca, espalda" loading="lazy">`;
 renderTabla();
 $("#soloStock").onchange = renderGrid;
 $("#grid").innerHTML = `<p class="none">Cargando la colección…</p>`;

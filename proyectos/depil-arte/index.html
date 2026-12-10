@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Depil Arte · Depilación en Pocitos</title>
+<meta name="description" content="Depil Arte, depilación con cera y láser en Av. Sarmiento 2640, Pocitos. Elegí tus zonas, armá tu combo y agendá por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--nude:#f7ede6;--rosa:#e9c4b8;--terra:#b8664f;--terra-d:#954d39;--tinta:#2e2220;--gris:#7c6c67;--linea:#ead8cf;--blanco:#fff;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Jost,system-ui,sans-serif;background:var(--blanco);color:var(--tinta);line-height:1.6;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.08}
+  h2{font-size:clamp(2rem,5.4vw,3rem)}
+  h2 em,h1 em{color:var(--terra)}
+  .kick{font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--terra)}
+  .lead{color:var(--gris);max-width:600px;margin-top:10px}
+  section{padding:70px 0}
+  nav{background:var(--blanco);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:30}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"Playfair Display";font-size:1.4rem;color:var(--tinta);text-decoration:none}
+  .logo em{color:var(--terra)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:600;text-decoration:none}
+  .btn.t{background:var(--terra);color:#fff}.btn.t:hover{background:var(--terra-d)}
+  .btn.o{border:1.5px solid var(--tinta);color:var(--tinta);background:none}
+  .hero{background:var(--nude);padding:64px 0 70px}
+  .hero h1{font-size:clamp(2.6rem,8vw,5rem);max-width:760px}
+  .hero p{color:var(--gris);font-size:1.1rem;margin:18px 0 26px;max-width:540px}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .info{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;font-weight:500;color:var(--terra-d)}
+  /* Selector */
+  .sel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;margin-top:28px;align-items:start}
+  @media(max-width:820px){.sel{grid-template-columns:1fr}}
+  .cuerpo{background:var(--nude);border-radius:22px;padding:18px;text-align:center;position:sticky;top:80px}
+  @media(max-width:820px){.cuerpo{position:static}.cuerpo svg{max-width:220px}}
+  .cuerpo svg{width:100%;max-width:280px}
+  .cuerpo .z{fill:var(--rosa);stroke:#fff;stroke-width:2;transition:fill .2s;cursor:pointer}
+  .cuerpo .z.on{fill:var(--terra)}
+  .metodo{display:flex;gap:4px;background:var(--nude);border-radius:99px;padding:4px;width:max-content;max-width:100%;margin-bottom:18px}
+  .metodo button{border:0;background:none;border-radius:99px;padding:9px 18px;font-weight:600}
+  .metodo button[aria-pressed=true]{background:var(--tinta);color:#fff}
+  .grupo{margin-bottom:18px}
+  .grupo h3{font-size:1.15rem;margin-bottom:8px}
+  .zonas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+  .zn{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:10px 12px;font-weight:500;text-align:left}
+  .zn small{color:var(--gris);white-space:nowrap}
+  .zn[aria-pressed=true]{border-color:var(--terra);background:#fbf1ec}
+  .zn[aria-pressed=true]::before{content:"✓";color:var(--terra);font-weight:700;margin-right:-2px}
+  .resumen{background:var(--tinta);color:#f4e9e4;border-radius:20px;padding:22px;margin-top:8px}
+  .resumen h3{color:#fff;font-size:1.4rem}
+  .lin{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:.95rem}
+  .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-family:"Playfair Display";font-size:2rem}
+  .ahorro{color:#f3b9a7;font-weight:600}
+  .ses{font-size:.92rem;color:#d8c6bf;margin-top:10px}
+  .nota{font-size:.85rem;color:var(--gris);margin-top:10px}
+  /* Comparativa */
+  .comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:26px}
+  .cmp{border:1.5px solid var(--linea);border-radius:20px;padding:22px}
+  .cmp h3{font-size:1.6rem;margin-bottom:8px}
+  .cmp ul{list-style:none}
+  .cmp li{padding:6px 0;border-bottom:1px dashed var(--linea);color:var(--gris)}
+  .cmp li b{color:var(--tinta)}
+  /* Turno */
+  #turno{background:var(--nude)}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:22px}
+  .campo{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
+  .campo input,.campo select{border:1.5px solid var(--linea);border-radius:12px;padding:11px 12px;background:#fff;font-weight:400}
+  footer{background:var(--tinta);color:#cdbab3;padding:32px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">Depil <em>Arte</em></a><a class="btn t" href="#arma" style="padding:8px 16px;font-size:.9rem">Armar combo</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="kick">Depilación · Pocitos</span>
+  <h1>Piel suave, <em>sin vueltas.</em></h1>
+  <p>Cera y láser en Av. Sarmiento 2640. Elegí tus zonas, mirá el precio de tu combo al instante y agendá por WhatsApp.</p>
+  <div class="ctas"><a class="btn t" href="#arma">Elegir mis zonas</a><a class="btn o" href="#comparar">¿Cera o láser?</a></div>
+  <div class="info"><span>📍 Av. Sarmiento 2640</span><span>📸 @depilarte.uy</span></div>
+</div></header>
+
+<section id="arma"><div class="wrap">
+  <span class="kick">Armá tu combo</span>
+  <h2>Tocá las zonas que <em>querés.</em></h2>
+  <p class="lead">Con 3 zonas o más tenés 15% de descuento (promo de ejemplo). Todos los precios son de ejemplo: el centro los confirma por WhatsApp.</p>
+  <div class="sel">
+    <div class="cuerpo"><svg viewBox="0 0 200 420" id="fig" role="group" aria-label="Zonas del cuerpo"></svg></div>
+    <div>
+      <div class="metodo" role="group" aria-label="Método"><button id="mCera" aria-pressed="true">Cera</button><button id="mLaser" aria-pressed="false">Láser</button></div>
+      <div id="grupos"></div>
+      <div class="resumen" id="resumen"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="comparar"><div class="wrap">
+  <span class="kick">¿Cuál me conviene?</span>
+  <h2>Cera o láser</h2>
+  <div class="comp">
+    <div class="cmp"><h3>Cera</h3><ul><li><b>Dura:</b> unas 3 a 4 semanas</li><li><b>Sesión:</b> rápida, se ve el resultado al toque</li><li><b>Ideal si:</b> querés algo puntual o probar</li><li><b>Pelo:</b> tiene que tener unos milímetros</li></ul></div>
+    <div class="cmp"><h3>Láser</h3><ul><li><b>Dura:</b> reducción progresiva y duradera</li><li><b>Sesiones:</b> varias, separadas unas semanas</li><li><b>Ideal si:</b> querés olvidarte a largo plazo</li><li><b>Antes:</b> se rasura, no se encera</li></ul></div>
+  </div>
+  <p class="nota">Información general orientativa: en la consulta te dicen qué conviene según tu piel y tu pelo.</p>
+</div></section>
+
+<section id="turno"><div class="wrap">
+  <span class="kick">Agenda</span>
+  <h2>Pedí tu turno</h2>
+  <div class="form">
+    <label class="campo">Día<input type="date" id="tDia"></label>
+    <label class="campo">Horario<select id="tHora"><option>de mañana</option><option>al mediodía</option><option>de tarde</option></select></label>
+    <label class="campo">¿Primera vez?<select id="tPrim"><option>Sí, es mi primera vez</option><option>No, ya vine</option></select></label>
+  </div>
+  <p id="tRes" style="margin-top:14px;font-weight:600"></p>
+  <button class="btn t" id="pedir" style="margin-top:16px">Agendar por WhatsApp</button>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">Depil Arte</b> · Av. Sarmiento 2640, Pocitos</span><span>WhatsApp 098 239 868 · Tel. 2710 6203</span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"", descuento:.15, minCombo:3 };   // demo · precios y promo de ejemplo
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+// [nombre, precio cera, precio láser por sesión, grupo, forma en la figura]
+const Z = {
+  bozo:["Bozo",250,600,"Rostro",'<ellipse class="z" data-z="bozo" cx="100" cy="52" rx="9" ry="4"/>'],
+  cejas:["Cejas (perfilado)",300,0,"Rostro",'<rect class="z" data-z="cejas" x="86" y="30" width="28" height="6" rx="3"/>'],
+  axilas:["Axilas",350,900,"Cuerpo",'<circle class="z" data-z="axilas" cx="66" cy="108" r="8"/><circle class="z" data-z="axilas" cx="134" cy="108" r="8"/>'],
+  brazos:["Brazos completos",600,1600,"Cuerpo",'<rect class="z" data-z="brazos" x="40" y="112" width="16" height="110" rx="8"/><rect class="z" data-z="brazos" x="144" y="112" width="16" height="110" rx="8"/>'],
+  abdomen:["Línea de abdomen",250,700,"Cuerpo",'<rect class="z" data-z="abdomen" x="94" y="150" width="12" height="50" rx="6"/>'],
+  cavado:["Cavado",500,1200,"Íntimas",'<path class="z" data-z="cavado" d="M78 214 L122 214 L100 240Z"/>'],
+  media:["Media pierna",550,1500,"Piernas",'<rect class="z" data-z="media" x="70" y="320" width="22" height="80" rx="10"/><rect class="z" data-z="media" x="108" y="320" width="22" height="80" rx="10"/>'],
+  muslos:["Muslos",600,1700,"Piernas",'<rect class="z" data-z="muslos" x="68" y="242" width="26" height="74" rx="12"/><rect class="z" data-z="muslos" x="106" y="242" width="26" height="74" rx="12"/>']
+};
+const st={laser:false, sel:new Set(["axilas","media"])};
+const plata=n=>"$ "+Math.round(n).toLocaleString("es-UY");
+const disp=k=>!st.laser||Z[k][2]>0;
+function fig(){
+  $("#fig").innerHTML = `<g fill="#f1dcd2"><circle cx="100" cy="42" r="24"/><rect x="90" y="64" width="20" height="16"/><path d="M60 92 Q100 78 140 92 L136 214 L64 214Z"/><rect x="40" y="100" width="16" height="130" rx="8"/><rect x="144" y="100" width="16" height="130" rx="8"/><rect x="66" y="212" width="30" height="196" rx="13"/><rect x="104" y="212" width="30" height="196" rx="13"/></g>`
+    + Object.entries(Z).map(([k,z])=>disp(k)?z[4].replace(/class="z"/g,`class="z ${st.sel.has(k)?"on":""}"`):"").join("");
+}
+function grupos(){
+  const gs={}; Object.entries(Z).forEach(([k,z])=>{ if(disp(k)) (gs[z[3]]=gs[z[3]]||[]).push(k); });
+  $("#grupos").innerHTML = Object.entries(gs).map(([g,ks])=>`<div class="grupo"><h3>${g}</h3><div class="zonas">${ks.map(k=>`<button class="zn" data-z="${k}" aria-pressed="${st.sel.has(k)}">${Z[k][0]}<small>${plata(Z[k][st.laser?2:1])}${st.laser?" /ses.":""}</small></button>`).join("")}</div></div>`).join("");
+}
+function resumen(){
+  const ks=[...st.sel].filter(disp), sub=ks.reduce((a,k)=>a+Z[k][st.laser?2:1],0), combo=ks.length>=CONFIG.minCombo, tot=combo?sub*(1-CONFIG.descuento):sub;
+  $("#resumen").innerHTML = `<h3>Tu combo de ${st.laser?"láser":"cera"}</h3>${ks.map(k=>`<div class="lin"><span>${Z[k][0]}</span><span>${plata(Z[k][st.laser?2:1])}</span></div>`).join("")||`<p class="ses">Tocá una zona en la figura o en la lista.</p>`}
+    <div class="tot"><span style="font-size:1rem;font-family:Jost">${st.laser?"Por sesión":"Total"}</span><span>${plata(tot)}</span></div>
+    ${combo?`<p class="ahorro">Combo ${ks.length} zonas: ahorrás ${plata(sub-tot)}</p>`:ks.length?`<p class="ses">Sumá ${CONFIG.minCombo-ks.length} zona${CONFIG.minCombo-ks.length>1?"s":""} más y tenés 15% off.</p>`:""}
+    ${st.laser&&ks.length?`<p class="ses">El láser lleva varias sesiones: en la consulta te dicen cuántas según tu piel y tu pelo.</p>`:""}
+    <a class="btn t" href="#turno" style="width:100%;margin-top:14px">Agendar este combo</a>`;
+  $("#tRes").textContent = ks.length ? `${st.laser?"Láser":"Cera"}: ${ks.map(k=>Z[k][0].toLowerCase()).join(", ")} · ${plata(tot)}${st.laser?" por sesión":""}` : "Todavía no elegiste zonas.";
+}
+function pintar(){ fig(); grupos(); resumen(); }
+function toggle(k){ if(!disp(k)) return; st.sel.has(k)?st.sel.delete(k):st.sel.add(k); pintar(); }
+$("#fig").addEventListener("click",e=>{ const z=e.target.closest(".z"); if(z) toggle(z.dataset.z); });
+$("#grupos").onclick=e=>{ const b=e.target.closest(".zn"); if(b) toggle(b.dataset.z); };
+function metodo(l){ st.laser=l; $("#mCera").setAttribute("aria-pressed",!l); $("#mLaser").setAttribute("aria-pressed",l); pintar(); }
+$("#mCera").onclick=()=>metodo(false); $("#mLaser").onclick=()=>metodo(true);
+const hoy=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("#tDia").min=iso(hoy);
+$("#pedir").onclick=()=>{ const ks=[...st.sel].filter(disp); if(!ks.length){ alert("Elegí al menos una zona."); $("#arma").scrollIntoView({behavior:"smooth"}); return; }
+  const d=$("#tDia").value; if(!d){ alert("Elegí el día."); return; } const [a,m,dd]=d.split("-");
+  if(new Date(+a,+m-1,+dd).getDay()===0){ alert("Los domingos está cerrado (a confirmar). Elegí otro día."); return; }
+  wa(`¡Hola Depil Arte! Quiero agendar:\n• ${st.laser?"Láser":"Cera"}: ${ks.map(k=>Z[k][0].toLowerCase()).join(", ")}\n• ${dd}/${m}, ${$("#tHora").value}\n• ${$("#tPrim").value}\n\nEn la web me dio ${$("#tRes").textContent.split("· ")[1]}. ¿Tienen lugar?`); };
+pintar();
+}
+</script>
+</body>
+</html>

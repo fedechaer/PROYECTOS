@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>India Studio · Pilates, yoga y masajes en Buceo</title>
+<meta name="description" content="India Studio, pilates, yoga y masajes en Melitón González 1300, Buceo. Grilla de clases, qué plan te conviene y consulta de cupo por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--arena:#f5efe6;--salvia:#7d9278;--salvia-d:#5d7259;--terracota:#c9825b;--tinta:#2b2a26;--gris:#76716a;--linea:#e6ddcf;--blanco:#fffdf9;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Manrope,system-ui,sans-serif;background:var(--blanco);color:var(--tinta);line-height:1.6;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.02}
+  h2{font-size:clamp(2.3rem,6vw,3.6rem)}
+  em{font-style:italic;color:var(--salvia-d);font-weight:500}
+  .kick{font-weight:700;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--terracota)}
+  .lead{color:var(--gris);max-width:600px;margin-top:8px}
+  section{padding:70px 0}
+  nav{background:var(--blanco);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:30}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"Cormorant Garamond";font-size:1.6rem;font-weight:600;color:var(--tinta);text-decoration:none;letter-spacing:.04em}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:700;text-decoration:none}
+  .btn.s{background:var(--salvia);color:#fff}.btn.s:hover{background:var(--salvia-d)}
+  .btn.o{border:1.5px solid var(--tinta);color:var(--tinta);background:none}
+  .hero{background:var(--arena);padding:66px 0 74px;position:relative;overflow:hidden}
+  .hero h1{font-size:clamp(3rem,10vw,6.2rem);max-width:800px}
+  .hero p{color:var(--gris);font-size:1.1rem;margin:16px 0 26px;max-width:520px}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .disc{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .disc span{background:#fff;border:1px solid var(--linea);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.9rem}
+  .sol{position:absolute;right:-80px;top:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#e9c7a8 0,#f5efe6 70%);opacity:.8}
+  @media(max-width:640px){.sol{width:200px;height:200px;right:-70px}}
+  /* Grilla */
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+  .f{border:1.5px solid var(--linea);background:#fff;border-radius:99px;padding:8px 16px;font-weight:600}
+  .f[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .dias{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+  @media(max-width:700px){.dias{grid-template-columns:1fr}}
+  .dia h3{font-family:Manrope;font-size:.85rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);margin-bottom:6px}
+  .dia.hoy h3{color:var(--terracota)}
+  .clase{width:100%;text-align:left;border:1.5px solid var(--linea);background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:block}
+  .clase b{display:block;font-size:1.02rem}
+  .clase small{color:var(--gris)}
+  .clase .cup{display:inline-block;margin-top:4px;font-size:.78rem;font-weight:700;border-radius:99px;padding:1px 8px}
+  .cup.ok{background:#e6efe4;color:var(--salvia-d)}.cup.poco{background:#f8e5d8;color:#a3562f}.cup.lleno{background:#eee;color:#888}
+  .clase.pilates{border-left:5px solid var(--salvia)}.clase.yoga{border-left:5px solid var(--terracota)}.clase.mat{border-left:5px solid #b6a58a}
+  .clase:disabled{opacity:.55;cursor:default}
+  .nota{font-size:.85rem;color:var(--gris);margin-top:10px}
+  /* Planes */
+  #planes{background:var(--arena)}
+  .quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:24px;align-items:start}
+  @media(max-width:800px){.quiz{grid-template-columns:1fr}}
+  .q{margin-bottom:18px}
+  .q b{display:block;margin-bottom:8px}
+  .ops{display:flex;gap:8px;flex-wrap:wrap}
+  .op{border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+  .op[aria-pressed=true]{border-color:var(--salvia);background:#e6efe4;color:var(--salvia-d)}
+  .plan{background:#fff;border-radius:22px;padding:24px;border:1.5px solid var(--salvia)}
+  .plan h3{font-size:2.2rem}
+  .plan .pr{font-family:"Cormorant Garamond";font-size:2.6rem;color:var(--salvia-d)}
+  .plan .pr small{font-family:Manrope;font-size:.9rem;color:var(--gris)}
+  .plan p{color:var(--gris)}
+  .otros{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.88rem;color:var(--gris)}
+  .otros span{border:1px dashed var(--linea);border-radius:99px;padding:3px 10px}
+  /* Masajes */
+  .masajes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:24px}
+  .ms{border:1.5px solid var(--linea);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .ms h3{font-size:1.7rem}
+  .ms p{color:var(--gris);flex:1}
+  .dur{display:flex;gap:6px}
+  .dur button{border:1.5px solid var(--linea);background:#fff;border-radius:99px;padding:6px 12px;font-weight:600;font-size:.9rem}
+  .dur button[aria-pressed=true]{background:var(--terracota);border-color:var(--terracota);color:#fff}
+  footer{background:var(--tinta);color:#cfc8bd;padding:32px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">INDIA <span style="color:var(--salvia)">studio</span></a><a class="btn s" href="#grilla" style="padding:8px 16px;font-size:.9rem">Clases</a></div></nav>
+
+<header class="hero"><div class="sol" aria-hidden="true"></div><div class="wrap" style="position:relative">
+  <span class="kick">Buceo · Melitón González 1300</span>
+  <h1>Moverte, <em>respirar,</em> soltar.</h1>
+  <p>Pilates, yoga y masajes en un mismo estudio. Mirá la grilla de la semana, descubrí qué plan te conviene y consultá tu lugar por WhatsApp.</p>
+  <div class="ctas"><a class="btn s" href="#grilla">Ver la grilla</a><a class="btn o" href="#planes">¿Qué plan me conviene?</a></div>
+  <div class="disc"><span>Pilates</span><span>Yoga</span><span>Masajes</span></div>
+</div></header>
+
+<section id="grilla"><div class="wrap">
+  <span class="kick">Esta semana</span>
+  <h2>Grilla de <em>clases</em></h2>
+  <p class="lead">Tocá una clase para consultar si hay lugar. Horarios y cupos de ejemplo: el estudio los confirma por WhatsApp.</p>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por disciplina"></div>
+  <div class="dias" id="dias"></div>
+</div></section>
+
+<section id="planes"><div class="wrap">
+  <span class="kick">Planes</span>
+  <h2>¿Qué plan te <em>conviene?</em></h2>
+  <div class="quiz">
+    <div>
+      <div class="q"><b>¿Cuántas veces por semana querés venir?</b><div class="ops" data-k="veces"><button class="op" data-v="1">1 vez</button><button class="op" data-v="2">2 veces</button><button class="op" data-v="3">3 o más</button></div></div>
+      <div class="q"><b>¿Qué te interesa más?</b><div class="ops" data-k="disc"><button class="op" data-v="pilates">Pilates</button><button class="op" data-v="yoga">Yoga</button><button class="op" data-v="mix">Un poco de todo</button></div></div>
+      <div class="q"><b>¿Ya hiciste antes?</b><div class="ops" data-k="exp"><button class="op" data-v="no">No, arranco de cero</button><button class="op" data-v="si">Sí</button></div></div>
+    </div>
+    <div class="plan" id="plan" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="masajes"><div class="wrap">
+  <span class="kick">Masajes</span>
+  <h2>Un rato <em>para vos</em></h2>
+  <div class="masajes" id="masajes"></div>
+  <p class="nota">Precios de ejemplo, a confirmar por el estudio.</p>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">India Studio</b> · Melitón González 1300, Buceo</span><span>WhatsApp 099 707 481 · <a href="https://www.instagram.com/indiastudio44/" target="_blank" rel="noopener" style="color:#cfe0cb">@indiastudio44</a></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"" };   // demo · grilla, cupos y precios de ejemplo
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const TIPOS={pilates:"Pilates reformer",mat:"Pilates mat",yoga:"Yoga"};
+// [día 0-5, hora, tipo, cupo libre de 6]
+const GRILLA=[[0,"08:00","pilates",2],[0,"18:00","yoga",4],[0,"19:30","pilates",0],[1,"09:00","mat",5],[1,"19:00","pilates",1],[2,"08:00","pilates",3],[2,"18:30","yoga",6],[3,"09:00","mat",2],[3,"19:00","pilates",0],[3,"20:15","yoga",3],[4,"08:00","pilates",4],[4,"18:00","mat",1],[5,"10:00","yoga",5],[5,"11:15","pilates",2]];
+let filtro="todas";
+function filtros(){ $("#filtros").innerHTML=[["todas","Todas"],["pilates","Reformer"],["mat","Mat"],["yoga","Yoga"]].map(([k,n])=>`<button class="f" data-f="${k}" aria-pressed="${filtro===k}">${n}</button>`).join(""); }
+function grilla(){ const hoy=(new Date().getDay()+6)%7;
+  $("#dias").innerHTML = DIAS.map((d,i)=>{ const cl=GRILLA.filter(c=>c[0]===i&&(filtro==="todas"||c[2]===filtro));
+    return `<div class="dia ${i===hoy?"hoy":""}"><h3>${d}${i===hoy?" · hoy":""}</h3>${cl.map(c=>{ const est=c[3]===0?"lleno":c[3]<=2?"poco":"ok";
+      return `<button class="clase ${c[2]}" data-c="${GRILLA.indexOf(c)}" ${c[3]===0?"":""}><b>${c[1]} · ${TIPOS[c[2]]}</b><small>60 min</small><br><span class="cup ${est}">${c[3]===0?"Completa · lista de espera":c[3]<=2?`Quedan ${c[3]}`:`${c[3]} lugares`}</span></button>`; }).join("")||`<p class="nota">Sin clases de este tipo.</p>`}</div>`; }).join(""); }
+$("#filtros").onclick=e=>{ const b=e.target.closest(".f"); if(!b) return; filtro=b.dataset.f; filtros(); grilla(); };
+$("#dias").onclick=e=>{ const b=e.target.closest(".clase"); if(!b) return; const c=GRILLA[+b.dataset.c];
+  wa(c[3]===0 ? `¡Hola India Studio! La clase de ${TIPOS[c[2]]} del ${DIAS[c[0]].toLowerCase()} a las ${c[1]} figura completa. ¿Me anotan en la lista de espera?` : `¡Hola India Studio! ¿Hay lugar en ${TIPOS[c[2]]} el ${DIAS[c[0]].toLowerCase()} a las ${c[1]}?`); };
+
+const PLANES={suelta:["Clase suelta",650,"Para probar o venir cuando puedas."],p4:["4 clases al mes",2200,"Una vez por semana, a tu ritmo."],p8:["8 clases al mes",3900,"Dos veces por semana: el que más se nota en el cuerpo."],p12:["12 clases al mes",5200,"Tres veces por semana o más, combinando disciplinas."]};
+const resp={veces:"2",disc:"mix",exp:"no"};
+function plan(){
+  document.querySelectorAll(".ops").forEach(o=>o.querySelectorAll(".op").forEach(b=>b.setAttribute("aria-pressed",resp[o.dataset.k]===b.dataset.v)));
+  const k=resp.veces==="1"?"p4":resp.veces==="2"?"p8":"p12", p=PLANES[k];
+  const disc={pilates:"pilates reformer y mat",yoga:"yoga",mix:"pilates y yoga, combinando como quieras"}[resp.disc];
+  $("#plan").innerHTML=`<span class="kick">Te recomendamos</span><h3>${p[0]}</h3><div class="pr">$ ${p[1].toLocaleString("es-UY")} <small>/ mes · de ejemplo</small></div><p>${p[2]} Para ${disc}.</p>
+    ${resp.exp==="no"?`<p style="margin-top:8px;color:var(--tinta);font-weight:600">Arrancás con una clase de prueba para conocer el estudio.</p>`:""}
+    <button class="btn s" id="pPlan" style="margin-top:14px">${resp.exp==="no"?"Pedir clase de prueba":"Consultar este plan"}</button>
+    <div class="otros">${Object.entries(PLANES).filter(([x])=>x!==k).map(([,q])=>`<span>${q[0]} · $ ${q[1].toLocaleString("es-UY")}</span>`).join("")}</div>`;
+  $("#pPlan").onclick=()=>wa(`¡Hola India Studio! Me interesa el plan de ${p[0].toLowerCase()} para ${disc}.${resp.exp==="no"?" Es mi primera vez: ¿puedo hacer una clase de prueba?":""} ¿Qué horarios tienen libres?`);
+}
+document.querySelectorAll(".ops").forEach(o=>o.onclick=e=>{ const b=e.target.closest(".op"); if(!b) return; resp[o.dataset.k]=b.dataset.v; plan(); });
+
+const MAS=[["Descontracturante","Para la espalda y el cuello cargados de la semana.",{30:1100,60:1800}],["Relajante","Movimientos lentos para bajar un cambio.",{60:1700,90:2300}],["Piedras calientes","Calor profundo para soltar tensiones.",{60:2100,90:2700}]];
+const dur=MAS.map(m=>Object.keys(m[2])[0]);
+function masajes(){ $("#masajes").innerHTML=MAS.map((m,i)=>`<div class="ms"><h3>${m[0]}</h3><p>${m[1]}</p><div class="dur">${Object.keys(m[2]).map(d=>`<button data-i="${i}" data-d="${d}" aria-pressed="${dur[i]===d}">${d} min</button>`).join("")}</div><b style="font-size:1.2rem">$ ${m[2][dur[i]].toLocaleString("es-UY")}</b><button class="btn o" data-r="${i}">Reservar</button></div>`).join(""); }
+$("#masajes").onclick=e=>{ const d=e.target.closest("[data-d]"); if(d){ dur[+d.dataset.i]=d.dataset.d; masajes(); return; }
+  const r=e.target.closest("[data-r]"); if(r){ const i=+r.dataset.r; wa(`¡Hola India Studio! Quiero reservar un masaje ${MAS[i][0].toLowerCase()} de ${dur[i]} minutos. ¿Qué días tienen?`); } };
+filtros(); grilla(); plan(); masajes();
+}
+</script>
+</body>
+</html>

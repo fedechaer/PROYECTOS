@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>El Charque Bicis · Taller de bicicletas</title>
+<meta name="description" content="El Charque Bicis, taller de bicicletas con cita previa. Tocá la parte de tu bici que falla, mirá qué service necesita y pedí turno por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--asfalto:#1b1d1f;--asf2:#26292c;--lima:#c6f432;--naranja:#ff6b2c;--hueso:#f4f2ec;--gris:#8b9096;--linea:#33373b;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Archivo,system-ui,sans-serif;background:var(--asfalto);color:var(--hueso);line-height:1.55;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1;letter-spacing:-.01em;text-transform:uppercase}
+  h2{font-size:clamp(2rem,6vw,3.4rem)}
+  .kick{font-weight:700;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lima)}
+  .lead{color:var(--gris);max-width:600px;margin-top:10px}
+  section{padding:70px 0}
+  nav{background:rgba(27,29,31,.94);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:30;backdrop-filter:blur(6px)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .logo{font-family:"Archivo Black";font-size:1.2rem;color:var(--hueso);text-decoration:none;text-transform:uppercase}
+  .logo span{color:var(--lima)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:6px;padding:13px 20px;font-weight:700;text-decoration:none}
+  .btn.l{background:var(--lima);color:var(--asfalto)}
+  .btn.n{background:var(--naranja);color:#fff}
+  .btn.o{border:2px solid var(--hueso);color:var(--hueso);background:none}
+  .hero{padding:54px 0 64px;border-bottom:1px solid var(--linea)}
+  .hero h1{font-size:clamp(2.8rem,10vw,6.4rem)}
+  .hero h1 span{color:var(--lima)}
+  .hero p{color:#c4c7cb;font-size:1.08rem;margin:18px 0 24px;max-width:540px}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .cinta{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-weight:700;font-size:.92rem}
+  .cinta span{border:1px solid var(--linea);border-radius:99px;padding:6px 12px}
+  /* Diagnóstico */
+  .diag{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+  @media(max-width:860px){.diag{grid-template-columns:1fr}}
+  .bici{background:var(--asf2);border:1px solid var(--linea);border-radius:18px;padding:12px}
+  .bici svg{width:100%;display:block}
+  .zona{cursor:pointer}
+  .zona .hit{fill:transparent;stroke:transparent}
+  .zona .pin{fill:var(--naranja);transition:.2s}
+  .zona .pin-t{fill:#fff;font:700 13px Archivo,sans-serif;pointer-events:none}
+  .zona:hover .pin,.zona:focus .pin,.zona.on .pin{fill:var(--lima)}
+  .zona.on .pin-t{fill:var(--asfalto)}
+  .zona:focus{outline:none}
+  .partes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pt{border:1px solid var(--linea);background:none;border-radius:99px;padding:8px 13px;font-weight:700;font-size:.9rem;color:var(--hueso)}
+  .pt[aria-pressed=true]{background:var(--lima);color:var(--asfalto);border-color:var(--lima)}
+  .panel{background:var(--hueso);color:var(--asfalto);border-radius:18px;padding:22px;min-height:300px}
+  .panel h3{font-size:1.5rem;margin-bottom:6px}
+  .sint{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .sint label{display:flex;gap:10px;align-items:flex-start;border:2px solid #dedbd2;border-radius:10px;padding:10px 12px;font-weight:500;cursor:pointer}
+  .sint input{width:20px;height:20px;accent-color:var(--naranja);margin-top:2px;flex:none}
+  .res{border-top:2px dashed #cfcac0;margin-top:14px;padding-top:14px}
+  .res b{font-family:"Archivo Black";text-transform:uppercase;font-size:1.15rem}
+  .sem{display:inline-block;font-weight:700;font-size:.8rem;border-radius:99px;padding:3px 10px;margin:6px 0;color:#fff}
+  .sem.v{background:#2e9e5b}.sem.a{background:#d69a00}.sem.r{background:#d7263d}
+  .vacio{color:#6b6f73}
+  /* Services */
+  .services{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:26px}
+  .sv{background:var(--asf2);border:1px solid var(--linea);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .sv.dest{border-color:var(--lima)}
+  .sv h3{font-size:1.35rem}
+  .sv .pr{font-family:"Archivo Black";font-size:1.8rem;color:var(--lima)}
+  .sv ul{list-style:none;color:#c4c7cb;font-size:.95rem;flex:1}
+  .sv li{padding:3px 0}
+  .sv li::before{content:"✓ ";color:var(--lima);font-weight:700}
+  .nota{color:var(--gris);font-size:.85rem;margin-top:12px}
+  /* Turno */
+  #turno{background:var(--lima);color:var(--asfalto)}
+  #turno .kick{color:var(--asfalto)}
+  #turno .lead{color:#3c4a10}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:22px}
+  .campo{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+  .campo input,.campo select{border:2px solid var(--asfalto);border-radius:8px;padding:11px 12px;background:#fff;font-weight:500;color:var(--asfalto)}
+  footer{border-top:1px solid var(--linea);padding:30px 0;color:var(--gris)}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">El Charque <span>Bicis</span></a><a class="btn l" href="#turno" style="padding:8px 15px;font-size:.9rem">Turno</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="kick">Taller de bicicletas · con cita previa</span>
+  <h1>Tu bici,<br><span>como nueva.</span></h1>
+  <p>Service, frenos, cambios y ruedas en Dr. Gustavo Gallinal 2158. Tocá la parte que te hace ruido, mirá qué necesita y pedí turno sin llamar.</p>
+  <div class="ctas"><a class="btn l" href="#diag">¿Qué le pasa a mi bici?</a><a class="btn o" href="#services">Ver services</a></div>
+  <div class="cinta"><span>🔧 Con cita previa</span><span>📍 Gallinal 2158</span><span>📸 @el_charque_bicis</span></div>
+</div></header>
+
+<section id="diag"><div class="wrap">
+  <span class="kick">Diagnóstico rápido</span>
+  <h2>¿Qué le pasa a tu bici?</h2>
+  <p class="lead">Tocá la zona que falla y marcá lo que notás. Te decimos qué puede ser y si podés seguir andando. Es una orientación: el diagnóstico real lo hace el taller.</p>
+  <div class="diag">
+    <div>
+      <div class="bici"><svg viewBox="0 0 600 360" id="bici" role="group" aria-label="Bicicleta: tocá una zona"></svg></div>
+      <div class="partes" id="partes" role="group" aria-label="Partes de la bici"></div>
+    </div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="services"><div class="wrap">
+  <span class="kick">Services</span>
+  <h2>Elegí tu service</h2>
+  <div class="services" id="svs"></div>
+  <p class="nota">Precios de ejemplo: el taller los confirma por WhatsApp. Los repuestos se cobran aparte.</p>
+</div></section>
+
+<section id="turno"><div class="wrap">
+  <span class="kick">Cita previa</span>
+  <h2>Pedí tu turno</h2>
+  <p class="lead">Elegí el service y el día que te queda cómodo. El taller te confirma el horario por WhatsApp.</p>
+  <div class="form">
+    <label class="campo">Service<select id="tSv"></select></label>
+    <label class="campo">Tipo de bici<select id="tTipo"><option>Urbana / paseo</option><option>Montaña (MTB)</option><option>Ruta</option><option>Eléctrica</option><option>De niño</option></select></label>
+    <label class="campo">Día para dejarla<input type="date" id="tDia"></label>
+  </div>
+  <p id="tDiag" style="margin-top:14px;font-weight:700"></p>
+  <button class="btn" id="pedir" style="background:var(--asfalto);color:var(--lima);margin-top:16px">Pedir turno por WhatsApp</button>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:var(--hueso)">El Charque Bicis</b> · Dr. Gustavo Gallinal 2158</span><span>WhatsApp 099 178 057 · <a href="https://www.instagram.com/el_charque_bicis/" target="_blank" rel="noopener" style="color:var(--lima)">@el_charque_bicis</a></span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"", abre:{1:1,2:1,3:1,4:1,5:1,6:1} };   // demo · días de atención a confirmar
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+
+const PARTES = {
+  frenos:{n:"Frenos",x:470,y:110,s:[["No frena bien o tengo que apretar mucho","r","Pastillas o zapatas gastadas, o cable estirado. No andes así: es lo primero que hay que revisar."],["Chilla al frenar","a","Suele ser suciedad o pastillas cristalizadas. Se limpia y se ajusta."],["La manija llega hasta el puño","r","Cable flojo o, si es hidráulico, aire en el circuito. Hay que purgar o tensar."]]},
+  cambios:{n:"Cambios",x:150,y:268,s:[["Los cambios saltan solos","a","Cable estirado o pata de cambio desalineada. Se regula en el momento."],["Cuesta pasar de cambio","a","Cable sucio o funda gastada. Va con limpieza y cable nuevo."],["Hace ruido en algunos cambios","v","Falta de regulación fina. Un ajuste y queda."]]},
+  cadena:{n:"Cadena",x:240,y:290,s:[["Se sale la cadena","a","Cadena o piñones gastados, o cambio mal regulado."],["Está oxidada o seca","v","Limpieza y lubricación. Si está estirada, cambio de cadena."],["Hace ruido al pedalear","a","Puede ser la cadena o el pedalier. Conviene revisar los dos."]]},
+  ruedas:{n:"Ruedas",x:470,y:260,s:[["Pinché o pierde aire","a","Cambio de cámara o parche. Si pincha seguido, revisar la cubierta."],["La rueda se mueve de lado (está \"bailando\")","r","Rueda descentrada o rayos flojos. Hay que centrarla antes de que se doble más."],["Las cubiertas están lisas o cuarteadas","a","Toca cambiarlas: pierden agarre, sobre todo con lluvia."]]},
+  pedalier:{n:"Pedales y pedalier",x:250,y:228,s:[["Hace \"clic\" o cruje al pedalear","a","Pedalier o pedales flojos o secos. Se desarma, se limpia y se engrasa."],["Siento juego en los pedales","r","Rulemanes gastados. Hay que cambiarlos para no dañar el cuadro."]]},
+  direccion:{n:"Dirección",x:420,y:70,s:[["El manubrio tiene juego o golpetea","r","Dirección floja. Se ajusta y, si está gastada, se cambian las cazoletas."],["Gira duro","a","Falta de grasa o rulemanes marcados."]]}
+};
+const SERVICES = [
+  {k:"basico",n:"Service básico",p:900,i:["Regulación de frenos y cambios","Lubricación de cadena","Calibrado de ruedas","Ajuste general"]},
+  {k:"completo",n:"Service completo",p:1900,dest:1,i:["Todo lo del básico","Desarme y engrase de dirección y pedalier","Limpieza profunda de transmisión","Centrado de ruedas"]},
+  {k:"frenos",n:"Frenos",p:600,i:["Ajuste o cambio de pastillas o zapatas","Cables y fundas","Purgado de hidráulicos (aparte)"]},
+  {k:"rueda",n:"Gomería",p:350,i:["Cambio de cámara o cubierta","Parche","Revisión de rayos"]}];
+let parte="frenos"; const marcadas=new Set();
+
+function bici(){
+  const z = Object.entries(PARTES).map(([k,p])=>`<g class="zona ${k===parte?"on":""}" data-p="${k}" tabindex="0" role="button" aria-label="${p.n}"><circle class="hit" cx="${p.x}" cy="${p.y}" r="34"/><circle class="pin" cx="${p.x}" cy="${p.y}" r="15"/><text class="pin-t" x="${p.x}" y="${p.y+4.5}" text-anchor="middle">${Object.keys(PARTES).indexOf(k)+1}</text></g>`).join("");
+  $("#bici").innerHTML = `<g fill="none" stroke="#f4f2ec" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="130" cy="260" r="88" stroke="#8b9096" stroke-width="10"/><circle cx="470" cy="260" r="88" stroke="#8b9096" stroke-width="10"/>
+    <circle cx="130" cy="260" r="6"/><circle cx="470" cy="260" r="6"/>
+    <path d="M130 260 L250 260 L370 130 L210 130 Z" /><path d="M250 260 L200 110"/><path d="M370 130 L470 260"/><path d="M380 110 L420 70 L470 70"/>
+    <path d="M180 108 L230 108" stroke-width="10"/><circle cx="250" cy="260" r="22" stroke="#c6f432"/><path d="M250 260 L280 300 L296 300"/><path d="M130 268 L250 282" stroke="#c6f432" stroke-width="3"/></g>${z}`;
+  $("#partes").innerHTML = Object.entries(PARTES).map(([k,p],i)=>`<button class="pt" data-p="${k}" aria-pressed="${k===parte}">${i+1}. ${p.n}</button>`).join("");
+}
+function elegir(k){ parte=k; marcadas.clear(); bici(); panel(); }
+$("#bici").addEventListener("click",e=>{ const g=e.target.closest(".zona"); if(g) elegir(g.dataset.p); });
+$("#bici").addEventListener("keydown",e=>{ const g=e.target.closest(".zona"); if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); elegir(g.dataset.p); } });
+$("#partes").onclick=e=>{ const b=e.target.closest(".pt"); if(b) elegir(b.dataset.p); };
+
+function veredicto(){ const sel=[...marcadas].map(i=>PARTES[parte].s[i]); if(!sel.length) return null;
+  const peor = sel.some(s=>s[1]==="r")?"r":sel.some(s=>s[1]==="a")?"a":"v"; return {peor,sel}; }
+function svRec(){ const v=veredicto(); if(!v) return "basico"; if(parte==="frenos") return "frenos"; if(parte==="ruedas"&&!v.sel.some(s=>/bailando/.test(s[0]))) return "rueda"; return v.sel.length>1||v.peor==="r"?"completo":"basico"; }
+function panel(){
+  const p=PARTES[parte], v=veredicto();
+  const sem = v ? {r:`<span class="sem r">No la uses hasta revisarla</span>`,a:`<span class="sem a">Podés andar, pero traela pronto</span>`,v:`<span class="sem v">Tranqui: es mantenimiento</span>`}[v.peor] : "";
+  const rec = SERVICES.find(s=>s.k===svRec());
+  $("#panel").innerHTML = `<span class="kick" style="color:var(--naranja)">Zona ${Object.keys(PARTES).indexOf(parte)+1}</span><h3>${p.n}</h3><p class="vacio">¿Qué notás? Marcá lo que corresponda.</p>
+    <div class="sint">${p.s.map((s,i)=>`<label><input type="checkbox" data-i="${i}" ${marcadas.has(i)?"checked":""}>${s[0]}</label>`).join("")}</div>
+    <div class="res">${v ? `${sem}<p>${v.sel.map(s=>s[2]).join(" ")}</p><p style="margin-top:10px">Te sugerimos: <b>${rec.n}</b></p><button class="btn n" id="pRec" style="margin-top:12px">Pedir turno para esto</button>` : `<p class="vacio">Marcá un síntoma para ver qué puede ser.</p>`}</div>`;
+  $("#panel").querySelectorAll("input").forEach(c=>c.onchange=()=>{ c.checked?marcadas.add(+c.dataset.i):marcadas.delete(+c.dataset.i); panel(); });
+  const b=$("#pRec"); if(b) b.onclick=()=>{ $("#tSv").value=rec.k; turnoDiag(); $("#turno").scrollIntoView({behavior:"smooth"}); };
+  turnoDiag();
+}
+function turnoDiag(){ const v=veredicto(); $("#tDiag").textContent = v ? `Vas a contarles: ${PARTES[parte].n.toLowerCase()} — ${v.sel.map(s=>s[0].toLowerCase()).join("; ")}.` : ""; }
+
+$("#svs").innerHTML = SERVICES.map(s=>`<article class="sv ${s.dest?"dest":""}">${s.dest?`<span class="kick">El más pedido</span>`:""}<h3>${s.n}</h3><div class="pr">$ ${s.p.toLocaleString("es-UY")}</div><ul>${s.i.map(x=>`<li>${x}</li>`).join("")}</ul><button class="btn ${s.dest?"l":"o"}" data-sv="${s.k}">Quiero este</button></article>`).join("");
+$("#svs").onclick=e=>{ const b=e.target.closest("[data-sv]"); if(!b) return; $("#tSv").value=b.dataset.sv; $("#turno").scrollIntoView({behavior:"smooth"}); };
+$("#tSv").innerHTML = SERVICES.map(s=>`<option value="${s.k}">${s.n} · $ ${s.p.toLocaleString("es-UY")}</option>`).join("");
+const hoy=new Date(), iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("#tDia").min=iso(hoy);
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+$("#pedir").onclick=()=>{ const d=$("#tDia").value; if(!d){ alert("Elegí el día para dejar la bici."); return; }
+  const [a,m,dd]=d.split("-").map(Number), f=new Date(a,m-1,dd); if(!CONFIG.abre[f.getDay()]){ alert("Ese día el taller está cerrado. Probá otro día."); return; }
+  const sv=SERVICES.find(s=>s.k===$("#tSv").value), v=veredicto();
+  wa(`¡Hola El Charque! Quiero turno:\n• ${sv.n}\n• Bici: ${$("#tTipo").value}\n• Para dejarla el ${DIAS[f.getDay()]} ${dd}/${m}${v?`\n• Lo que noto: ${PARTES[parte].n.toLowerCase()}: ${v.sel.map(s=>s[0].toLowerCase()).join("; ")}`:""}\n¿Qué horario me pueden dar?`); };
+bici(); panel();
+}
+</script>
+</body>
+</html>

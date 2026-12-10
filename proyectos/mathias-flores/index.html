@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mathías Flores · Florería en Cordón</title>
+<meta name="description" content="Mathías Flores, florería en Av. 18 de Julio 2074, Cordón. Armá tu ramo, elegí el día de entrega y pedilo por WhatsApp, también desde el exterior.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--crema:#fbf6ef;--papel:#fff;--verde:#2f5d46;--verde-d:#21432f;--rosa:#d4607a;--tinta:#241c18;--gris:#6f655e;--linea:#eadfd2;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:"DM Sans",system-ui,sans-serif;background:var(--crema);color:var(--tinta);line-height:1.55;padding-bottom:60px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+  h2{font-size:clamp(2rem,5.4vw,3rem);color:var(--verde)}
+  .kick{font-weight:700;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa)}
+  .lead{color:var(--gris);max-width:620px;margin-top:10px}
+  section{padding:70px 0}
+  nav{background:var(--papel);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:30}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:Fraunces;font-size:1.35rem;color:var(--verde);text-decoration:none;font-weight:700}
+  .logo i{color:var(--rosa);font-style:normal}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:700;text-decoration:none;transition:.2s}
+  .btn.v{background:var(--verde);color:#fff}.btn.v:hover{background:var(--verde-d)}
+  .btn.r{background:var(--rosa);color:#fff}
+  .btn.o{border:2px solid var(--verde);color:var(--verde);background:none}
+  .hero{padding:60px 0 66px;background:radial-gradient(circle at 85% 30%,#f6dfe3 0,transparent 45%),radial-gradient(circle at 10% 90%,#e3eee6 0,transparent 40%)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center}
+  .hero h1{font-size:clamp(2.6rem,8vw,5rem);color:var(--verde)}
+  .hero h1 em{color:var(--rosa);font-style:italic}
+  .hero p{color:var(--gris);font-size:1.08rem;margin:16px 0 24px;max-width:520px}
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .info{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px;font-size:.92rem;font-weight:700;color:var(--verde)}
+  .hero svg{width:100%;max-width:400px;justify-self:center}
+  @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-width:260px}}
+  /* Armador */
+  #arma{background:var(--papel);border-block:1px solid var(--linea)}
+  .arma{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;margin-top:28px;align-items:start}
+  @media(max-width:860px){.arma{grid-template-columns:1fr}}
+  .lienzo{background:var(--crema);border-radius:24px;padding:18px;position:sticky;top:80px;text-align:center}
+  @media(max-width:860px){.lienzo{position:static}}
+  .lienzo svg{width:100%;max-width:360px}
+  .precio{font-family:Fraunces;font-size:2.2rem;color:var(--verde)}
+  .precio small{display:block;font-family:"DM Sans";font-size:.85rem;color:var(--gris)}
+  .grupo{margin-bottom:22px}
+  .grupo h3{font-size:1.15rem;margin-bottom:10px;color:var(--tinta)}
+  .ops{display:flex;flex-wrap:wrap;gap:8px}
+  .op{border:2px solid var(--linea);background:#fff;border-radius:99px;padding:9px 15px;font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;gap:7px}
+  .op[aria-pressed=true]{border-color:var(--verde);background:#eaf2ec;color:var(--verde-d)}
+  .dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+  .campo{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem;margin-bottom:12px}
+  .campo input,.campo select,.campo textarea{border:2px solid var(--linea);border-radius:12px;padding:11px 13px;background:#fff;font-weight:400}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:480px){.dos{grid-template-columns:1fr}}
+  .tarjeta{background:#fffaf2;border:1px dashed var(--rosa);border-radius:4px;padding:14px;font-family:Fraunces;font-style:italic;color:var(--tinta);min-height:60px;margin-top:12px;transform:rotate(-1deg)}
+  .switch{display:flex;gap:6px;background:var(--crema);border-radius:99px;padding:4px;width:max-content;max-width:100%}
+  .switch button{border:0;background:none;border-radius:99px;padding:8px 14px;font-weight:700;font-size:.9rem}
+  .switch button[aria-pressed=true]{background:var(--verde);color:#fff}
+  .nota{font-size:.85rem;color:var(--gris);margin-top:8px}
+  /* Ocasiones */
+  .ocas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:26px}
+  .oca{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .oca b{font-family:Fraunces;font-size:1.25rem;color:var(--verde)}
+  .oca p{color:var(--gris);font-size:.95rem;flex:1}
+  .oca button{align-self:flex-start;background:none;border:0;color:var(--rosa);font-weight:700;padding:0}
+  /* Exterior */
+  #exterior{background:var(--verde);color:#eaf2ec}
+  #exterior h2{color:#fff}
+  #exterior .lead{color:#c8dccf}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:26px}
+  .paso{border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:18px}
+  .paso b{font-family:Fraunces;font-size:2rem;color:#f6c3ce;display:block}
+  footer{background:var(--tinta);color:#cfc6be;padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#">Mathías <i>Flores</i></a><a class="btn v" href="#arma" style="padding:8px 16px;font-size:.9rem">Armar ramo</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Florería · Cordón</span>
+    <h1>Flores que llegan <em>a tiempo.</em></h1>
+    <p>Ramos y arreglos en Av. 18 de Julio 2074. Armá tu ramo acá, elegí el día de entrega y mandanos el pedido por WhatsApp. También si lo encargás desde el exterior.</p>
+    <div class="ctas"><a class="btn v" href="#arma">Armar mi ramo</a><a class="btn o" href="#exterior">Pedir desde afuera</a></div>
+    <div class="info"><span>📍 18 de Julio 2074</span><span>☎ 2409 3912</span></div>
+  </div>
+  <svg viewBox="0 0 300 300" aria-hidden="true" id="heroSvg"></svg>
+</div></header>
+
+<section id="arma"><div class="wrap">
+  <span class="kick">Armá tu ramo</span>
+  <h2>Elegí, mirá cómo queda y pedilo.</h2>
+  <p class="lead">El dibujo se arma mientras elegís. Los precios son de ejemplo: la florería los confirma por WhatsApp según la temporada.</p>
+  <div class="arma">
+    <div class="lienzo">
+      <svg viewBox="0 0 300 330" id="ramo" role="img" aria-label="Vista previa del ramo"></svg>
+      <div class="precio" id="precio"></div>
+      <div class="tarjeta" id="tarjeta">Tu mensaje en la tarjeta…</div>
+    </div>
+    <div>
+      <div class="grupo"><h3>1. Flor principal</h3><div class="ops" id="oFlor"></div></div>
+      <div class="grupo"><h3>2. Color</h3><div class="ops" id="oColor"></div></div>
+      <div class="grupo"><h3>3. Tamaño</h3><div class="ops" id="oTam"></div></div>
+      <div class="grupo"><h3>4. Envoltorio</h3><div class="ops" id="oEnv"></div></div>
+      <div class="grupo"><h3>5. Extras</h3><div class="ops" id="oExtra"></div></div>
+      <div class="grupo"><h3>6. Entrega</h3>
+        <div class="dos">
+          <label class="campo">Día<input type="date" id="dia"></label>
+          <label class="campo">Franja<select id="franja"><option>de mañana</option><option>de tarde</option><option>lo antes posible</option></select></label>
+        </div>
+        <label class="campo">Barrio de entrega<select id="barrio"></select></label>
+        <label class="campo">Mensaje para la tarjeta<textarea id="msj" rows="2" maxlength="160" placeholder="Ej.: ¡Feliz cumple, mamá! Te quiero mucho."></textarea></label>
+      </div>
+      <button class="btn r" id="pedir" style="width:100%">Pedir este ramo por WhatsApp</button>
+      <p class="nota">No pagás nada acá: la florería te confirma disponibilidad, precio final y forma de pago.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="ocasiones"><div class="wrap">
+  <span class="kick">¿Para qué es?</span>
+  <h2>Ideas según la ocasión</h2>
+  <div class="ocas" id="ocas"></div>
+</div></section>
+
+<section id="exterior"><div class="wrap">
+  <span class="kick" style="color:#f6c3ce">Desde el exterior</span>
+  <h2>¿Estás lejos? Las flores llegan igual.</h2>
+  <p class="lead">Mucha gente encarga desde afuera para alguien en Montevideo. Armá el ramo, mirá el precio en dólares y coordinamos todo por WhatsApp.</p>
+  <div class="switch" role="group" aria-label="Moneda" style="margin-top:22px"><button id="mUy" aria-pressed="true">Pesos uruguayos</button><button id="mUs" aria-pressed="false">Dólares (aprox.)</button></div>
+  <div class="pasos">
+    <div class="paso"><b>1</b>Armás el ramo y elegís el día.</div>
+    <div class="paso"><b>2</b>Nos escribís por WhatsApp desde cualquier país.</div>
+    <div class="paso"><b>3</b>Coordinamos el pago a distancia (a confirmar).</div>
+    <div class="paso"><b>4</b>Te avisamos cuando se entregó.</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span><b style="color:#fff">Mathías Flores</b> · Av. 18 de Julio 2074, Cordón</span><span>Tel. 2409 3912</span></div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"", usd:40 };   // demo · cotización de ejemplo
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+
+const FLORES = {rosas:["Rosas",120],girasoles:["Girasoles",110],tulipanes:["Tulipanes",160],liliums:["Liliums",140],margaritas:["Margaritas",70]};
+const COLORES = {rojo:["Rojo","#c8243c"],rosa:["Rosa","#ef8aa3"],blanco:["Blanco","#f7f3ea"],amarillo:["Amarillo","#f3c623"],lila:["Lila","#a98bd6"]};
+const TAM = {chico:["Chico · 6 flores",6,350],mediano:["Mediano · 12 flores",12,600],grande:["Grande · 24 flores",24,900]};
+const ENV = {kraft:["Papel kraft",0,"#c8a27a"],tela:["Tela y cinta",250,"#efe6f3"],caja:["Caja sombrerera",450,"#2f5d46"]};
+const EXTRAS = {follaje:["Follaje extra",150],bombones:["Bombones",390],globo:["Globo",290],vino:["Vino tinto",690]};
+const BARRIOS = {"Cordón":0,"Centro":0,"Parque Rodó":150,"Pocitos":150,"Tres Cruces":100,"Malvín":250,"Carrasco":300,"Otro (a confirmar)":0};
+const st = {flor:"rosas",color:"rojo",tam:"mediano",env:"kraft",extra:new Set(),usd:false};
+
+function ops(el,obj,k,fn){ $(el).innerHTML = Object.entries(obj).map(([v,a])=>`<button class="op" data-v="${v}" aria-pressed="${k==="extra"?st.extra.has(v):st[k]===v}">${fn?fn(v,a):a[0]}</button>`).join("");
+  $(el).onclick = e => { const b=e.target.closest(".op"); if(!b) return; const v=b.dataset.v;
+    if(k==="extra") st.extra.has(v)?st.extra.delete(v):st.extra.add(v); else st[k]=v; pintar(); }; }
+
+function total(){ const f=FLORES[st.flor][1], t=TAM[st.tam]; let p = t[2] + f*t[1] + ENV[st.env][1];
+  st.extra.forEach(x=>p+=EXTRAS[x][1]); p += BARRIOS[$("#barrio").value]||0; return p; }
+const plata = p => st.usd ? "USD "+Math.ceil(p/CONFIG.usd) : "$ "+p.toLocaleString("es-UY");
+
+function flor(tipo,col,x,y,r){
+  const c=COLORES[col][1], dark = col==="blanco"?"#d8cfbf":"rgba(0,0,0,.18)";
+  if(tipo==="girasoles") return `<g transform="translate(${x} ${y})">${Array.from({length:12},(_,i)=>`<ellipse rx="${r*.38}" ry="${r*.95}" fill="${col==="amarillo"?"#f3c623":c}" transform="rotate(${i*30}) translate(0 ${-r*.7})"/>`).join("")}<circle r="${r*.55}" fill="#5b3a1a"/></g>`;
+  if(tipo==="margaritas") return `<g transform="translate(${x} ${y})">${Array.from({length:10},(_,i)=>`<ellipse rx="${r*.28}" ry="${r*.8}" fill="${col==="amarillo"?"#fff":c}" stroke="${dark}" transform="rotate(${i*36}) translate(0 ${-r*.62})"/>`).join("")}<circle r="${r*.38}" fill="#f3c623"/></g>`;
+  if(tipo==="tulipanes") return `<g transform="translate(${x} ${y})"><path d="M${-r*.8} ${-r*.2} Q${-r*.9} ${r} 0 ${r} Q${r*.9} ${r} ${r*.8} ${-r*.2} L${r*.4} ${r*.15} L0 ${-r*.6} L${-r*.4} ${r*.15}Z" fill="${c}" stroke="${dark}"/></g>`;
+  if(tipo==="liliums") return `<g transform="translate(${x} ${y})">${Array.from({length:6},(_,i)=>`<path d="M0 0 Q${r*.45} ${-r*.6} 0 ${-r*1.2} Q${-r*.45} ${-r*.6} 0 0Z" fill="${c}" stroke="${dark}" transform="rotate(${i*60})"/>`).join("")}<circle r="${r*.15}" fill="#b5651d"/></g>`;
+  return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}" stroke="${dark}"/><path d="M${-r*.5} 0 Q0 ${-r*.7} ${r*.5} 0 Q0 ${r*.5} ${-r*.5} 0" fill="none" stroke="${dark}" stroke-width="2"/><circle r="${r*.3}" fill="none" stroke="${dark}" stroke-width="2"/></g>`;
+}
+function ramoSVG(n,tipo,col,env,extras){
+  const pos=[]; let i=0; const filas = n<=6?[3,3]:n<=12?[3,4,5]:[4,5,6,5,4];
+  filas.forEach((cant,f)=>{ for(let k=0;k<cant;k++){ pos.push([150+(k-(cant-1)/2)*(n>12?34:42), 70+f*(n>12?24:32)]); i++; } });
+  const r = n>12?20:24, verde = extras.has("follaje")?`${Array.from({length:9},(_,k)=>`<ellipse cx="${80+k*18}" cy="${110+Math.sin(k)*30}" rx="10" ry="26" fill="#4f8a5b" transform="rotate(${(k-4)*14} ${80+k*18} 140)"/>`).join("")}`:"";
+  const tallos = Array.from({length:7},(_,k)=>`<line x1="${120+k*10}" y1="150" x2="${140+k*3}" y2="300" stroke="#4f8a5b" stroke-width="4"/>`).join("");
+  const envC = ENV[env][2];
+  const envoltorio = env==="caja" ? `<rect x="70" y="190" width="160" height="110" rx="10" fill="${envC}"/><rect x="70" y="190" width="160" height="16" fill="#21432f"/>`
+    : `<path d="M60 130 L150 310 L240 130 Q150 170 60 130Z" fill="${envC}" stroke="rgba(0,0,0,.12)"/>${env==="tela"?`<path d="M120 240 Q150 228 180 240 L172 262 Q150 252 128 262Z" fill="#d4607a"/>`:""}`;
+  const extra = (extras.has("globo")?`<line x1="250" y1="120" x2="225" y2="230" stroke="#999"/><ellipse cx="252" cy="80" rx="28" ry="34" fill="#d4607a"/>`:"")+(extras.has("bombones")?`<rect x="18" y="250" width="54" height="40" rx="6" fill="#5b3a1a"/><rect x="18" y="262" width="54" height="6" fill="#d4af37"/>`:"")+(extras.has("vino")?`<rect x="238" y="220" width="22" height="80" rx="6" fill="#4a0f1d"/><rect x="243" y="200" width="12" height="24" fill="#4a0f1d"/>`:"");
+  return tallos + verde + pos.map(([x,y])=>flor(tipo,col,x,y,r)).join("") + envoltorio + extra;
+}
+function pintar(){
+  ops("#oFlor",FLORES,"flor"); ops("#oColor",COLORES,"color",(v,a)=>`<span class="dot" style="background:${a[1]}"></span>${a[0]}`);
+  ops("#oTam",TAM,"tam"); ops("#oEnv",ENV,"env",(v,a)=>a[0]+(a[1]?` +$${a[1]}`:""));
+  ops("#oExtra",EXTRAS,"extra",(v,a)=>`${a[0]} +$${a[1]}`);
+  $("#ramo").innerHTML = ramoSVG(TAM[st.tam][1],st.flor,st.color,st.env,st.extra);
+  $("#precio").innerHTML = `${plata(total())}<small>precio de ejemplo${st.usd?` · cotización aprox. de ejemplo`:""}</small>`;
+  const m=$("#msj").value.trim(); $("#tarjeta").textContent = m ? "“"+m+"”" : "Tu mensaje en la tarjeta…";
+}
+const hoy=new Date(); const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("#dia").min=iso(hoy); $("#dia").value=iso(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1));
+$("#barrio").innerHTML = Object.entries(BARRIOS).map(([b,c])=>`<option value="${b}">${b}${c?` (+$${c} envío, de ejemplo)`:""}</option>`).join("");
+$("#barrio").onchange=pintar; $("#msj").oninput=()=>{ const m=$("#msj").value.trim(); $("#tarjeta").textContent = m ? "“"+m+"”" : "Tu mensaje en la tarjeta…"; };
+function moneda(u){ st.usd=u; $("#mUy").setAttribute("aria-pressed",!u); $("#mUs").setAttribute("aria-pressed",u); pintar(); }
+$("#mUy").onclick=()=>moneda(false); $("#mUs").onclick=()=>moneda(true);
+
+$("#pedir").onclick=()=>{
+  const d=$("#dia").value; if(!d){ alert("Elegí el día de entrega."); return; }
+  const [a,mm,dd]=d.split("-"), ex=[...st.extra].map(x=>EXTRAS[x][0]).join(", ");
+  wa(`¡Hola Mathías Flores! Quiero encargar este ramo:\n• ${FLORES[st.flor][0]} ${COLORES[st.color][0].toLowerCase()}, ${TAM[st.tam][0].toLowerCase()}\n• Envoltorio: ${ENV[st.env][0]}${ex?`\n• Extras: ${ex}`:""}\n• Entrega: ${dd}/${mm} ${$("#franja").value}, en ${$("#barrio").value}${$("#msj").value.trim()?`\n• Tarjeta: "${$("#msj").value.trim()}"`:""}\n\nPrecio que vi en la web: ${plata(total())}. ¿Lo pueden confirmar?`);
+};
+
+const OCAS=[["Cumpleaños","Colores alegres: girasoles o margaritas con globo.",{flor:"girasoles",color:"amarillo",tam:"mediano",env:"tela",extra:["globo"]}],
+ ["Aniversario","El clásico que no falla: rosas rojas en caja.",{flor:"rosas",color:"rojo",tam:"grande",env:"caja",extra:["bombones"]}],
+ ["Para pedir perdón","Tulipanes rosa y una buena tarjeta.",{flor:"tulipanes",color:"rosa",tam:"mediano",env:"tela",extra:[]}],
+ ["Condolencias","Liliums blancos, sobrios y elegantes.",{flor:"liliums",color:"blanco",tam:"grande",env:"kraft",extra:["follaje"]}],
+ ["Porque sí","Un ramito chico de margaritas lila.",{flor:"margaritas",color:"lila",tam:"chico",env:"kraft",extra:[]}]];
+$("#ocas").innerHTML = OCAS.map(([t,d],i)=>`<div class="oca"><b>${t}</b><p>${d}</p><button data-i="${i}">Cargar este ramo →</button></div>`).join("");
+$("#ocas").onclick=e=>{ const b=e.target.closest("button[data-i]"); if(!b) return; const o=OCAS[+b.dataset.i][2];
+  Object.assign(st,{flor:o.flor,color:o.color,tam:o.tam,env:o.env,extra:new Set(o.extra)}); pintar(); $("#arma").scrollIntoView({behavior:"smooth"}); };
+
+$("#heroSvg").innerHTML = `<g transform="translate(0 -10)">${ramoSVG(12,"rosas","rosa","tela",new Set(["follaje"]))}</g>`;
+pintar();
+}
+</script>
+</body>
+</html>
