@@ -8,7 +8,8 @@
      y "Avisame cuando vuelva" (T4)
    Los datos salen de la planilla de Google (ver datos.js y config.js).
    ========================================================= */
-let CFG = { marca: AJUSTES.marca, moneda: AJUSTES.moneda, promo: AJUSTES.promo, pocasUnidades: 2 };
+// Arranca con el contacto de respaldo (demo.js); si la planilla trae datos, los pisa
+let CFG = { marca: AJUSTES.marca, moneda: AJUSTES.moneda, promo: AJUSTES.promo, pocasUnidades: 2, whatsapp: TIENDA_DEMO.config.whatsapp, instagram: TIENDA_DEMO.config.instagram, email: TIENDA_DEMO.config.email };
 let TALLES = [];
 let PRODUCTOS = [];
 
