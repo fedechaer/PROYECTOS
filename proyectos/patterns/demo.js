@@ -6,9 +6,9 @@
 const TIENDA_DEMO = {
   "config": {
     "marca": "PATTERNS",
-    "whatsapp": "",
+    "whatsapp": "59899075625",
     "instagram": "patterns.uy",
-    "email": "",
+    "email": "hola.patterns@gmail.com",
     "moneda": "$",
     "pocasUnidades": 2,
     "promo": ["Envíos a todo Uruguay", "Nueva colección disponible", "Cambios de talle sin costo", "Hecho en Uruguay"]
