@@ -38,16 +38,11 @@ const CANAL = {
 };
 
 function prepararLinks(){
+  // Los links ya vienen fijos en el HTML; si la planilla trae otros datos, se actualizan
   $$("[data-canal]").forEach(a => {
     const c = CANAL[a.dataset.canal];
-    if (c.ok()) {
-      const saludo = `¡Hola ${CFG.marca}! 👋`;
-      a.href = a.dataset.canal === "whatsapp" ? c.url(saludo) : c.url();
-      if (a.dataset.canal !== "email") { a.target = "_blank"; a.rel = "noopener"; }
-    } else {
-      a.href = "#";
-      a.onclick = e => { e.preventDefault(); toast(`Demo: falta cargar ${c.nombre} en la planilla (pestaña Contacto)`); };
-    }
+    if (!c.ok()) return;
+    a.href = a.dataset.canal === "whatsapp" ? c.url(`¡Hola ${CFG.marca}! 👋`) : c.url();
   });
   if (CFG.whatsapp) {
     const loc = CFG.whatsapp.startsWith("598") ? "0" + CFG.whatsapp.slice(3) : "+" + CFG.whatsapp;
