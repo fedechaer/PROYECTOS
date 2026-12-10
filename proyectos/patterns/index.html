@@ -24,7 +24,7 @@
   </ul>
   <div class="nav-r">
     <button class="fav-btn" id="openFav" aria-label="Ver mis favoritas">♡ <span class="n" id="favN">0</span></button>
-    <button class="cart-btn" id="openCart" aria-label="Abrir carrito">🛒 <span class="n" id="cartN">0</span></button>
+    <button class="cart-btn" id="openCart" aria-label="Ver mi pedido">🛒 <span class="txt">Mi pedido</span> <span class="n" id="cartN">0</span></button>
   </div>
 </nav></header>
 
@@ -117,7 +117,7 @@
   <!-- FAQ -->
   <section id="faq" style="padding-top:0"><div class="wrap">
     <div class="head"><h2>Preguntas frecuentes</h2></div>
-    <details><summary>¿Cómo compro?</summary><p>Elegí tu remera, el color y el talle, y agregala al carrito. Después mandanos el pedido por WhatsApp, Instagram o correo, y coordinamos el pago y la entrega.</p></details>
+    <details><summary>¿Cómo compro?</summary><p>Elegí tu remera, el color y el talle, y agregala a tu pedido. Cuando termines, mandanos el pedido armado por WhatsApp, Instagram o correo, y coordinamos el pago y la entrega.</p></details>
     <details><summary>¿El stock está actualizado?</summary><p>Sí, la web muestra lo que tenemos. Si un talle aparece tachado es porque se agotó: tocalo y pedí que te avisemos cuando vuelva.</p></details>
     <details><summary>¿Hacen envíos al interior?</summary><p>Sí, enviamos a todo Uruguay por [agencia]. El costo corre por cuenta del comprador [a confirmar].</p></details>
     <details><summary>¿Puedo cambiar el talle?</summary><p>Sí, siempre que la remera esté sin uso y con su etiqueta, dentro de los [X] días.</p></details>
@@ -164,7 +164,7 @@
     <div class="opt"><label>Talle · <button type="button" class="calc-link" id="mCalcBtn">📏 ¿Qué talle soy?</button></label><div class="sizes" id="mSizes"></div></div>
     <div id="mCalcSlot"></div>
     <div class="stock-msg" id="mStock"></div>
-    <button class="btn" id="mAdd">Agregar al carrito</button>
+    <button class="btn" id="mAdd">Agregar a mi pedido</button>
     <div class="notify" id="mNotify" style="display:none">
       <b>🔔 ¿Te avisamos cuando vuelva?</b>
       <p id="nTxt"></p>
@@ -176,8 +176,8 @@
 
 <!-- Carrito -->
 <div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer" aria-label="Carrito">
-  <div class="dh"><h3>Tu carrito</h3><button class="close" id="cClose" style="position:static" aria-label="Cerrar">✕</button></div>
+<aside class="drawer" id="drawer" aria-label="Tu pedido">
+  <div class="dh"><h3>Tu pedido</h3><button class="close" id="cClose" style="position:static" aria-label="Cerrar">✕</button></div>
   <div class="lines" id="lines"></div>
   <div class="foot" id="cFoot">
     <div class="total"><span>Total</span><span id="cTotal">$ 0</span></div>
@@ -189,6 +189,7 @@
         <option>Retiro</option>
       </select>
     </div>
+    <textarea id="cNota" rows="2" placeholder="Comentario (opcional): dirección, horario, si es regalo…"></textarea>
     <div class="send">
       <button class="btn wa" data-send="whatsapp">💬 Pedir por WhatsApp</button>
       <button class="btn ig" data-send="instagram">📸 Instagram</button>

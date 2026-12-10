@@ -265,8 +265,48 @@ body{padding-bottom:52px}
 }
 @media(max-width:520px){
   .cart-btn,.fav-btn{padding:8px 12px}
+  .cart-btn .txt{display:none}
   .logo-svg{height:22px}
   .band .wrap{grid-template-columns:1fr}
   .stats{gap:20px}
   th,td{padding:10px 6px;font-size:.9rem}
 }
+
+/* Colección en grande: cada tarjeta elige color, talle y vista */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px}
+.prod.show{cursor:default}
+.prod.show:hover{transform:none;box-shadow:0 14px 30px rgba(0,0,0,.06)}
+.prod.show .img{aspect-ratio:4/5}
+.prod.show .heart{top:12px;bottom:auto;right:12px}
+.prod.show .zoom{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:1.1rem;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.vista{position:absolute;left:12px;bottom:12px;display:flex;background:#fff;border-radius:99px;padding:4px;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.vista button{border:0;background:none;border-radius:99px;padding:7px 14px;font-weight:600;font-size:.85rem;color:var(--muted)}
+.vista button.on{background:var(--ink);color:#fff}
+.prod.show .body{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 20px 22px}
+.prod.show .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prod.show h3{font-family:Unbounded,sans-serif;font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.prod.show .price{font-size:1.15rem}
+.prod.show .desc{color:var(--muted);font-size:.93rem}
+.lbl{font-size:.85rem;font-weight:600;color:var(--muted);margin-top:4px}
+.lbl b{color:var(--ink)}
+.lbl a{color:var(--a2);margin-left:6px;font-weight:600}
+.lbl small{font-weight:500;margin-left:4px}
+.cols,.szs{display:flex;flex-wrap:wrap;gap:8px}
+.cols button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px 7px 8px;font-weight:600;font-size:.9rem}
+.cols button i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.cols button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cols button.x{opacity:.5;text-decoration:line-through}
+.szs button{min-width:48px;height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-weight:700}
+.szs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.szs button:disabled{color:#bbb;text-decoration:line-through;background:var(--bg);cursor:not-allowed}
+.szs.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{min-height:1.3em;font-size:.88rem;font-weight:600}
+.st{color:var(--muted)}
+.st.ok{color:var(--a4)}
+.st.low{color:#b8860b}
+.st.no{color:var(--a1)}
+.prod.show .add{width:100%;margin-top:2px}
+.prod.show .add:disabled{background:#bbb;cursor:not-allowed}
+.inped{border:0;background:none;color:var(--a2);font-weight:600;font-size:.9rem;padding:2px;align-self:center}
+.drawer textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);resize:vertical;min-height:44px}

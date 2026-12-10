@@ -62,6 +62,60 @@ function renderFilters(){
   $$("#filters .chip").forEach(b => b.onclick = () => { filtro = b.dataset.c; renderFilters(); renderGrid(); });
 }
 
+// Elección de cada tarjeta (color, talle y vista frente/espalda); sobrevive a los re-render
+const sel = {};
+const selDe = p => {
+  if (!sel[p.id]) sel[p.id] = { ci: Math.max(0, p.colores.findIndex((_, i) => stockColor(p, i) > 0)), size: null, v: 0 };
+  const s = sel[p.id];
+  if (s.size && disponible(p, s.ci, s.size) <= 0) s.size = null;
+  if (!s.size && talleSugerido && disponible(p, s.ci, talleSugerido) > 0) s.size = talleSugerido;
+  return s;
+};
+
+function fotoCard(p, s){
+  const c = p.colores[s.ci], fotos = fotosDe(c);
+  if (!fotos.length) return productImage(p, s.ci);
+  const src = fotos[Math.min(s.v, fotos.length - 1)];
+  return `<img src="${src}" alt="Remera ${p.nombre} ${c.nombre}, ${s.v ? "espalda" : "frente"}" loading="lazy" onerror="this.outerHTML=teeSVG('${p.patron}','${c.tee}','${c.tinta}')">`;
+}
+
+function msgStock(p, s){
+  if (stockColor(p, s.ci) === 0) return `<span class="st no">Este color está agotado</span>`;
+  if (!s.size) return `<span class="st">Elegí tu talle</span>`;
+  const d = disponible(p, s.ci, s.size);
+  if (d <= 0) return `<span class="st no">Ya tenés todas las de ese talle en tu pedido</span>`;
+  if (d <= CFG.pocasUnidades) return `<span class="st low">¡Quedan ${d}!</span>`;
+  return `<span class="st ok">Hay stock ✓</span>`;
+}
+
+function cardHTML(p){
+  const s = selDe(p), out = stockTotal(p) === 0, c = p.colores[s.ci];
+  const nFotos = fotosDe(c).length;
+  const tag = out ? `<span class="tag out">Agotada</span>` : p.tag ? `<span class="tag ${p.tag === "Nuevo" ? "new" : ""}">${p.tag}</span>` : "";
+  const enPedido = cart.filter(l => l.id === p.id).reduce((a, l) => a + l.q, 0);
+  return `<article class="prod show ${out ? "out" : ""}" data-id="${p.id}">
+    <div class="img">${fotoCard(p, s)}${tag}
+      <button type="button" class="heart ${esFav(p.id) ? "on" : ""}" data-fav="${p.id}" aria-pressed="${esFav(p.id)}" aria-label="${esFav(p.id) ? "Quitar de" : "Guardar en"} favoritas">${esFav(p.id) ? "♥" : "♡"}</button>
+      ${nFotos > 1 ? `<div class="vista" role="group" aria-label="Vista"><button type="button" data-v="0" class="${s.v === 0 ? "on" : ""}">Frente</button><button type="button" data-v="1" class="${s.v === 1 ? "on" : ""}">Espalda</button></div>` : ""}
+      <button type="button" class="zoom" data-zoom aria-label="Ver en grande">⤢</button>
+    </div>
+    <div class="body">
+      <div class="top"><h3>${p.nombre}</h3><div class="price">${fmt(p.precio)}</div></div>
+      ${p.desc ? `<p class="desc">${p.desc}</p>` : ""}
+      <div class="lbl">Color: <b>${c.nombre}</b></div>
+      <div class="cols">${p.colores.map((col, i) => `<button type="button" data-ci="${i}" class="${i === s.ci ? "on" : ""} ${stockColor(p, i) === 0 ? "x" : ""}" aria-pressed="${i === s.ci}"><i style="background:${col.tee}"></i>${col.nombre}</button>`).join("")}</div>
+      <div class="lbl">Talle ${talleSugerido ? `<small>(sugerido: ${talleSugerido})</small>` : `<a href="#talles">¿Cuál es el mío?</a>`}</div>
+      <div class="szs">${TALLES.map(t => {
+        const ok = disponible(p, s.ci, t) > 0;
+        return `<button type="button" data-t="${t}" class="${t === s.size ? "on" : ""}" ${ok ? "" : `disabled title="Sin stock"`} aria-pressed="${t === s.size}">${t}</button>`;
+      }).join("")}</div>
+      <div class="msg">${msgStock(p, s)}</div>
+      <button type="button" class="btn add" data-add ${out || stockColor(p, s.ci) === 0 ? "disabled" : ""}>${out ? "Agotada" : "Agregar a mi pedido"}</button>
+      ${enPedido ? `<button type="button" class="inped" data-ver>En tu pedido: ${enPedido} · ver pedido →</button>` : ""}
+    </div>
+  </article>`;
+}
+
 function renderGrid(){
   const solo = $("#soloStock").checked;
   const list = PRODUCTOS
@@ -75,35 +129,32 @@ function renderGrid(){
       : `<p class="none">No hay remeras para mostrar con este filtro.</p>`;
     return;
   }
-  $("#grid").innerHTML = list.map(p => {
-    const out = stockTotal(p) === 0;
-    const ci = Math.max(0, p.colores.findIndex((_, i) => stockColor(p, i) > 0));
-    const tag = out ? `<span class="tag out">Agotada</span>` : p.tag ? `<span class="tag ${p.tag === "Nuevo" ? "new" : ""}">${p.tag}</span>` : "";
-    const low = !out && pocas(p) ? `<span class="tag low">¡Últimas!</span>` : "";
-    return `<article class="prod ${out ? "out" : ""}" data-id="${p.id}" tabindex="0">
-      <div class="img">${productImage(p, ci)}${tag}${low}
-        <button type="button" class="heart ${esFav(p.id) ? "on" : ""}" data-fav="${p.id}" aria-pressed="${esFav(p.id)}" aria-label="${esFav(p.id) ? "Quitar de" : "Guardar en"} favoritas">${esFav(p.id) ? "♥" : "♡"}</button></div>
-      <div class="body">
-        <div><h3>${p.nombre}</h3><small>${p.cat}</small>
-          <div class="dots">${p.colores.map(c => `<i style="background:${c.tee}" title="${c.nombre}"></i>`).join("")}</div></div>
-        <div class="price">${fmt(p.precio)}</div>
-      </div>
-    </article>`;
-  }).join("");
-  $$("#grid .heart").forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); });
+  $("#grid").innerHTML = list.map(cardHTML).join("");
   $$("#grid .prod").forEach(el => {
-    el.onclick = () => openModal(el.dataset.id);
-    el.onkeydown = e => { if (e.key === "Enter") openModal(el.dataset.id); };
+    const p = findP(el.dataset.id), s = selDe(p);
+    const q = x => el.querySelector(x), qq = x => [...el.querySelectorAll(x)];
+    q(".heart").onclick = () => toggleFav(p.id);
+    q("[data-zoom]").onclick = () => openModal(p.id, s);
+    qq("[data-v]").forEach(b => b.onclick = () => { s.v = +b.dataset.v; renderGrid(); });
+    qq("[data-ci]").forEach(b => b.onclick = () => { s.ci = +b.dataset.ci; renderGrid(); });
+    qq("[data-t]").forEach(b => b.onclick = () => { s.size = s.size === b.dataset.t ? null : b.dataset.t; renderGrid(); });
+    const ver = q("[data-ver]"); if (ver) ver.onclick = openCart;
+    q("[data-add]").onclick = () => {
+      if (!s.size) { toast("Elegí un talle primero 👕"); const z = q(".szs"); z.classList.add("shake"); setTimeout(() => z.classList.remove("shake"), 500); return; }
+      if (disponible(p, s.ci, s.size) <= 0) { toast("No hay más stock de ese talle"); return; }
+      addToCart(p, s.ci, s.size);
+      toast(`Agregada a tu pedido: ${p.nombre} ${p.colores[s.ci].nombre}, talle ${s.size} ✓`);
+    };
   });
 }
 
 /* ---------------- Ficha de producto ---------------- */
 let cur = null, curColor = 0, curSize = null;
 
-function openModal(id){
+function openModal(id, pre){
   cur = findP(id);
-  curColor = Math.max(0, cur.colores.findIndex((_, i) => stockColor(cur, i) > 0));
-  curSize = talleSugerido && stockDe(cur, curColor, talleSugerido) > 0 ? talleSugerido : null;   // T3: preselecciona su talle
+  curColor = pre ? pre.ci : Math.max(0, cur.colores.findIndex((_, i) => stockColor(cur, i) > 0));
+  curSize = pre && pre.size ? pre.size : talleSugerido && stockDe(cur, curColor, talleSugerido) > 0 ? talleSugerido : null;   // T3: preselecciona su talle
   galKey = "";
   $("#mName").textContent = cur.nombre;
   $("#mPrice").textContent = fmt(cur.precio);
@@ -138,7 +189,7 @@ function drawModal(){
   // Mensaje de stock y estado del botón
   const msg = $("#mStock"), add = $("#mAdd");
   msg.className = "stock-msg";
-  add.disabled = false; add.textContent = "Agregar al carrito"; add.style.display = "";
+  add.disabled = false; add.textContent = "Agregar a mi pedido"; add.style.display = "";
   $("#mNotify").style.display = "none";
   if (stockTotal(cur) === 0) {
     msg.classList.add("out"); msg.textContent = "Este modelo está agotado por ahora.";
@@ -153,7 +204,7 @@ function drawModal(){
     add.style.display = "none"; mostrarAviso();
   } else {
     const d = disponible(cur, curColor, curSize);
-    if (d <= 0) { msg.classList.add("out"); msg.textContent = "Ya tenés en el carrito todas las unidades disponibles."; add.disabled = true; }
+    if (d <= 0) { msg.classList.add("out"); msg.textContent = "Ya tenés en tu pedido todas las unidades disponibles."; add.disabled = true; }
     else if (d <= CFG.pocasUnidades) { msg.classList.add("low"); msg.textContent = `¡Quedan solo ${d}!`; }
     else { msg.classList.add("ok"); msg.textContent = "✓ En stock" + (curSize === talleSugerido ? " · tu talle sugerido" : ""); }
   }
@@ -175,7 +226,7 @@ $("#mAdd").onclick = () => {
   if (disponible(cur, curColor, curSize) <= 0) return;
   addToCart(cur, curColor, curSize);
   closeModal();
-  toast("Agregado al carrito ✓");
+  toast("Agregada a tu pedido ✓");
 };
 
 /* ---------------- T2 · Galería con zoom ---------------- */
@@ -348,7 +399,7 @@ function ajustarCarrito(){
     if (l.q > max) { l.q = max; cambio = true; }
     return l.q > 0;
   });
-  if (cambio) { save(); setTimeout(() => toast("Ajustamos tu carrito según el stock disponible"), 600); }
+  if (cambio) { save(); setTimeout(() => toast("Ajustamos tu pedido según el stock disponible"), 600); }
 }
 
 function addToCart(p, ci, size){
@@ -362,7 +413,7 @@ const total = () => cart.reduce((a, l) => a + (findP(l.id)?.precio || 0) * l.q, 
 function renderCart(){
   $("#cartN").textContent = cart.reduce((a, l) => a + l.q, 0);
   $("#cFoot").style.display = cart.length ? "" : "none";
-  if (!cart.length) { $("#lines").innerHTML = `<div class="empty">Tu carrito está vacío.<br>¡Elegí tu patrón! 👕</div>`; return; }
+  if (!cart.length) { $("#lines").innerHTML = `<div class="empty">Tu pedido está vacío.<br>Elegí remera, color y talle en la colección 👕</div>`; return; }
   $("#lines").innerHTML = cart.map((l, i) => {
     const p = findP(l.id);
     const lleno = disponible(p, l.ci, l.size) <= 0;
@@ -390,11 +441,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal
 /* ---------------- Enviar pedido ---------------- */
 function mensajePedido(){
   const nombre = $("#cName").value.trim();
+  const nota = $("#cNota").value.trim();
   const lineas = cart.map(l => {
     const p = findP(l.id);
     return `• ${l.q} x ${p.nombre} (${p.colores[l.ci].nombre}, talle ${l.size}) — ${fmt(p.precio * l.q)}`;
   });
-  return `¡Hola ${CFG.marca}! 👋 Quiero hacer este pedido:\n\n${lineas.join("\n")}\n\nTotal: ${fmt(total())}\nEntrega: ${$("#cShip").value}\nNombre: ${nombre}`;
+  return `¡Hola ${CFG.marca}! 👋 Quiero hacer este pedido:\n\n${lineas.join("\n")}\n\nTotal: ${fmt(total())}\nEntrega: ${$("#cShip").value}\nNombre: ${nombre}${nota ? "\nComentario: " + nota : ""}`;
 }
 
 async function copiar(txt){
