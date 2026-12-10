@@ -14,7 +14,7 @@ Los datos de prospectos y clientes viven **solo en la planilla**, nunca en este 
 ## Próximas etapas
 
 - **Ventas y cierre** + **Marketing y Comercial** (estrategia, rubros, precios, contenido): cuando haya respuestas.
-- **Prospección** + **Desarrollo y diseño**: solo si hay menos de 5 demos sin contactar.
+- **Prospección** (activo, lunes y jueves 17:12): arma 2 o 3 demos nuevas de negocios reales por turno, las sube al repo y deja el mensaje listo.
 - **Clientes y postventa** (web real, contador de consultas, informe mensual): con el primer cliente.
 
 ## Reglas para todos
