@@ -295,7 +295,7 @@ function renderShare(){
   $("#shareBtn").onclick = async () => {
     const txt = `Mi lista de ${CFG.marca} ♥\n\n${lista.map(p => `• ${p.nombre} — ${fmt(p.precio)}`).join("\n")}\n\nMirala acá: ${location.href.split("#")[0]}`;
     if (navigator.share) { try { await navigator.share({ title: `Mi lista de ${CFG.marca}`, text: txt }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    location.href = "https://wa.me/?text=" + encodeURIComponent(txt);
   };
 }
 $("#openFav").onclick = () => {
@@ -456,13 +456,14 @@ async function copiar(txt){
 async function abrirCanal(canal, msg){
   const c = CANAL[canal];
   if (!c.ok()) { alert(`Demo: acá se abriría ${c.nombre} con este mensaje:\n\n${msg}\n\n(Falta cargar ${canal} en la planilla, pestaña Contacto)`); return; }
-  if (canal === "whatsapp") window.open(c.url(msg), "_blank");
+  // Misma pestaña: así no lo frena el bloqueador de ventanas (Instagram, Safari) y en el celu abre la app
+  if (canal === "whatsapp") { location.href = c.url(msg); return; }
   if (canal === "email") location.href = c.url(msg, "Pedido " + CFG.marca);
   if (canal === "instagram") {
     // Instagram no permite precargar el texto: lo copiamos y abrimos el chat
     const ok = await copiar(msg);
     toast(ok ? "Pedido copiado ✓ Pegalo en el chat de Instagram" : "Abrí el chat y contanos tu pedido");
-    setTimeout(() => window.open(c.dm(), "_blank"), 900);
+    setTimeout(() => { location.href = c.dm(); }, 900);
   }
 }
 
