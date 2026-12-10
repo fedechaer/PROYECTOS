@@ -120,8 +120,13 @@ async function cargarTienda(){
     leerHoja(FUENTE.gidContacto).catch(() => null)
   ]);
   const { talles, productos } = armarProductos(prod);
+  // Si la pestaña Contacto no está publicada o viene vacía, usamos los datos de respaldo (demo.js)
+  const contacto = armarContacto(cont), resp = TIENDA_DEMO.config;
+  if (!cont) console.warn("PATTERNS: no pude leer la pestaña Contacto; uso los datos de respaldo");
+  for (const k of ["whatsapp", "instagram", "email"]) if (!contacto[k]) contacto[k] = resp[k];
+  if (contacto.pocasUnidades === undefined) contacto.pocasUnidades = resp.pocasUnidades;
   return {
-    config: { marca: AJUSTES.marca, moneda: AJUSTES.moneda, promo: AJUSTES.promo, ...armarContacto(cont) },
+    config: { marca: AJUSTES.marca, moneda: AJUSTES.moneda, promo: AJUSTES.promo, ...contacto },
     talles, productos
   };
 }
