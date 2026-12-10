@@ -37,6 +37,22 @@ const CANAL = {
   email:    { ok: () => !!CFG.email, url: (msg = "", asunto = "Consulta PATTERNS") => `mailto:${CFG.email}?subject=${encodeURIComponent(asunto)}${msg ? "&body=" + encodeURIComponent(msg) : ""}`, nombre: "correo" }
 };
 
+/* WhatsApp directo: en el celu abre la app en el chat de la marca; en la compu, WhatsApp Web.
+   Si la app no abre (no instalada, navegador que no deja), cae al link web oficial. */
+const esCelu = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+function abrirWhatsApp(msg = `¡Hola ${CFG.marca}! 👋`, numero = CFG.whatsapp){
+  const q = (numero ? `phone=${numero}&` : "") + `text=${encodeURIComponent(msg)}`;
+  const web = `https://api.whatsapp.com/send?${q}`;
+  if (esCelu()) {
+    location.href = `whatsapp://send?${q}`;
+    const t = setTimeout(() => { if (!document.hidden) location.href = web; }, 1500);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(t); }, { once: true });
+  } else {
+    const w = window.open(`https://web.whatsapp.com/send?${q}`, "_blank");
+    if (w) w.opener = null; else location.href = web;   // si el navegador bloquea la pestaña nueva, va en la misma
+  }
+}
+
 function prepararLinks(){
   // Los links ya vienen fijos en el HTML; si la planilla trae otros datos, se actualizan
   $$("[data-canal]").forEach(a => {
@@ -44,6 +60,7 @@ function prepararLinks(){
     if (!c.ok()) return;
     a.href = a.dataset.canal === "whatsapp" ? c.url(`¡Hola ${CFG.marca}! 👋`) : c.url();
   });
+  $$('[data-canal="whatsapp"]').forEach(a => a.onclick = e => { e.preventDefault(); abrirWhatsApp(); });
   if (CFG.whatsapp) {
     const loc = CFG.whatsapp.startsWith("598") ? "0" + CFG.whatsapp.slice(3) : "+" + CFG.whatsapp;
     $("#waTxt").textContent = (loc.length === 9 ? loc.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : loc) + " →";
@@ -295,7 +312,7 @@ function renderShare(){
   $("#shareBtn").onclick = async () => {
     const txt = `Mi lista de ${CFG.marca} ♥\n\n${lista.map(p => `• ${p.nombre} — ${fmt(p.precio)}`).join("\n")}\n\nMirala acá: ${location.href.split("#")[0]}`;
     if (navigator.share) { try { await navigator.share({ title: `Mi lista de ${CFG.marca}`, text: txt }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    location.href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    abrirWhatsApp(txt, "");
   };
 }
 $("#openFav").onclick = () => {
@@ -457,7 +474,7 @@ async function abrirCanal(canal, msg){
   const c = CANAL[canal];
   if (!c.ok()) { alert(`Demo: acá se abriría ${c.nombre} con este mensaje:\n\n${msg}\n\n(Falta cargar ${canal} en la planilla, pestaña Contacto)`); return; }
   // Misma pestaña: así no lo frena el bloqueador de ventanas (Instagram, Safari) y en el celu abre la app
-  if (canal === "whatsapp") { location.href = c.url(msg); return; }
+  if (canal === "whatsapp") { abrirWhatsApp(msg); return; }
   if (canal === "email") location.href = c.url(msg, "Pedido " + CFG.marca);
   if (canal === "instagram") {
     // Instagram no permite precargar el texto: lo copiamos y abrimos el chat
