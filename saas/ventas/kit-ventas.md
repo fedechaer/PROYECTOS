@@ -12,6 +12,20 @@ Lo usan Federico y el agente `vendedor`. Se actualiza después de cada conversac
 - "El remito firmado vuelve en papel, se pierde, y cuando hay un reclamo no tengo con qué probarlo."
 - "Armo el reparto en un WhatsApp y a la tarde no sé qué quedó pendiente."
 
+## Segmento B (el que validamos primero, desde dic-2026)
+Servicio técnico en la calle: control de plagas, aire acondicionado, ascensores y alarmas.
+- **Propuesta:** "Cada visita queda registrada con firma, fotos y hora, y el cliente recibe la constancia
+  al momento."
+- **Ganchos por rubro** (sacados de fuentes públicas, ver `prospectos.csv`):
+  - Plagas: habilitaciones del MSP y las intendencias, constancia de servicio para el cliente.
+  - Aire: garantía de las reparaciones y contratos de mantenimiento con empresas.
+  - Ascensores: mantenimiento periódico obligatorio e informe anual a la Intendencia por cada ascensor.
+  - Alarmas: instalaciones y services con firma del cliente.
+- **Lo que ya muestra la demo:** lista de visitas del técnico, cierre con firma, fotos y GPS sin señal,
+  y comprobante por WhatsApp. En la demo, "entrega" se dice "visita".
+- **Lo que falta para B** (se programa si las charlas lo confirman): lista de tareas por tipo de servicio,
+  historial por equipo o por ascensor, y visitas que se repiten todos los meses.
+
 ## Propuesta de valor (una línea)
 **Sabés qué se entregó, a qué hora y con firma, sin llamar a nadie.**
 
