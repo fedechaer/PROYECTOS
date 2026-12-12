@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carabele · Pastelería 100% sin TACC en Carrasco</title>
+<meta name="description" content="Carabele, pastelería 100% sin TACC en Carrasco. Armá tu torta, elegí la fecha de retiro y encargala por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--crema:#fff7f0;--rosa:#f2b8c6;--rosa-d:#c9567a;--cacao:#4a2c2a;--gris:#7a6a66;--linea:#f0dfd6;--blanco:#fffdfb;--verde:#3f8f6b;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:"Nunito Sans",system-ui,sans-serif;background:var(--blanco);color:var(--cacao);line-height:1.6;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.02;font-weight:800}
+  h2{font-size:clamp(2.1rem,5.5vw,3.3rem)}
+  h2 em,h1 em{font-style:italic;font-weight:500;color:var(--rosa-d)}
+  .kick{font-weight:800;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rosa-d)}
+  .lead{color:var(--gris);max-width:620px;margin-top:10px}
+  section{padding:70px 0}
+  nav{position:sticky;top:0;z-index:30;background:rgba(255,253,251,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px;gap:12px}
+  .logo{font-family:Fraunces,serif;font-weight:800;font-size:1.5rem;letter-spacing:-.01em;color:var(--cacao);text-decoration:none}
+  .logo span{color:var(--rosa-d)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 24px;font-weight:800;text-decoration:none;background:var(--cacao);color:#fff}
+  .btn.wa{background:var(--wa)}
+  .btn.out{background:transparent;color:var(--cacao);border:2px solid var(--cacao)}
+  nav .btn{padding:10px 16px;font-size:.9rem}
+  .hero{background:var(--crema);padding:56px 0 70px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  h1{font-size:clamp(2.6rem,7vw,4.6rem)}
+  .sello{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--verde);color:var(--verde);border-radius:99px;padding:6px 14px;font-weight:800;font-size:.85rem;margin-bottom:18px}
+  .hero p{color:var(--gris);font-size:1.1rem;margin:16px 0 26px;max-width:520px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .hero svg{width:100%;height:auto;max-height:420px}
+  /* Armado */
+  .armar{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px;align-items:start}
+  .vista{background:var(--crema);border-radius:24px;padding:20px;position:sticky;top:80px}
+  .vista svg{width:100%;height:auto;display:block}
+  .vista .res{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .vista .res b{font-family:Fraunces,serif;font-size:2rem}
+  .vista small{color:var(--gris)}
+  .paso{margin-bottom:22px}
+  .paso h3{font-family:"Nunito Sans",sans-serif;font-size:1rem;font-weight:800;margin-bottom:10px}
+  .ops{display:flex;flex-wrap:wrap;gap:8px}
+  .op{border:2px solid var(--linea);background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;text-align:left;display:flex;align-items:center;gap:8px}
+  .op i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+  .op small{display:block;font-weight:600;color:var(--gris);font-size:.8rem}
+  .op[aria-pressed=true]{border-color:var(--rosa-d);background:#fff1f5}
+  label.f{display:block;font-weight:800;font-size:.9rem;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:12px;border:2px solid var(--linea);border-radius:12px;background:#fff}
+  .aviso{font-size:.88rem;font-weight:700;margin-top:6px}
+  .aviso.no{color:var(--rosa-d)}.aviso.ok{color:var(--verde)}
+  /* Catálogo */
+  .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;margin-top:30px}
+  .card{background:#fff;border:1px solid var(--linea);border-radius:20px;overflow:hidden}
+  .card .ph{aspect-ratio:4/3;display:grid;place-items:center}
+  .card .ph svg{width:70%;height:auto}
+  .card .tx{padding:14px 16px 18px}
+  .card h3{font-size:1.25rem}
+  .card p{color:var(--gris);font-size:.92rem}
+  .card .pr{font-weight:800;margin-top:6px}
+  /* Garantía */
+  .gar{background:var(--cacao);color:#fff}
+  .gar .kick{color:var(--rosa)}
+  .gar h2 em{color:var(--rosa)}
+  .gar .lead{color:#d8c8c4}
+  .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:28px}
+  .gl div{border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px}
+  .gl b{display:block;font-size:1.05rem;margin-bottom:4px}
+  .gl p{color:#d8c8c4;font-size:.93rem}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:26px;counter-reset:p}
+  .pasos div{background:var(--crema);border-radius:18px;padding:18px}
+  .pasos div::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rosa-d);color:#fff;font-weight:800;margin-bottom:8px}
+  footer{background:var(--crema);padding:34px 0;color:var(--gris);font-size:.93rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--rosa-d);font-weight:700}
+  .nota{font-size:.82rem;color:var(--gris);margin-top:14px}
+  @media(max-width:860px){.hero .wrap,.armar{grid-template-columns:1fr}.vista{position:static}.hero svg{max-height:300px}}
+  @media(max-width:420px){nav .btn{display:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#">Carabele<span>.</span></a>
+  <a class="btn wa" href="#armar">Encargar torta</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="sello">✓ Pastelería 100% sin TACC</span>
+    <h1>Tortas ricas, <em>sin gluten</em> y sin miedo.</h1>
+    <p>Pastelería sin TACC en Carrasco. Armá tu torta acá, elegí el día de retiro y nos llega el encargo ordenado por WhatsApp.</p>
+    <div class="acts"><a class="btn" href="#armar">Armar mi torta</a><a class="btn out" href="#tortas">Ver tortas</a></div>
+  </div>
+  <svg viewBox="0 0 300 280" aria-hidden="true">
+    <ellipse cx="150" cy="248" rx="120" ry="16" fill="#f0dfd6"/>
+    <rect x="60" y="150" width="180" height="92" rx="14" fill="#f2b8c6"/>
+    <path d="M60 170q22 18 45 0t45 0 45 0 45 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+    <rect x="90" y="88" width="120" height="68" rx="12" fill="#4a2c2a"/>
+    <path d="M90 104q15 12 30 0t30 0 30 0 30 0" fill="none" stroke="#f2b8c6" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="125" cy="80" r="10" fill="#c9567a"/><circle cx="150" cy="72" r="11" fill="#c9567a"/><circle cx="175" cy="80" r="10" fill="#c9567a"/>
+    <circle cx="245" cy="70" r="34" fill="#fff" stroke="#3f8f6b" stroke-width="4"/>
+    <text x="245" y="66" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="12" fill="#3f8f6b">SIN</text>
+    <text x="245" y="82" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="12" fill="#3f8f6b">TACC</text>
+  </svg>
+</div></header>
+
+<section id="armar"><div class="wrap">
+  <span class="kick">Armá tu torta</span>
+  <h2>Elegí, mirala y <em>encargala</em></h2>
+  <p class="lead">Tamaño, bizcochuelo, relleno y cobertura. El precio es orientativo y la confirmamos por WhatsApp.</p>
+  <div class="armar">
+    <div class="vista">
+      <svg id="torta" viewBox="0 0 300 250" role="img" aria-label="Vista previa de la torta"></svg>
+      <div class="res"><div><small>Precio orientativo</small><br><b id="precio">$ 0</b></div><div style="text-align:right"><small id="porc"></small></div></div>
+    </div>
+    <div>
+      <div class="paso"><h3>1 · Tamaño</h3><div class="ops" id="oTam"></div></div>
+      <div class="paso"><h3>2 · Bizcochuelo</h3><div class="ops" id="oBiz"></div></div>
+      <div class="paso"><h3>3 · Relleno</h3><div class="ops" id="oRel"></div></div>
+      <div class="paso"><h3>4 · Cobertura</h3><div class="ops" id="oCob"></div></div>
+      <div class="paso"><h3>5 · ¿Algo escrito?</h3><input id="texto" maxlength="28" placeholder="Ej.: Feliz cumple Sofi"></div>
+      <div class="paso"><h3>6 · Retiro</h3>
+        <label class="f" for="fecha">Fecha de retiro</label><input type="date" id="fecha">
+        <div class="aviso" id="avFecha"></div>
+      </div>
+      <button class="btn wa" id="pedir" style="width:100%">Encargar por WhatsApp</button>
+      <p class="nota">Sabores, tamaños, precios y anticipación son <b>de ejemplo</b>: se cargan con los reales de Carabele.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="tortas" style="background:var(--crema)"><div class="wrap">
+  <span class="kick">Algunas ideas</span>
+  <h2>Tortas para <em>cada ocasión</em></h2>
+  <div class="cat" id="cat"></div>
+  <p class="nota">Nombres y precios de ejemplo. Acá van las fotos reales de sus tortas.</p>
+</div></section>
+
+<section class="gar"><div class="wrap">
+  <span class="kick">Garantía sin TACC</span>
+  <h2>Para comer <em>tranquilos</em></h2>
+  <p class="lead">El público celíaco busca dónde comprar seguro. Esta sección explica cómo trabaja Carabele (texto a completar con sus datos reales).</p>
+  <div class="gl">
+    <div><b>Todo es sin TACC</b><p>No hay productos con gluten en la pastelería, así que no hay que separar nada.</p></div>
+    <div><b>Ingredientes</b><p>Acá se cuenta qué harinas y materias primas usan, y si están en el listado de alimentos aptos.</p></div>
+    <div><b>Otros alérgenos</b><p>Si alguien tiene que evitar lácteos, huevo o frutos secos, lo avisa en el encargo y se lo confirmamos.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="kick">Cómo encargar</span>
+  <h2>En tres pasos</h2>
+  <div class="pasos">
+    <div><b>Armá tu torta</b><p>Elegí tamaño, sabores y la fecha de retiro.</p></div>
+    <div><b>Mandá el WhatsApp</b><p>El mensaje sale listo con todo lo que elegiste.</p></div>
+    <div><b>Confirmamos y retirás</b><p>Te confirmamos precio y seña, y la retirás en Carrasco.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><b>Carabele</b> · Dr. Alejandro Schroeder 6558, Carrasco</span>
+  <span>Tel. 093 700 733 · <a href="https://www.instagram.com/carabele_/" target="_blank" rel="noopener">@carabele_</a></span>
+</div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"", anticipacion:2 };   // demo · sabores, precios y anticipación de ejemplo
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const fmt = n => "$ " + n.toLocaleString("es-UY");
+const TAM=[{k:"chica",n:"Chica",d:"8 a 10 porciones",p:1400,pisos:1,w:150},{k:"media",n:"Mediana",d:"15 a 18 porciones",p:2200,pisos:1,w:200},{k:"grande",n:"Grande",d:"25 a 30 porciones",p:3400,pisos:2,w:210}];
+const BIZ=[{k:"vai",n:"Vainilla",c:"#f3d9a4",p:0},{k:"cho",n:"Chocolate",c:"#6b3e2e",p:150},{k:"lim",n:"Limón",c:"#f1e58a",p:100}];
+const REL=[{k:"ddl",n:"Dulce de leche",c:"#b9763b",p:0},{k:"fru",n:"Frutillas y crema",c:"#e8798f",p:250},{k:"gan",n:"Ganache",c:"#3b2220",p:200},{k:"mar",n:"Maracuyá",c:"#f2b134",p:200}];
+const COB=[{k:"mer",n:"Merengue",c:"#fff8f2",p:0},{k:"cre",n:"Crema rosa",c:"#f2b8c6",p:150},{k:"cho",n:"Chocolate",c:"#4a2c2a",p:200},{k:"des",n:"Desnuda",c:"",p:-100}];
+let s={tam:1,biz:0,rel:0,cob:1};
+function ops(id,arr,key,extra){
+  $(id).innerHTML=arr.map((o,i)=>`<button class="op" data-i="${i}" aria-pressed="${s[key]===i}">${o.c!==undefined?`<i style="background:${o.c||"repeating-linear-gradient(45deg,#f3d9a4 0 4px,#b9763b 4px 8px)"}"></i>`:""}<span>${o.n}${o.d?`<small>${o.d}</small>`:""}${extra&&o.p?`<small>${o.p>0?"+":"−"}${fmt(Math.abs(o.p))}</small>`:""}</span></button>`).join("");
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{s[key]=+b.dataset.i;todo();});
+}
+function precio(){ return TAM[s.tam].p+BIZ[s.biz].p+REL[s.rel].p+COB[s.cob].p; }
+function dibujar(){
+  const t=TAM[s.tam], b=BIZ[s.biz], r=REL[s.rel], c=COB[s.cob], txt=$("#texto").value.trim();
+  const capa=(x,y,w,h)=>{ // un piso: bizcochuelo-relleno-bizcochuelo, cobertura por encima
+    let g="";
+    if(c.c){ g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${c.c}" stroke="${c.k==="mer"?"#f0dfd6":"none"}" stroke-width="2"/>`;
+      g+=`<path d="M${x} ${y+14}${Array.from({length:Math.round(w/30)},(_,i)=>` q7.5 ${i%2?-9:9} 15 0 t15 0`).join("")}" fill="none" stroke="${c.k==="cho"?"#6b3e2e":"#fff"}" stroke-width="6" stroke-linecap="round" opacity=".9"/>`; }
+    else { const hh=h/3; g+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="${b.c}"/><rect x="${x}" y="${y+hh}" width="${w}" height="${hh*.5}" fill="${r.c}"/><rect x="${x}" y="${y+hh*1.5}" width="${w}" height="${hh*1.5}" rx="8" fill="${b.c}"/>`; }
+    return g; };
+  let g=`<ellipse cx="150" cy="226" rx="${t.w/2+30}" ry="12" fill="#f0dfd6"/><rect x="${150-t.w/2-18}" y="214" width="${t.w+36}" height="10" rx="5" fill="#e6d2c8"/>`;
+  if(t.pisos===2){ g+=capa(150-t.w/2,150,t.w,64)+capa(150-t.w/2+35,92,t.w-70,58); }
+  else { const h=s.tam===0?70:86; g+=capa(150-t.w/2,214-h,t.w,h); }
+  // corte que muestra el interior
+  const top=t.pisos===2?150:214-(s.tam===0?70:86), h=214-top;
+  g+=`<g transform="translate(${150+t.w/2-34} ${top})"><rect width="34" height="${h/3}" fill="${b.c}"/><rect y="${h/3}" width="34" height="${h/6}" fill="${r.c}"/><rect y="${h/2}" width="34" height="${h/2}" fill="${b.c}"/></g>`;
+  if(c.k!=="des"){ const ty=t.pisos===2?92:top; [0.3,0.5,0.7].forEach((f,i)=>{ const w=t.pisos===2?t.w-70:t.w; g+=`<circle cx="${150-w/2+w*f}" cy="${ty-6}" r="8" fill="#c9567a"/>`; }); }
+  if(txt){ g+=`<text x="150" y="40" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="20" fill="#c9567a">${txt.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}</text>`; }
+  $("#torta").innerHTML=g;
+  $("#precio").textContent=fmt(precio());
+  $("#porc").textContent=`${t.n} · ${t.d}`;
+}
+const iso=d=>d.toISOString().slice(0,10);
+const minFecha=()=>{const d=new Date(); d.setDate(d.getDate()+CONFIG.anticipacion); return d;};
+function fecha(){
+  const v=$("#fecha").value, av=$("#avFecha");
+  if(!v){ av.className="aviso"; av.textContent=`Encargá con al menos ${CONFIG.anticipacion} días de anticipación (de ejemplo).`; return false; }
+  const d=new Date(v+"T12:00");
+  if(d.getDay()===1){ av.className="aviso no"; av.textContent="Los lunes no hay retiros (de ejemplo). Elegí otro día."; return false; }
+  av.className="aviso ok"; av.textContent="✓ Fecha disponible para encargar"; return true;
+}
+function todo(){ ops("#oTam",TAM,"tam"); ops("#oBiz",BIZ,"biz",1); ops("#oRel",REL,"rel",1); ops("#oCob",COB,"cob",1); dibujar(); }
+$("#fecha").min=iso(minFecha());
+$("#fecha").onchange=fecha; $("#texto").oninput=dibujar;
+$("#pedir").onclick=()=>{
+  if(!fecha()){ $("#fecha").focus(); return; }
+  const t=TAM[s.tam], d=new Date($("#fecha").value+"T12:00").toLocaleDateString("es-UY",{weekday:"long",day:"numeric",month:"long"});
+  wa(`¡Hola Carabele! Quiero encargar una torta sin TACC:\n\n• Tamaño: ${t.n} (${t.d})\n• Bizcochuelo: ${BIZ[s.biz].n}\n• Relleno: ${REL[s.rel].n}\n• Cobertura: ${COB[s.cob].n}${$("#texto").value.trim()?`\n• Texto: "${$("#texto").value.trim()}"`:""}\n• Retiro: ${d}\n\nPrecio orientativo: ${fmt(precio())}. ¿Me confirman? ¡Gracias!`);
+};
+const CAT=[["Cumpleaños","Bizcochuelo de vainilla, dulce de leche y merengue.",1800,"#f2b8c6"],["Selva negra","Chocolate, crema y frutos rojos.",2400,"#4a2c2a"],["Lemon pie","Masa sablée, crema de limón y merengue.",1600,"#f1e58a"],["Cheesecake de frutos rojos","Base crocante y frutos rojos.",1900,"#e8798f"]];
+$("#cat").innerHTML=CAT.map(([n,d,p,c])=>`<article class="card"><div class="ph" style="background:${c}22"><svg viewBox="0 0 120 90"><rect x="20" y="38" width="80" height="40" rx="8" fill="${c}"/><rect x="20" y="38" width="80" height="10" rx="5" fill="#fff" opacity=".6"/><circle cx="40" cy="34" r="5" fill="#c9567a"/><circle cx="60" cy="31" r="5" fill="#c9567a"/><circle cx="80" cy="34" r="5" fill="#c9567a"/></svg></div><div class="tx"><h3>${n}</h3><p>${d}</p><div class="pr">desde ${fmt(p)}</div></div></article>`).join("");
+todo(); fecha();
+}
+</script>
+</body>
+</html>

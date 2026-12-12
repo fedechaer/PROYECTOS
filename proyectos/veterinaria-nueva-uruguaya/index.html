@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Veterinaria Nueva Uruguaya · Veterinaria, peluquería y pensión</title>
+<meta name="description" content="Veterinaria Nueva Uruguaya, en Democracia 2296: consultas, peluquería canina, pet shop y pensión. Pedí tu turno o reservá la pensión por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--celeste:#e8f3fb;--azul:#1f5fa8;--azul-d:#163f70;--sol:#f6c445;--tinta:#1d2733;--gris:#66717e;--linea:#dbe6f0;--blanco:#ffffff;--verde:#2e9a63;--rojo:#d24b3f;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Nunito,system-ui,sans-serif;background:var(--blanco);color:var(--tinta);line-height:1.6;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.02}
+  h2{font-size:clamp(2.1rem,5.5vw,3.2rem)}
+  .kick{font-weight:800;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--azul)}
+  .lead{color:var(--gris);max-width:620px;margin-top:8px}
+  section{padding:66px 0}
+  nav{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--linea)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px;gap:10px}
+  .logo{display:flex;align-items:center;gap:8px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.15rem;color:var(--azul-d);text-decoration:none;line-height:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font-weight:800;text-decoration:none;background:var(--azul);color:#fff}
+  .btn.wa{background:var(--wa)}
+  .btn.out{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  nav .btn{padding:9px 14px;font-size:.9rem}
+  .hero{background:var(--celeste);padding:50px 0 60px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+  h1{font-size:clamp(2.5rem,6.5vw,4.2rem);color:var(--azul-d)}
+  .hero p{color:var(--gris);font-size:1.1rem;margin:14px 0 22px;max-width:520px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .serv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+  .serv div{background:#fff;border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:.9rem}
+  .serv span{display:block;font-size:1.6rem}
+  .hero svg{width:100%;height:auto;max-height:340px}
+  /* Herramienta */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+  .tabs button{border:2px solid var(--linea);background:#fff;border-radius:99px;padding:10px 18px;font-weight:800}
+  .tabs button[aria-selected=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+  .panel{background:var(--celeste);border-radius:22px;padding:24px;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .panel h3{font-size:1.5rem;color:var(--azul-d)}
+  .grupo{margin-top:14px}
+  .grupo b{display:block;font-size:.92rem;margin-bottom:8px}
+  .ops{display:flex;flex-wrap:wrap;gap:8px}
+  .op{border:2px solid var(--linea);background:#fff;border-radius:12px;padding:9px 13px;font-weight:700;text-align:left}
+  .op small{display:block;color:var(--gris);font-weight:600;font-size:.78rem}
+  .op[aria-pressed=true]{border-color:var(--azul);background:#f1f7ff}
+  input,select{width:100%;padding:11px;border:2px solid var(--linea);border-radius:12px;background:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .res{background:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;align-self:start}
+  .res .big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2.2rem;color:var(--azul-d);line-height:1}
+  .alerta{border-radius:12px;padding:12px 14px;font-weight:700;font-size:.95rem}
+  .alerta.urg{background:#fdecea;color:var(--rojo)}
+  .alerta.ok{background:#e8f6ee;color:var(--verde)}
+  .check{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .check label{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+  .check input{width:auto;margin-top:5px}
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:24px}
+  .info div{border:1px solid var(--linea);border-radius:16px;padding:18px}
+  footer{background:var(--azul-d);color:#c8d7ea;padding:30px 0;font-size:.93rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--sol);font-weight:800}
+  .nota{font-size:.82rem;color:var(--gris);margin-top:12px}
+  @media(max-width:860px){.hero .wrap,.panel{grid-template-columns:1fr}.hero svg{max-height:240px}.serv{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:420px){nav .btn{display:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1f5fa8"/><ellipse cx="15" cy="18" rx="5" ry="4" fill="#fff"/><circle cx="9" cy="12" r="2.3" fill="#fff"/><circle cx="13" cy="9" r="2.3" fill="#fff"/><circle cx="17" cy="9" r="2.3" fill="#fff"/><circle cx="21" cy="12" r="2.3" fill="#fff"/></svg><span>Veterinaria<br>Nueva Uruguaya</span></a>
+  <a class="btn wa" href="#turnos">Pedir turno</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Democracia 2296 · Montevideo</span>
+    <h1>Todo para tu mascota, en un mismo lugar.</h1>
+    <p>Consultas, peluquería, pet shop y pensión. Elegí qué necesitás, te decimos cómo es y nos llega tu pedido ordenado.</p>
+    <div class="acts"><a class="btn" href="#turnos">Pedir turno</a><a class="btn out" href="#turnos" data-ir="pension">Reservar pensión</a></div>
+    <div class="serv"><div><span>🩺</span>Consultas</div><div><span>✂️</span>Peluquería</div><div><span>🦴</span>Pet shop</div><div><span>🏠</span>Pensión</div></div>
+  </div>
+  <svg viewBox="0 0 300 260" aria-hidden="true">
+    <circle cx="150" cy="140" r="110" fill="#fff"/>
+    <ellipse cx="120" cy="190" rx="56" ry="30" fill="#e0a45b"/>
+    <circle cx="105" cy="135" r="42" fill="#e0a45b"/>
+    <path d="M70 110c-12 18-10 42 4 50 6-14 8-32 4-50z" fill="#b97a37"/>
+    <path d="M138 110c12 18 10 42-4 50-6-14-8-32-4-50z" fill="#b97a37"/>
+    <circle cx="92" cy="132" r="5" fill="#1d2733"/><circle cx="118" cy="132" r="5" fill="#1d2733"/>
+    <ellipse cx="105" cy="150" rx="9" ry="6" fill="#1d2733"/>
+    <path d="M98 162q7 7 14 0" stroke="#1d2733" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="205" cy="200" rx="40" ry="22" fill="#5b6270"/>
+    <circle cx="210" cy="158" r="30" fill="#5b6270"/>
+    <path d="M188 140l-6-26 20 14zM232 140l6-26-20 14z" fill="#5b6270"/>
+    <circle cx="200" cy="156" r="4" fill="#f6c445"/><circle cx="220" cy="156" r="4" fill="#f6c445"/>
+    <path d="M206 168l4 3 4-3" stroke="#f2b8c6" stroke-width="3" fill="none"/>
+    <path d="M240 64h22M251 53v22" stroke="#d24b3f" stroke-width="8" stroke-linecap="round"/>
+  </svg>
+</div></header>
+
+<section id="turnos"><div class="wrap">
+  <span class="kick">Pedí lo que necesitás</span>
+  <h2>Consulta, peluquería o pensión</h2>
+  <p class="lead">Elegí el servicio, completá dos o tres datos y mandalo. Hoy en Google no aparece cómo contactarlos: esto lo resuelve.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="panel" id="panel"></div>
+  <p class="nota">Servicios, precios, horarios y condiciones de la pensión son de ejemplo: se cargan con los reales.</p>
+</div></section>
+
+<section style="background:var(--celeste)"><div class="wrap">
+  <span class="kick">Datos útiles</span>
+  <h2>Antes de venir</h2>
+  <div class="info">
+    <div><b>📍 Dónde</b><p>Democracia 2296, Montevideo.</p><a class="btn out" style="margin-top:10px" href="https://www.google.com/maps/search/?api=1&query=Democracia+2296+Montevideo" target="_blank" rel="noopener">Cómo llegar ↗</a></div>
+    <div><b>🕘 Horarios</b><p>Lunes a viernes de 9 a 19 h y sábados de 9 a 13 h (de ejemplo).</p></div>
+    <div><b>🚨 Urgencias</b><p>Si tu mascota no respira bien, tuvo un golpe fuerte o comió algo tóxico, escribinos ya o andá a la urgencia más cercana.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><b style="color:#fff">Veterinaria Nueva Uruguaya</b> · Democracia 2296</span>
+  <a href="https://www.instagram.com/veterinaria.nueva.uruguaya/" target="_blank" rel="noopener">@veterinaria.nueva.uruguaya</a>
+</div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+{
+const CONFIG = { whatsapp:"" };   // demo · todavía no tienen WhatsApp público; precios y condiciones de ejemplo
+const $ = s => document.querySelector(s);
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const fmt = n => "$ " + n.toLocaleString("es-UY");
+const esc = s => String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+let tab="consulta";
+const st={esp:0,motivo:0,tam:1,pelo:0,serv:0,noches:3};
+const ESP=["Perro","Gato","Otro"];
+const MOT=[{n:"Control o chequeo",u:0},{n:"Vacunas",u:0},{n:"Vómitos o diarrea",u:1},{n:"Lastimadura o cojera",u:1},{n:"Piel o picazón",u:0},{n:"No come o está decaído",u:2}];
+const TAM=[{n:"Chico",d:"hasta 10 kg",p:700},{n:"Mediano",d:"10 a 25 kg",p:950},{n:"Grande",d:"más de 25 kg",p:1250}];
+const PELO=[{n:"Corto",f:1},{n:"Largo",f:1.25},{n:"Con nudos",f:1.45}];
+const SERV=[{n:"Baño",f:1},{n:"Baño y corte",f:1.4}];
+const PEN={chico:450,mediano:550,grande:650};
+const TABS=[["consulta","🩺 Consulta"],["pelu","✂️ Peluquería"],["pension","🏠 Pensión"]];
+function ops(arr,key,lab){ return `<div class="ops">${arr.map((o,i)=>`<button class="op" data-k="${key}" data-i="${i}" aria-pressed="${st[key]===i}">${lab(o)}</button>`).join("")}</div>`; }
+function render(){
+  $("#tabs").innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" data-t="${k}">${n}</button>`).join("");
+  let izq="", der="";
+  if(tab==="consulta"){
+    const m=MOT[st.motivo];
+    izq=`<h3>Consulta veterinaria</h3><div class="grupo"><b>¿Quién viene?</b>${ops(ESP,"esp",o=>o)}</div><div class="grupo"><b>¿Qué le pasa?</b>${ops(MOT,"motivo",o=>o.n)}</div><div class="grupo"><b>Nombre de la mascota</b><input id="mNom" placeholder="Ej.: Lola"></div>`;
+    der=`<div class="res">${m.u===2?`<div class="alerta urg">Si además está muy decaído o no toma agua, no esperes al turno: escribinos ahora.</div>`:m.u?`<div class="alerta urg">Mejor verlo hoy o mañana. Te buscamos el primer lugar libre.</div>`:`<div class="alerta ok">Turno común: elegí el día que te quede cómodo.</div>`}
+      <div class="two"><div><b style="font-size:.85rem">Día</b><input type="date" id="cDia"></div><div><b style="font-size:.85rem">Franja</b><select id="cFr"><option>Mañana</option><option>Tarde</option></select></div></div>
+      <button class="btn wa" data-send="consulta">Pedir turno por WhatsApp</button></div>`;
+  }
+  if(tab==="pelu"){
+    const t=TAM[st.tam], p=Math.round(t.p*PELO[st.pelo].f*SERV[st.serv].f/10)*10;
+    izq=`<h3>Peluquería canina</h3><div class="grupo"><b>Tamaño</b>${ops(TAM,"tam",o=>`${o.n}<small>${o.d}</small>`)}</div><div class="grupo"><b>Pelaje</b>${ops(PELO,"pelo",o=>o.n)}</div><div class="grupo"><b>Servicio</b>${ops(SERV,"serv",o=>o.n)}</div>`;
+    der=`<div class="res"><span style="color:var(--gris)">Precio orientativo</span><div class="big">${fmt(p)}</div><p style="color:var(--gris);font-size:.92rem">Incluye corte de uñas y limpieza de oídos (de ejemplo).</p><div class="two"><div><b style="font-size:.85rem">Día</b><input type="date" id="pDia"></div><div><b style="font-size:.85rem">Nombre</b><input id="pNom" placeholder="Ej.: Toby"></div></div><button class="btn wa" data-send="pelu" data-p="${p}">Pedir turno de peluquería</button></div>`;
+  }
+  if(tab==="pension"){
+    const t=TAM[st.tam], k=["chico","mediano","grande"][st.tam], tot=PEN[k]*st.noches;
+    izq=`<h3>Pensión</h3><div class="grupo"><b>Tamaño</b>${ops(TAM,"tam",o=>`${o.n}<small>${o.d}</small>`)}</div><div class="grupo two"><div><b>Llega</b><input type="date" id="dIn"></div><div><b>Se va</b><input type="date" id="dOut"></div></div><div class="grupo"><b>Qué traer</b><ul class="check">${["Carné de vacunas al día","Su comida (para no cambiarle la dieta)","Correa y collar con chapita","Algo con su olor: manta o juguete","Medicación, si toma, con las indicaciones"].map(x=>`<li><label><input type="checkbox">${x}</label></li>`).join("")}</ul></div>`;
+    der=`<div class="res"><span style="color:var(--gris)">${st.noches} noche${st.noches===1?"":"s"} · ${t.n.toLowerCase()} · ${fmt(PEN[k])} por noche</span><div class="big">${fmt(tot)}</div><p style="color:var(--gris);font-size:.92rem">Precio orientativo. Se reserva con seña (de ejemplo).</p><input id="ePen" placeholder="Nombre de la mascota"><button class="btn wa" data-send="pension" data-p="${tot}">Reservar la pensión</button></div>`;
+  }
+  $("#panel").innerHTML=`<div>${izq}</div>${der}`;
+}
+const fecha = v => v ? new Date(v+"T12:00").toLocaleDateString("es-UY",{weekday:"long",day:"numeric",month:"long"}) : "a coordinar";
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-t]"); if(t){ tab=t.dataset.t; render(); return; }
+  const ir=e.target.closest("[data-ir]"); if(ir){ tab=ir.dataset.ir; render(); }
+  const o=e.target.closest(".op[data-k]"); if(o){ st[o.dataset.k]=+o.dataset.i; render(); return; }
+  const s=e.target.closest("[data-send]"); if(!s) return;
+  if(s.dataset.send==="consulta") wa(`¡Hola! Quiero pedir una consulta:\n\n• ${ESP[st.esp]}${$("#mNom").value.trim()?`: ${$("#mNom").value.trim()}`:""}\n• Motivo: ${MOT[st.motivo].n}\n• Día: ${fecha($("#cDia").value)} (${$("#cFr").value.toLowerCase()})\n\n¡Gracias!`);
+  if(s.dataset.send==="pelu") wa(`¡Hola! Quiero turno de peluquería:\n\n• ${$("#pNom").value.trim()||"Mi perro"}: ${TAM[st.tam].n.toLowerCase()}, pelo ${PELO[st.pelo].n.toLowerCase()}\n• ${SERV[st.serv].n}\n• Día: ${fecha($("#pDia").value)}\n\nPrecio orientativo: ${fmt(+s.dataset.p)}. ¡Gracias!`);
+  if(s.dataset.send==="pension") wa(`¡Hola! Quiero reservar la pensión:\n\n• ${$("#ePen").value.trim()||"Mi perro"}: ${TAM[st.tam].n.toLowerCase()}\n• Llega: ${fecha($("#dIn").value)}\n• Se va: ${fecha($("#dOut").value)} (${st.noches} noches)\n\nTotal orientativo: ${fmt(+s.dataset.p)}. ¿Tienen lugar?`);
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="dIn"||e.target.id==="dOut"){
+    const a=$("#dIn").value, b=$("#dOut").value;
+    if(a&&b){ const n=Math.round((new Date(b)-new Date(a))/864e5); if(n>0){ const keep=[a,b]; st.noches=n; render(); $("#dIn").value=keep[0]; $("#dOut").value=keep[1]; } }
+  }
+});
+render();
+}
+</script>
+</body>
+</html>
