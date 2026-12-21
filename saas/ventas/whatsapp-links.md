@@ -27,3 +27,8 @@ WhatsApp 091 006 007 (fuente: https://www.controlyvigilancia.com.uy/)
 
 - **ABAL, Olbran y Sermas:** mirá su sitio; si publican WhatsApp, usá `whatsapp.html`.
 - **Otecas:** solo publica teléfonos fijos (2204 1912, 2209 0914). Si querés, se le escribe en una segunda tanda.
+
+## Tanda 4
+
+### Alfa Automatismo (097 349 999)
+https://wa.me/59897349999?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20instalan%20y%20reparan%20motores%20de%20portones.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
