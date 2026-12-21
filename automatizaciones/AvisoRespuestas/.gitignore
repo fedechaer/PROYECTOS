@@ -1,0 +1,7 @@
+bin/
+obj/
+# Credenciales de Google y tokens: nunca al repo
+client_secret*.json
+credenciales*.json
+token/
+procesados.json
