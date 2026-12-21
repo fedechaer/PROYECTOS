@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospectos por WhatsApp</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; color: #1f2933; }
+  h1 { font-size: 1.3rem; }
+  .nota { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 12px; font-size: .9rem; }
+  .card { border: 1px solid #d9e2ec; border-radius: 10px; padding: 12px; margin: 14px 0; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  .card small { color: #52606d; }
+  label { display: block; margin-top: 8px; font-size: .9rem; }
+  input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; border: 1px solid #bcccdc; border-radius: 6px; }
+  textarea { min-height: 120px; }
+  button { margin-top: 8px; padding: 8px 12px; border: 0; border-radius: 6px; background: #128c7e; color: #fff; font: inherit; cursor: pointer; }
+  button.sec { background: #486581; }
+  .err { color: #c62828; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Prospectos para mandar por WhatsApp</h1>
+<p class="nota">Usá solo el WhatsApp <b>comercial que la empresa publica</b> en su sitio o en Google Maps, nunca un celular personal.
+Mandá de a uno. El botón abre WhatsApp con el texto ya escrito: lo revisás y lo enviás vos.
+No hace falta agendar el número para escribirle; si igual lo querés en la agenda, usá "Descargar contactos".
+Los números se guardan solo en este navegador.</p>
+
+<div id="lista"></div>
+<button class="sec" id="vcf">Descargar contactos (.vcf) de los que tienen número</button>
+
+<script>
+const prospectos = [
+  { empresa: "Plagas UY", sitio: "https://plagas.uy", texto:
+    "Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Vi que trabajan con 24 móviles y con ISO 9001, y me imagino que cada visita tiene que quedar registrada para las auditorías y para el cliente. Estoy armando una herramienta para que el técnico cierre la visita en el celular con firma, fotos y hora, y la oficina lo vea al momento. ¿Cómo lo resuelven hoy? Si no les interesa, me avisan y no insisto. ¡Gracias!" },
+  { empresa: "JDAires", sitio: "https://jdaires.uy", texto:
+    "Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Vi que trabajan con más de 250 empresas y organismos, y esos clientes suelen pedir constancia de cada service. Estoy armando una herramienta para que el técnico cierre la visita en el celular con firma, fotos y hora, y el cliente reciba el comprobante al momento. ¿Cómo lo resuelven hoy? Si no les interesa, me avisan y no insisto. ¡Gracias!" },
+  { empresa: "ABAL Aire Acondicionado", sitio: "https://abalaireacondicionado.com", texto:
+    "Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Vi que trabajan con sistemas VRF para empresas, que suelen llevar mantenimiento periódico. Estoy armando una herramienta para que cada visita quede registrada desde el celular del técnico, con firma, fotos y lo que se hizo, y la oficina lo vea al momento. ¿Cómo llevan hoy el registro de los mantenimientos? Si no les interesa, me avisan y no insisto. ¡Gracias!" },
+  { empresa: "Olbran", sitio: "https://www.olbran.com.uy", texto:
+    "Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Vi que son servicio oficial Panavox, y me imagino que cada visita de garantía tiene que quedar documentada. Estoy armando una herramienta para que el técnico cierre la visita en el celular con firma del cliente, fotos del equipo y hora. ¿Cómo lo registran hoy? Si no les interesa, me avisan y no insisto. ¡Gracias!" },
+  { empresa: "Sermas Ascensores", sitio: "https://sermasascensores.com.uy", texto:
+    "Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Sé que cada ascensor necesita su mantenimiento periódico y su informe anual a la Intendencia. Estoy armando una herramienta para que el técnico registre cada visita en el celular, con firma del encargado del edificio y fotos, y la oficina tenga el historial de cada equipo. ¿Cómo lo llevan hoy? Si no les interesa, me avisan y no insisto. ¡Gracias!" },
+];
+
+const clave = n => "wpp-" + n;
+
+// Acepta celulares (09X XXX XXX) y fijos con WhatsApp Business (2XXX XXXX, 4XXX XXXX), con o sin +598.
+function normalizar(num) {
+  let d = (num || "").replace(/\D/g, "");
+  if (d.startsWith("598")) d = d.slice(3);
+  if (d.startsWith("0")) d = d.slice(1);
+  return /^[249]\d{7}$/.test(d) ? "598" + d : null;
+}
+
+const lista = document.getElementById("lista");
+prospectos.forEach((p, i) => {
+  const div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = `
+    <h2></h2><small><a target="_blank" rel="noopener"></a></small>
+    <label>WhatsApp comercial publicado <input inputmode="tel" placeholder="099 123 456"></label>
+    <div class="err"></div>
+    <label>Mensaje <textarea></textarea></label>
+    <button>Abrir en WhatsApp</button>`;
+  div.querySelector("h2").textContent = p.empresa;
+  const a = div.querySelector("a"); a.href = p.sitio; a.textContent = p.sitio + " (buscá el número acá)";
+  const inp = div.querySelector("input"), ta = div.querySelector("textarea"), err = div.querySelector(".err");
+  inp.value = localStorage.getItem(clave(i)) || "";
+  ta.value = p.texto;
+  inp.addEventListener("input", () => localStorage.setItem(clave(i), inp.value));
+  div.querySelector("button").addEventListener("click", () => {
+    const n = normalizar(inp.value);
+    if (!n) { err.textContent = "Número inválido. Ejemplos: 099 123 456 o 2400 1234 (si el fijo tiene WhatsApp Business)."; return; }
+    err.textContent = "";
+    window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(ta.value), "_blank");
+  });
+  lista.appendChild(div);
+});
+
+document.getElementById("vcf").addEventListener("click", () => {
+  const tarjetas = prospectos.map((p, i) => {
+    const n = normalizar(localStorage.getItem(clave(i)));
+    if (!n) return "";
+    return ["BEGIN:VCARD", "VERSION:3.0", "FN:" + p.empresa + " (prospecto)", "ORG:" + p.empresa,
+            "TEL:+" + n, "URL:" + p.sitio, "END:VCARD"].join("\r\n");
+  }).filter(Boolean);
+  if (!tarjetas.length) { alert("Todavía no cargaste ningún número válido."); return; }
+  const blob = new Blob([tarjetas.join("\r\n") + "\r\n"], { type: "text/vcard" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "prospectos.vcf"; a.click();
+});
+</script>
+</body>
+</html>
