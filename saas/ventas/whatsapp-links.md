@@ -18,6 +18,11 @@ WhatsApp 098 384 953 (fuente: https://stoplagasuruguay.com)
 
 [Abrir chat con el mensaje](https://wa.me/59898384953?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20trabajan%20en%20Montevideo%2C%20Canelones%20y%20Maldonado.%20Estoy%20armando%20una%20herramienta%20para%20que%20cada%20t%C3%A9cnico%20cierre%20el%20servicio%20en%20el%20celular%20con%20firma%20del%20cliente%2C%20fotos%20y%20hora%2C%20y%20la%20oficina%20vea%20el%20d%C3%ADa%20completo%20sin%20llamar%20a%20nadie.%20%C2%BFC%C3%B3mo%20lo%20hacen%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21)
 
+## Control y Vigilancia (tanda 2)
+WhatsApp 091 006 007 (fuente: https://www.controlyvigilancia.com.uy/)
+
+[Abrir chat con el mensaje](https://wa.me/59891006007?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20trabajan%20con%20c%C3%A1maras%2C%20alarmas%20de%20intrusi%C3%B3n%20y%20control%20de%20acceso.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20instalaci%C3%B3n%20o%20service%20en%20el%20celular%2C%20con%20firma%20del%20cliente%20y%20fotos%2C%20y%20la%20oficina%20lo%20vea%20al%20momento.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21)
+
 ## Sin email ni WhatsApp encontrado
 
 - **ABAL, Olbran y Sermas:** mirá su sitio; si publican WhatsApp, usá `whatsapp.html`.
