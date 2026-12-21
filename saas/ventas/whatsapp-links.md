@@ -32,3 +32,14 @@ WhatsApp 091 006 007 (fuente: https://www.controlyvigilancia.com.uy/)
 
 ### Alfa Automatismo (097 349 999)
 https://wa.me/59897349999?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20instalan%20y%20reparan%20motores%20de%20portones.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
+
+## Tanda 5
+
+### Sanitaria Olivera (093 499 222)
+https://wa.me/59893499222?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20reparan%20e%20instalan%20bombas%20de%20agua%20para%20viviendas%20y%20edificios%2C%20con%20urgencias%20las%2024%20horas.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
+
+### Roma Extintores (094 415 179)
+https://wa.me/59894415179?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20hacen%20mantenimiento%20preventivo%20y%20correctivo%20de%20extintores%20y%20equipos%20contra%20incendio.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
+
+### Piscinas Pando (094 876 407)
+https://wa.me/59894876407?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20hacen%20mantenimiento%20de%20piscinas%20en%20casas%2C%20edificios%20y%20clubes%20de%20Canelones%20y%20Montevideo.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
