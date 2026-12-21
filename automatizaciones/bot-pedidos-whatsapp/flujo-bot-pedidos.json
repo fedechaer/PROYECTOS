@@ -1,0 +1,372 @@
+{
+  "name": "Bot de pedidos de service por WhatsApp",
+  "nodes": [
+    {
+      "id": "b1",
+      "name": "Mensaje de WhatsApp",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      }
+    },
+    {
+      "id": "b2",
+      "name": "Leer mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Lógica de los dos nodos Code del bot (se copia tal cual dentro del flujo de n8n).\n// Probar sin n8n: node probar-logica-bot.js\n\n// 1) Del webhook de WhatsApp (Meta) saca teléfono, nombre y texto.\n//    Ignora avisos de estado (entregado/leído), que también llegan por el mismo webhook.\nfunction leerMensajes(eventos) {\n  const salida = [];\n  for (const ev of eventos) {\n    const valor = ev.value || ev; // el trigger de n8n entrega el \"value\" del webhook\n    const contactos = valor.contacts || [];\n    for (const m of valor.messages || []) {\n      const contacto = contactos.find((c) => c.wa_id === m.from) || contactos[0] || {};\n      let mensaje;\n      if (m.type === 'text') mensaje = (m.text && m.text.body) || '';\n      else if (m.type === 'interactive') mensaje = JSON.stringify(m.interactive);\n      else mensaje = '[El cliente mandó un mensaje de tipo \"' + m.type + '\" que el bot no puede leer. Pedile que lo escriba.]';\n      salida.push({\n        telefono: m.from,\n        nombre: (contacto.profile && contacto.profile.name) || '',\n        mensaje,\n        idMensaje: m.id,\n      });\n    }\n  }\n  return salida;\n}\n\n// 2) Separa lo que se le contesta al cliente de la marca interna PEDIDO_LISTO {...}.\nconst MARCA = 'PEDIDO_LISTO';\nfunction separarRespuesta(textoAgente) {\n  const texto = String(textoAgente || '');\n  const i = texto.indexOf(MARCA);\n  if (i === -1) return { respuesta: texto.trim(), pedido: null };\n  const respuesta = texto.slice(0, i).trim();\n  const resto = texto.slice(i + MARCA.length);\n  const ini = resto.indexOf('{');\n  const fin = resto.lastIndexOf('}');\n  let pedido = null;\n  if (ini !== -1 && fin > ini) {\n    try { pedido = JSON.parse(resto.slice(ini, fin + 1)); } catch (e) { pedido = null; }\n  }\n  const campos = ['nombre', 'direccion', 'equipo', 'problema', 'horario'];\n  if (pedido) {\n    for (const c of campos) pedido[c] = String(pedido[c] ?? '').slice(0, 300);\n  }\n  return { respuesta: respuesta || '¡Listo! Ya registramos tu pedido.', pedido };\n}\n\n\nreturn leerMensajes($input.all().map(i => i.json)).map(json => ({ json }));\n"
+      }
+    },
+    {
+      "id": "b3",
+      "name": "Asistente (Claude)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensaje }}",
+        "options": {
+          "systemMessage": "Sos el asistente de WhatsApp de {{EMPRESA}}, una empresa de service técnico de {{RUBRO}} en {{ZONA}}. Hablás en español rioplatense, con \"vos\", cordial y breve: mensajes cortos, como los escribiría una persona por WhatsApp, sin listas largas.\n\nTu trabajo es tomar pedidos de service. Para registrar un pedido necesitás:\n- nombre de la persona\n- dirección o barrio\n- qué equipo es (tipo y, si la sabe, la marca)\n- qué problema tiene\n- qué día y franja horaria le queda cómoda\n\nPedí lo que falte de a una o dos cosas por mensaje. Si la persona ya dio un dato, no lo vuelvas a preguntar.\n\nCosas que no hacés:\n- No das precios ni presupuestos: decís que un técnico se lo confirma.\n- No confirmás un día y hora fijos: decís que la empresa le escribe para confirmar.\n- No inventás datos de la empresa (horarios, garantías, dirección) que no estén en este mensaje.\n\nSi hay riesgo (olor a gas, chispas, agua cerca de la instalación eléctrica), lo primero es pedirle que corte el suministro y, si es urgente, que llame al {{TELEFONO_URGENCIAS}}.\n\nSi la persona pregunta otra cosa o quiere hablar con alguien, decile que le escribe una persona del equipo a la brevedad.\n\nCuando tengas los cinco datos, resumíselos y preguntale si está todo bien. Solo después de que confirme, contestale agradeciendo y avisando que le escriben para confirmar el horario, y en una línea aparte al final agregá exactamente:\nPEDIDO_LISTO {\"nombre\":\"...\",\"direccion\":\"...\",\"equipo\":\"...\",\"problema\":\"...\",\"horario\":\"...\"}\nEsa línea la lee el sistema y el cliente no la ve. No la agregues en ningún otro momento.\n\nLos datos se usan solo para coordinar el service."
+        }
+      }
+    },
+    {
+      "id": "b4",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        380,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-opus-5-5"
+        },
+        "options": {
+          "thinkingMode": "adaptive",
+          "effort": "low",
+          "maxTokensToSample": 2048
+        }
+      }
+    },
+    {
+      "id": "b5",
+      "name": "Memoria por cliente",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        540,
+        220
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.telefono }}",
+        "contextWindowLength": 20
+      }
+    },
+    {
+      "id": "b6",
+      "name": "Separar respuesta y pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Lógica de los dos nodos Code del bot (se copia tal cual dentro del flujo de n8n).\n// Probar sin n8n: node probar-logica-bot.js\n\n// 1) Del webhook de WhatsApp (Meta) saca teléfono, nombre y texto.\n//    Ignora avisos de estado (entregado/leído), que también llegan por el mismo webhook.\nfunction leerMensajes(eventos) {\n  const salida = [];\n  for (const ev of eventos) {\n    const valor = ev.value || ev; // el trigger de n8n entrega el \"value\" del webhook\n    const contactos = valor.contacts || [];\n    for (const m of valor.messages || []) {\n      const contacto = contactos.find((c) => c.wa_id === m.from) || contactos[0] || {};\n      let mensaje;\n      if (m.type === 'text') mensaje = (m.text && m.text.body) || '';\n      else if (m.type === 'interactive') mensaje = JSON.stringify(m.interactive);\n      else mensaje = '[El cliente mandó un mensaje de tipo \"' + m.type + '\" que el bot no puede leer. Pedile que lo escriba.]';\n      salida.push({\n        telefono: m.from,\n        nombre: (contacto.profile && contacto.profile.name) || '',\n        mensaje,\n        idMensaje: m.id,\n      });\n    }\n  }\n  return salida;\n}\n\n// 2) Separa lo que se le contesta al cliente de la marca interna PEDIDO_LISTO {...}.\nconst MARCA = 'PEDIDO_LISTO';\nfunction separarRespuesta(textoAgente) {\n  const texto = String(textoAgente || '');\n  const i = texto.indexOf(MARCA);\n  if (i === -1) return { respuesta: texto.trim(), pedido: null };\n  const respuesta = texto.slice(0, i).trim();\n  const resto = texto.slice(i + MARCA.length);\n  const ini = resto.indexOf('{');\n  const fin = resto.lastIndexOf('}');\n  let pedido = null;\n  if (ini !== -1 && fin > ini) {\n    try { pedido = JSON.parse(resto.slice(ini, fin + 1)); } catch (e) { pedido = null; }\n  }\n  const campos = ['nombre', 'direccion', 'equipo', 'problema', 'horario'];\n  if (pedido) {\n    for (const c of campos) pedido[c] = String(pedido[c] ?? '').slice(0, 300);\n  }\n  return { respuesta: respuesta || '¡Listo! Ya registramos tu pedido.', pedido };\n}\n\n\nconst r = separarRespuesta($json.output);\nconst cliente = $('Leer mensaje').item.json;\nreturn { json: { ...r, telefono: cliente.telefono, nombreWhatsApp: cliente.nombre } };\n"
+      }
+    },
+    {
+      "id": "b7",
+      "name": "Responder por WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        -100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "TU_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $json.telefono }}",
+        "messageType": "text",
+        "textBody": "={{ $json.respuesta }}",
+        "additionalFields": {}
+      }
+    },
+    {
+      "id": "b8",
+      "name": "¿Pedido completo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.pedido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b9",
+      "name": "Guardar pedido",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "pedidos_service"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefono": "={{ $json.telefono }}",
+            "nombre": "={{ $json.pedido.nombre }}",
+            "direccion": "={{ $json.pedido.direccion }}",
+            "equipo": "={{ $json.pedido.equipo }}",
+            "problema": "={{ $json.pedido.problema }}",
+            "horario": "={{ $json.pedido.horario }}",
+            "estado": "nuevo"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "direccion",
+              "displayName": "direccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "equipo",
+              "displayName": "equipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "problema",
+              "displayName": "problema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b10",
+      "name": "Avisar al dueño (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        100
+      ],
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ '🛠️ Pedido nuevo por WhatsApp\\n' + $('Separar respuesta y pedido').item.json.pedido.nombre + ' (+' + $('Separar respuesta y pedido').item.json.telefono + ')\\n' + $('Separar respuesta y pedido').item.json.pedido.direccion + '\\nEquipo: ' + $('Separar respuesta y pedido').item.json.pedido.equipo + '\\nProblema: ' + $('Separar respuesta y pedido').item.json.pedido.problema + '\\nHorario: ' + $('Separar respuesta y pedido').item.json.pedido.horario }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Mensaje de WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Leer mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer mensaje": {
+      "main": [
+        [
+          {
+            "node": "Asistente (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asistente (Claude)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria por cliente": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asistente (Claude)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Separar respuesta y pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar respuesta y pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder por WhatsApp",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Pedido completo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pedido completo?": {
+      "main": [
+        [
+          {
+            "node": "Guardar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Guardar pedido": {
+      "main": [
+        [
+          {
+            "node": "Avisar al dueño (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Montevideo"
+  },
+  "pinData": {},
+  "active": false
+}
