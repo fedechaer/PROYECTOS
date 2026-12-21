@@ -1,0 +1,15 @@
+# n8n en tu PC (o en un servidor) con Docker.
+# Levantar:  docker compose up -d   ->  abrir http://localhost:5678
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Montevideo
+      - TZ=America/Montevideo
+    volumes:
+      - n8n_data:/home/node/.n8n   # acá quedan tus flujos y credenciales (cifradas)
+volumes:
+  n8n_data:

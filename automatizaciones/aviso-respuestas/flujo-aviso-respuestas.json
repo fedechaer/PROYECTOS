@@ -1,0 +1,192 @@
+{
+  "name": "Aviso: me respondieron un mail",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Nuevo mail en Gmail",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "q": "in:inbox -from:me"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Traer la conversación",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ $json.threadId }}",
+        "simple": true,
+        "options": {
+          "returnOnlyMessages": false
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "¿Es respuesta a un mail mío?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Lógica del nodo \"¿Es respuesta a un mail mío?\" (Code node de n8n).\n// Se mantiene en un archivo aparte para poder probarla con `node probar-logica.js`.\n// Recibe el hilo de Gmail (con returnOnlyMessages = false) y el mail que disparó el flujo.\nfunction evaluar(hilo, mail) {\n  const mensajes = Array.isArray(hilo.messages) ? hilo.messages : [];\n  const etiquetas = (m) => [\n    ...(m.labelIds || []),\n    ...((m.labels || []).map((l) => l.id)),\n  ];\n  const yoEscribi = mensajes.some((m) => etiquetas(m).includes('SENT'));\n  const de = mail.From || mail.from || '(remitente desconocido)';\n  const asunto = mail.Subject || mail.subject || '(sin asunto)';\n  const resumen = String(mail.snippet || '').replace(/\\s+/g, ' ').trim().slice(0, 200);\n  const rebote = /mailer-daemon|postmaster|mail delivery/i.test(de);\n  const link = 'https://mail.google.com/mail/u/0/#all/' + (mail.threadId || hilo.id || '');\n  const texto =\n    (rebote ? '⚠️ Rebotó un mail tuyo' : '📩 Te respondió ' + de) +\n    '\\nAsunto: ' + asunto +\n    (resumen ? '\\n\"' + resumen + '\"' : '') +\n    '\\n' + link;\n  return { yoEscribi, rebote, de, asunto, resumen, link, texto };\n}\n\n// El mail que disparó el flujo (sale del primer nodo)\nconst mail = $('Nuevo mail en Gmail').item.json;\nreturn { json: evaluar($json, mail) };\n"
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Sí, yo escribí primero",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.yoEscribi }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        -100
+      ],
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Avisar por WhatsApp (Meta)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        100
+      ],
+      "disabled": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/TU_PHONE_NUMBER_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: '598TUCELULAR', type: 'template', template: { name: 'aviso_mail', language: { code: 'es' }, components: [ { type: 'body', parameters: [ { type: 'text', text: $json.rebote ? 'Rebote: ' + $json.de : $json.de }, { type: 'text', text: $json.asunto } ] } ] } }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Nuevo mail en Gmail": {
+      "main": [
+        [
+          {
+            "node": "Traer la conversación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer la conversación": {
+      "main": [
+        [
+          {
+            "node": "¿Es respuesta a un mail mío?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es respuesta a un mail mío?": {
+      "main": [
+        [
+          {
+            "node": "Sí, yo escribí primero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sí, yo escribí primero": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar por WhatsApp (Meta)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Montevideo"
+  },
+  "pinData": {},
+  "active": false
+}
