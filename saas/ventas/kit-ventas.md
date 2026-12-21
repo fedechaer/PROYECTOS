@@ -21,6 +21,7 @@ Servicio técnico en la calle: control de plagas, aire acondicionado, ascensores
   - Aire: garantía de las reparaciones y contratos de mantenimiento con empresas.
   - Ascensores: mantenimiento periódico obligatorio e informe anual a la Intendencia por cada ascensor.
   - Alarmas: instalaciones y services con firma del cliente.
+  - Generadores y limpieza de tanques (tanda 3): mantenimiento preventivo mensual e historial por equipo; constancia por edificio.
   - Extintores (agregado en la tanda 2): retiro, recarga y devolución de equipos, e inspecciones con documentación para Bomberos.
 - **Lo que ya muestra la demo:** lista de visitas del técnico, cierre con firma, fotos y GPS sin señal,
   y comprobante por WhatsApp. En la demo, "entrega" se dice "visita".
