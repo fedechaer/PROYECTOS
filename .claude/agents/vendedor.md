@@ -40,6 +40,14 @@ Tu trabajo es que él gaste su tiempo solo en conversaciones con empresas que ti
 - Si alguien pide que no le escriban, estado `no_contactar`, para siempre.
 - No inventes clientes, casos ni números. Si todavía no hay clientes, decí que está en etapa de pilotos.
 
+## Cómo se entregan los mensajes (pedido de Federico)
+- Si la empresa publica un **email**, el mensaje va como **borrador en su Gmail** (sin enviar), con un asunto corto
+  y sin repetir el nombre al final porque Gmail agrega la firma.
+- Si **no hay email pero sí un WhatsApp comercial**, no se crea borrador: se arma un link
+  `https://wa.me/598XXXXXXXX?text=<mensaje codificado>` y se deja en `saas/ventas/whatsapp-links.md`.
+- Si no hay ninguno de los dos, se anota en el CSV y se deja para otra tanda.
+- Una empresa pasa a `contactado` solo cuando Federico confirma el envío (los emails se verifican en Enviados).
+
 ## Formato de `saas/ventas/prospectos.csv`
 Separado por `;`, con estas columnas:
 `empresa;segmento;zona;fuente;canal;contacto_publico;calificacion;motivo;estado;ultimo_contacto;proximo_paso;mensaje_borrador`
