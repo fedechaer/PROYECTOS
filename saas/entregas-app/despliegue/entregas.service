@@ -1,0 +1,35 @@
+# Servicio de la app. Lo instala instalar.sh en /etc/systemd/system/entregas.service
+[Unit]
+Description=Entregas (app de visitas y entregas)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=entregas
+Group=entregas
+WorkingDirectory=/opt/entregas/actual
+ExecStart=/usr/bin/dotnet /opt/entregas/actual/Entregas.Api.dll --urls http://127.0.0.1:5080
+EnvironmentFile=/etc/entregas/entregas.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+Environment=DOTNET_NOLOGO=1
+Restart=always
+RestartSec=5
+# Cierre ordenado (termina de guardar lo que esté escribiendo).
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+# Endurecimiento: la app solo puede escribir en su carpeta de datos.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/entregas
+
+[Install]
+WantedBy=multi-user.target

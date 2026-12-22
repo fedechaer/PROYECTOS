@@ -1,0 +1,20 @@
+# Lo genera instalar.sh en /etc/caddy/Caddyfile. Caddy saca y renueva solo el certificado HTTPS (Let's Encrypt).
+__DOMINIO__ {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		-Server
+	}
+
+	# Fotos y planillas: hasta 25 MB por pedido (la app limita cada archivo por su cuenta).
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy 127.0.0.1:5080
+}

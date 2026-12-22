@@ -197,7 +197,8 @@ Decisiones de diseño:
 
 ## Qué falta para salir a producción
 
-1. **Publicarlo**: VPS (Contabo) con HTTPS y dominio. Sin HTTPS el celular no da el GPS.
+1. **Publicarlo**: el kit ya está listo y probado en [`despliegue/`](despliegue/README.md) (VPS Ubuntu con HTTPS
+   automático, servicio, respaldo a la nube cifrado, actualizaciones con vuelta atrás). Falta correrlo en el VPS.
 2. **Copiar los respaldos fuera del servidor**: sincronizar `datos/respaldos` y `datos/empresas/*/archivos` con
    la nube (rclone con un cron, por ejemplo). El respaldo diario ya se genera solo.
 3. **App instalable (PWA)**: que la app del chofer abra aunque el celular arranque sin señal. Hoy ya guarda las

@@ -1,0 +1,4 @@
+# Los scripts del servidor siempre con saltos de línea de Linux, aunque se clone en Windows.
+*.sh text eol=lf
+entregas.service text eol=lf
+Caddyfile.plantilla text eol=lf

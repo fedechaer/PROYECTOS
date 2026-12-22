@@ -6,6 +6,8 @@ using Entregas.Api.Datos;
 using Entregas.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +20,18 @@ builder.Services.AddSingleton(sp =>
     return new Almacen(Path.Combine(env.ContentRootPath, carpeta));
 });
 builder.Services.AddHttpContextAccessor();
+
+// Las claves que firman la cookie de sesión se guardan junto a los datos: así un reinicio o una actualización
+// no deja afuera a todos los usuarios.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Entregas")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(
+        builder.Environment.ContentRootPath, builder.Configuration["Datos:Carpeta"] ?? "datos", "claves")));
+
+// En el servidor la app está detrás de Caddy (HTTPS): tomar la IP real del cliente (límite de intentos) y saber
+// que la conexión original fue https (cookie Secure). Solo se confía en el proxy local.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 builder.Services.AddScoped<ITenant, TenantDesdeSesion>();
 builder.Services.AddDbContextFactory<CentralDb>((sp, o) => o.UseSqlite(sp.GetRequiredService<Almacen>().CadenaCentral));
 builder.Services.AddSingleton<FabricaDb>();
@@ -83,6 +97,8 @@ using (var scope = app.Services.CreateScope())
         await Semilla.EjecutarAsync(central, scope.ServiceProvider.GetRequiredService<FabricaDb>());
 }
 
+app.UseForwardedHeaders();
+
 // Cualquier ValidacionException se devuelve como 400 con el mensaje para el usuario.
 app.Use(async (ctx, next) =>
 {
@@ -107,6 +123,10 @@ app.MapComprobantes();
 app.MapEmpresa();
 app.MapImportarHistorial();
 app.MapSuper();
+
+// Para chequear que la app está viva (lo usa el script de actualización antes de dar por buena una versión).
+app.MapGet("/salud", async (CentralDb central) =>
+    await central.Database.CanConnectAsync() ? Results.Ok(new { ok = true }) : Results.StatusCode(503));
 
 app.Run();
 
