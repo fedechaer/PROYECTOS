@@ -20,8 +20,8 @@
   <div class="toolbar">
     <h1 id="titulo"></h1>
     <input type="date" id="fecha" style="width:auto">
-    <a class="btn sec" id="btnExportar" href="/api/exportar" title="Descarga todo en Excel">Exportar Excel</a>
-    <button class="btn sec" id="btnImportar">Importar</button>
+    <a class="btn sec" id="btnExportar" data-mod="exportarExcel" href="/api/exportar" title="Descarga todo en Excel">Exportar Excel</a>
+    <button class="btn sec" id="btnImportar" data-mod="importar">Importar</button>
     <button class="btn" id="btnNueva">+ Nueva</button>
   </div>
 
@@ -67,8 +67,9 @@
       <label class="f">Dirección</label><input name="direccion" maxlength="200" placeholder="Solo si es cliente nuevo">
       <label class="f">Teléfono (para mandarle el comprobante)</label><input name="telefono" maxlength="30" placeholder="099 123 456">
     </div>
-    <div class="solo-servicio"><label class="f">Equipo</label><input name="equipo" list="listaEquipos" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2"><datalist id="listaEquipos"></datalist></div>
+    <div data-mod="equipo"><label class="f">Equipo</label><input name="equipo" list="listaEquipos" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2"><datalist id="listaEquipos"></datalist></div>
     <label class="f" data-t="detalle"></label><input name="detalle" required maxlength="300">
+    <div id="extrasAlta"></div>
     <label class="f" data-t="Chofer"></label><select name="choferId" class="selChofer"></select>
     <div class="actions"><button type="button" class="btn sec" onclick="dlgNueva.close()">Cancelar</button><button class="btn">Guardar</button></div>
   </form>
@@ -135,9 +136,6 @@
   <h3>Personalizar</h3>
   <form id="formMarca" class="form" method="dialog">
     <label class="f">Nombre de la empresa</label><input name="nombre" required maxlength="100">
-    <label class="f">A qué se dedican</label>
-    <select name="rubro"><option value="Reparto">Reparto / distribución (entregas y choferes)</option>
-      <option value="ServicioTecnico">Servicio técnico (visitas y técnicos)</option></select>
     <label class="f">Color principal</label>
     <div style="display:flex;gap:8px;align-items:center"><input type="color" name="color" style="width:60px;height:40px;padding:2px"><input name="colorTxt" maxlength="7" style="width:110px"></div>
     <div class="colores" id="coloresSugeridos"></div>
@@ -295,6 +293,7 @@ function htmlVisita(v, { conCliente = false } = {}) {
     <p>${esc(v.detalle)}</p>
     ${v.trabajo ? `<p>🔧 <b>${esc(v.trabajo)}</b></p>` : ""}
     ${v.observacion ? `<p class="muted">${esc(v.observacion)}</p>` : ""}
+    ${Object.keys(v.extras || {}).length ? `<p class="muted">${extrasTexto(v.extras)}</p>` : ""}
     ${tiraFotos(v.fotos, f => `/api/fotos/${f.id}`)}
     ${v.estado !== "Pendiente" && !v.historica ? `<a class="muted" href="${urlComprobante(v.token)}" target="_blank">Ver comprobante</a>` : ""}
   </div>`;
@@ -407,6 +406,7 @@ function nuevaEntrega(c = null) {
   clienteElegido = null;
   $("#infoCliente").innerHTML = "";
   $("#datosNuevo").classList.remove("hidden");
+  $("#extrasAlta").innerHTML = camposDe("Alta").map(x => campoExtraHtml(x)).join("");
   if (c) { $("#formNueva").cliente.value = c.nombre; elegirCliente(); }
   dlgNueva.showModal();
 }
@@ -439,7 +439,7 @@ $("#formNueva").onsubmit = async e => {
   try {
     await api("/api/entregas", { method: "POST", body: {
       fecha: fechaSel(), clienteId: clienteElegido?.id ?? null, cliente: f.cliente, direccion: f.direccion, telefono: f.telefono,
-      detalle: f.detalle, equipo: f.equipo, choferId: f.choferId ? +f.choferId : null } });
+      detalle: f.detalle, equipo: f.equipo, choferId: f.choferId ? +f.choferId : null, extras: leerExtras($("#extrasAlta")) } });
     dlgNueva.close(); toast("Agregada a la agenda"); cargarClientes(); cargar();
   } catch (err) { toast(err.message, true); }
 };
@@ -557,7 +557,7 @@ $("#formMarca").fuente.innerHTML = FUENTES.map(f => `<option>${f}</option>`).joi
 $("#coloresSugeridos").innerHTML = SUGERIDOS.map(c => `<button type="button" style="background:${c}" data-color="${c}" title="${c}"></button>`).join("");
 function muestraMarca() {
   const f = $("#formMarca");
-  const m = { ...marca, nombre: f.nombre.value || marca.nombre, rubro: f.rubro.value, color: f.color.value, fuente: f.fuente.value,
+  const m = { ...marca, nombre: f.nombre.value || marca.nombre, color: f.color.value, fuente: f.fuente.value,
     encabezado: f.encabezado.value, bordes: f.bordes.value };
   aplicarMarca(m);
   $("#muestraBarra").textContent = m.nombre;
@@ -565,7 +565,7 @@ function muestraMarca() {
 }
 $("#btnMarca").onclick = () => {
   const f = $("#formMarca");
-  f.nombre.value = marca.nombre; f.rubro.value = marca.rubro; f.color.value = f.colorTxt.value = marca.color; f.fuente.value = marca.fuente;
+  f.nombre.value = marca.nombre; f.color.value = f.colorTxt.value = marca.color; f.fuente.value = marca.fuente;
   f.encabezado.value = marca.encabezado; f.bordes.value = marca.bordes;
   $("#archivoLogo").value = "";
   $("#btnQuitarLogo").classList.toggle("hidden", !marca.tieneLogo);
@@ -592,7 +592,7 @@ $("#formMarca").onsubmit = async e => {
   e.preventDefault();
   const f = $("#formMarca");
   try {
-    marca = await api("/api/empresa", { method: "PUT", body: { nombre: f.nombre.value, rubro: f.rubro.value, color: f.color.value, fuente: f.fuente.value,
+    marca = await api("/api/empresa", { method: "PUT", body: { nombre: f.nombre.value, color: f.color.value, fuente: f.fuente.value,
       encabezado: f.encabezado.value, bordes: f.bordes.value } });
     const logo = $("#archivoLogo").files[0];
     if (logo) { const fd = new FormData(); fd.append("logo", logo); marca = await api("/api/empresa/logo", { method: "POST", body: fd }); }

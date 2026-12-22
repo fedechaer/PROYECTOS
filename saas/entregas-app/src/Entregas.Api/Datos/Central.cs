@@ -1,0 +1,145 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+
+namespace Entregas.Api.Datos;
+
+/// <summary>
+/// Base central (datos/central.db): solo qué empresas existen, cómo está configurada cada una y qué email
+/// pertenece a qué empresa. Los datos de trabajo (clientes, visitas, fotos) de cada empresa viven en su propia
+/// base y su propia carpeta: datos/empresas/{carpeta}/.
+/// </summary>
+public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
+{
+    public DbSet<Empresa> Empresas => Set<Empresa>();
+    public DbSet<Cuenta> Cuentas => Set<Cuenta>();
+    public DbSet<SuperAdmin> SuperAdmins => Set<SuperAdmin>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<Empresa>(e =>
+        {
+            e.HasIndex(x => x.Carpeta).IsUnique();
+            e.Property(x => x.Rubro).HasConversion<string>();
+        });
+        b.Entity<Cuenta>(e =>
+        {
+            e.HasIndex(x => x.Email).IsUnique();
+            e.HasIndex(x => new { x.EmpresaId, x.UsuarioId }).IsUnique();
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<SuperAdmin>(e => e.HasIndex(x => x.Email).IsUnique());
+    }
+
+    /// <summary>¿El email ya lo usa alguien (de cualquier empresa, o un súper administrador)?</summary>
+    public async Task<bool> EmailUsadoAsync(string email, int? salvoEmpresa = null, int? salvoUsuario = null) =>
+        await SuperAdmins.AnyAsync(a => a.Email == email) ||
+        await Cuentas.AnyAsync(c => c.Email == email && !(c.EmpresaId == salvoEmpresa && c.UsuarioId == salvoUsuario));
+}
+
+public class Empresa
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    /// <summary>Nombre de la carpeta de la empresa (datos/empresas/{Carpeta}). No cambia nunca.</summary>
+    public string Carpeta { get; set; } = "";
+    public DateTime CreadaEn { get; set; } = DateTime.UtcNow;
+    /// <summary>Si no paga o deja de usarlo: nadie de la empresa puede entrar, pero los datos quedan.</summary>
+    public bool Activa { get; set; } = true;
+    public Rubro Rubro { get; set; } = Rubro.Reparto;
+
+    // Marca
+    public string Color { get; set; } = Marca.ColorPorDefecto;
+    public string Fuente { get; set; } = Marca.FuentePorDefecto;
+    public string? LogoArchivo { get; set; }
+    public string Encabezado { get; set; } = "Oscuro";
+    public string Bordes { get; set; } = "Redondeados";
+
+    // Configuración a medida (JSON): qué módulos usa, qué campos propios tiene y cómo llama a las cosas.
+    public string ModulosJson { get; set; } = "";
+    public string CamposJson { get; set; } = "[]";
+    public string VocabularioJson { get; set; } = "{}";
+
+    static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    [NotMapped]
+    public Modulos Modulos
+    {
+        get => string.IsNullOrEmpty(ModulosJson) ? Modulos.PorDefecto(Rubro) : JsonSerializer.Deserialize<Modulos>(ModulosJson, Json)!;
+        set => ModulosJson = JsonSerializer.Serialize(value, Json);
+    }
+
+    [NotMapped]
+    public List<CampoExtra> Campos
+    {
+        get => JsonSerializer.Deserialize<List<CampoExtra>>(CamposJson, Json) ?? [];
+        set => CamposJson = JsonSerializer.Serialize(value, Json);
+    }
+
+    [NotMapped]
+    public Dictionary<string, string> Vocabulario
+    {
+        get => JsonSerializer.Deserialize<Dictionary<string, string>>(VocabularioJson, Json) ?? [];
+        set => VocabularioJson = JsonSerializer.Serialize(value, Json);
+    }
+}
+
+/// <summary>Índice de logins: el email dice en qué empresa (y qué usuario de esa base) está la cuenta.</summary>
+public class Cuenta
+{
+    public int Id { get; set; }
+    public string Email { get; set; } = "";
+    public int EmpresaId { get; set; }
+    public int UsuarioId { get; set; }
+}
+
+/// <summary>Quien administra el SaaS (Federico): crea empresas y las configura. No pertenece a ninguna.</summary>
+public class SuperAdmin
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+}
+
+public enum ModoFirma { Obligatoria, Opcional, No }
+
+/// <summary>Qué partes del sistema usa cada empresa. Lo que está apagado no aparece en ninguna pantalla.</summary>
+public class Modulos
+{
+    public ModoFirma Firma { get; set; } = ModoFirma.Obligatoria;
+    public bool Fotos { get; set; } = true;
+    public bool FotosAntes { get; set; }
+    public bool Gps { get; set; } = true;
+    public bool TrabajoRealizado { get; set; }
+    public bool Equipo { get; set; }
+    public bool Garantia { get; set; }
+    /// <summary>El técnico/chofer ve lo que se le hizo antes al cliente.</summary>
+    public bool VerAnteriores { get; set; }
+    public bool WhatsApp { get; set; } = true;
+    public bool OrdenRecorrido { get; set; } = true;
+    public bool Importar { get; set; } = true;
+    public bool ExportarExcel { get; set; } = true;
+
+    public static Modulos PorDefecto(Rubro r) => r == Rubro.ServicioTecnico
+        ? new() { FotosAntes = true, TrabajoRealizado = true, Equipo = true, Garantia = true, VerAnteriores = true }
+        : new();
+}
+
+public enum TipoCampo { Texto, Numero, SiNo, Lista, Fecha }
+public enum MomentoCampo { Alta, Cierre }
+
+/// <summary>
+/// Campo propio de una empresa (ej: "Monto cobrado", "Forma de pago", "N° de serie").
+/// Alta: lo carga la oficina al agendar. Cierre: lo carga el técnico/chofer al terminar.
+/// </summary>
+public class CampoExtra
+{
+    public string Clave { get; set; } = "";
+    public string Nombre { get; set; } = "";
+    public TipoCampo Tipo { get; set; } = TipoCampo.Texto;
+    public List<string> Opciones { get; set; } = [];
+    public bool Obligatorio { get; set; }
+    public MomentoCampo Momento { get; set; } = MomentoCampo.Cierre;
+    public bool EnComprobante { get; set; }
+}

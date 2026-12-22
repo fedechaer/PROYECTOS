@@ -7,7 +7,8 @@ namespace Entregas.Api.Endpoints;
 /// <summary>Lo que usa el dueño / despachante desde el panel web.</summary>
 public static class AdminEndpoints
 {
-    public record NuevaEntregaReq(DateOnly? Fecha, int? ClienteId, string? Cliente, string? Direccion, string? Telefono, string? Detalle, int? ChoferId, string? Equipo = null);
+    public record NuevaEntregaReq(DateOnly? Fecha, int? ClienteId, string? Cliente, string? Direccion, string? Telefono, string? Detalle, int? ChoferId, string? Equipo = null,
+        Dictionary<string, string?>? Extras = null);
     public record EditarEntregaReq(int? ChoferId, string? Detalle, string? Equipo = null);
     public record OrdenReq(DateOnly? Fecha, int[]? Ids);
     public record ReabrirReq(string? Motivo);
@@ -29,10 +30,12 @@ public static class AdminEndpoints
             return Results.Ok(lista.Select(EntregaDto.De));
         });
 
-        g.MapPost("/entregas", async (NuevaEntregaReq r, AppDb db) =>
+        g.MapPost("/entregas", async (NuevaEntregaReq r, AppDb db, CentralDb central) =>
         {
+            var emp = await central.Empresas.FirstAsync(x => x.Id == db.EmpresaActual);
             var detalle = Validar.Requerido(r.Detalle, "el detalle", Validar.Detalle);
-            var equipo = Validar.Opcional(r.Equipo, "el equipo", Validar.Equipo);
+            var equipo = emp.Modulos.Equipo ? Validar.Opcional(r.Equipo, "el equipo", Validar.Equipo) : null;
+            var extras = Configuracion.LeerExtras(emp.Campos, MomentoCampo.Alta, k => r.Extras?.GetValueOrDefault(k), true);
             var f = Validar.Fecha(r.Fecha);
             if (r.ChoferId is int cid && !await EsChoferActivo(db, cid)) return Error("Chofer inválido");
 
@@ -47,6 +50,7 @@ public static class AdminEndpoints
                 ChoferId = r.ChoferId,
                 Detalle = detalle,
                 Equipo = equipo,
+                Extras = extras,
             };
             db.Entregas.Add(e);
             db.Registrar(e, Acciones.Creada, detalle);
@@ -132,6 +136,7 @@ public static class AdminEndpoints
                         + (e.GarantiaHasta is null ? "" : $" · garantía hasta {e.GarantiaHasta:dd/MM/yyyy}")
                         + (e.FirmaArchivo is null ? "" : $" · firma: {e.FirmaArchivo}")
                         + string.Concat(e.Fotos.Where(x => x.Vigente).Select(x => $" · foto {x.Tipo}: {x.Archivo}"))
+                        + string.Concat(e.Extras.Select(x => $" · {x.Key}: {x.Value}"))
                         + $". Motivo: {motivo}";
             db.Registrar(e, Acciones.Reabierta, antes);
 
@@ -162,8 +167,10 @@ public static class AdminEndpoints
         });
 
         // Pegar desde Excel o subir un CSV: cliente;dirección;detalle;chofer[;equipo]
-        g.MapPost("/entregas/importar", async (ImportarReq r, AppDb db) =>
+        g.MapPost("/entregas/importar", async (ImportarReq r, AppDb db, CentralDb central) =>
         {
+            if (!(await central.Empresas.FirstAsync(x => x.Id == db.EmpresaActual)).Modulos.Importar)
+                return Error("La importación no está habilitada para esta empresa", 403);
             var f = Validar.Fecha(r.Fecha);
             if ((r.Texto ?? "").Length > 200_000) return Error("El archivo es demasiado grande (máximo ~2000 filas)");
             var choferes = await db.Usuarios.Where(u => u.Rol == Rol.Chofer && u.Activo).ToListAsync();
@@ -257,30 +264,30 @@ public static class AdminEndpoints
             .Where(u => u.Rol == Rol.Chofer).OrderBy(u => u.Nombre)
             .Select(u => new { u.Id, u.Nombre, u.Email, u.Activo }).ToListAsync()));
 
-        g.MapPost("/choferes", async (ChoferReq r, AppDb db) =>
+        g.MapPost("/choferes", async (ChoferReq r, AppDb db, CentralDb central, FabricaDb fabrica) =>
         {
             var nombre = Validar.Requerido(r.Nombre, "el nombre", Validar.Nombre);
             var email = Validar.Email(r.Email);
             var clave = Validar.Clave(r.Password);
-            if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.Email == email))
+            if (await central.EmailUsadoAsync(email))
                 return Error("Ya existe un usuario con ese email", 409);
 
-            var u = new Usuario { Nombre = nombre, Email = email, Rol = Rol.Chofer };
-            u.PasswordHash = Claves.Hash(u, clave);
-            db.Usuarios.Add(u);
-            await db.SaveChangesAsync();
+            var u = await Empresas.AgregarUsuarioAsync(central, fabrica, db.EmpresaActual, nombre, email, clave, Rol.Chofer);
             return Results.Created($"/api/choferes/{u.Id}", new { u.Id, u.Nombre, u.Email, u.Activo });
         });
 
         // Editar nombre/email. La contraseña es opcional: si viene, se la resetea (el chofer después la cambia).
-        g.MapPut("/choferes/{id:int}", async (int id, ChoferReq r, AppDb db) =>
+        g.MapPut("/choferes/{id:int}", async (int id, ChoferReq r, AppDb db, CentralDb central) =>
         {
             var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Id == id && x.Rol == Rol.Chofer);
             if (u is null) return Results.NotFound();
             var nombre = Validar.Requerido(r.Nombre, "el nombre", Validar.Nombre);
             var email = Validar.Email(r.Email);
-            if (email != u.Email && await db.Usuarios.IgnoreQueryFilters().AnyAsync(x => x.Email == email))
+            if (email != u.Email && await central.EmailUsadoAsync(email, db.EmpresaActual, u.Id))
                 return Error("Ya existe un usuario con ese email", 409);
+            var cuenta = await central.Cuentas.FirstAsync(c => c.EmpresaId == db.EmpresaActual && c.UsuarioId == u.Id);
+            cuenta.Email = email;
+            await central.SaveChangesAsync();
             u.Nombre = nombre;
             u.Email = email;
             if (!string.IsNullOrEmpty(r.Password)) u.PasswordHash = Claves.Hash(u, Validar.Clave(r.Password));

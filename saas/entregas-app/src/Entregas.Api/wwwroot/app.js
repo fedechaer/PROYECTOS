@@ -36,6 +36,43 @@ const VOCAB = {
   },
 };
 let T = VOCAB.Reparto;
+// Módulos encendidos y campos propios de la empresa (los configura el súper administrador).
+let M = {};
+let CAMPOS = [];
+const mayus = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+// Arma el vocabulario: el del rubro + las palabras que la empresa renombró.
+function vocabulario(m) {
+  const base = VOCAB[m.rubro] || VOCAB.Reparto;
+  const v = m.vocabulario || {};
+  const t = { ...base, estados: { ...base.estados } };
+  for (const k of ["entrega", "entregas", "chofer", "choferes"]) if (v[k]) { t[k] = v[k]; t[mayus(k)] = mayus(v[k]); }
+  if (v.agenda) t.agenda = v.agenda;
+  if (v.detalle) t.detalle = v.detalle;
+  if (v.comprobante) t.comprobante = v.comprobante;
+  for (const k of ["Entregado", "Parcial", "Rechazado"]) if (v[k]) t.estados[k] = v[k];
+  return t;
+}
+
+// Campo propio como input (name="extra.clave").
+function campoExtraHtml(c, valor = "") {
+  const id = `extra-${c.clave}`, req = c.obligatorio ? " *" : "", nombre = `extra.${c.clave}`;
+  let input;
+  if (c.tipo === "Lista") input = `<select id="${id}" name="${nombre}"><option value="">—</option>${c.opciones.map(o => `<option ${o === valor ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  else if (c.tipo === "SiNo") input = `<select id="${id}" name="${nombre}"><option value="">—</option><option ${valor === "Sí" ? "selected" : ""}>Sí</option><option ${valor === "No" ? "selected" : ""}>No</option></select>`;
+  else input = `<input id="${id}" name="${nombre}" value="${esc(valor)}" type="${c.tipo === "Fecha" ? "date" : "text"}" ${c.tipo === "Numero" ? 'inputmode="decimal"' : ""} maxlength="300">`;
+  return `<label class="f" for="${id}">${esc(c.nombre)}${req}</label>${input}`;
+}
+const camposDe = momento => CAMPOS.filter(c => c.momento === momento);
+function leerExtras(cont) {
+  const r = {};
+  cont.querySelectorAll('[name^="extra."]').forEach(el => { if (el.value.trim()) r[el.name.slice(6)] = el.value.trim(); });
+  return r;
+}
+// "monto: 1500 · pago: Efectivo" con los nombres lindos.
+function extrasTexto(extras) {
+  return Object.entries(extras || {}).map(([k, v]) => `${esc(CAMPOS.find(c => c.clave === k)?.nombre || k)}: ${esc(v)}`).join(" · ");
+}
 
 const pill = estado => `<span class="pill ${estado}">${esc(T.estados[estado] || estado)}</span>`;
 const fechaCorta = iso => iso ? new Date(iso + "T12:00").toLocaleDateString("es-UY", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
@@ -47,7 +84,9 @@ function mezclar(hex, conBlanco) {
 }
 function aplicarMarca(m, urlLogo = "/api/empresa/logo") {
   if (!m) return;
-  T = VOCAB[m.rubro] || VOCAB.Reparto;
+  T = vocabulario(m);
+  M = m.modulos || {};
+  CAMPOS = m.campos || [];
   const raiz = document.documentElement.style;
   raiz.setProperty("--brand", m.color);
   raiz.setProperty("--brand2", mezclar(m.color, .88));
@@ -75,6 +114,11 @@ function aplicarMarca(m, urlLogo = "/api/empresa/logo") {
   document.querySelectorAll("[data-t]").forEach(el => el.textContent = T[el.dataset.t] ?? el.textContent);
   document.querySelectorAll(".solo-servicio").forEach(el => el.classList.toggle("hidden", !T.servicio));
   document.querySelectorAll(".solo-reparto").forEach(el => el.classList.toggle("hidden", T.servicio));
+  // data-mod="fotos" se esconde si el módulo está apagado (data-mod="firma" se apaga con firma = "No").
+  document.querySelectorAll("[data-mod]").forEach(el => {
+    const v = M[el.dataset.mod];
+    el.classList.toggle("hidden", v === false || v === "No");
+  });
 }
 const fechaLarga = iso => new Date(iso + "T12:00").toLocaleDateString("es-UY", { weekday: "long", day: "numeric", month: "long" });
 const urlComprobante = token => `${location.origin}/comprobante.html?t=${token}`;
@@ -107,9 +151,20 @@ async function salir() {
 // Carga el usuario logueado y lo manda a su pantalla si está en la equivocada.
 async function sesion(rolEsperado) {
   const yo = await api("/api/auth/yo");
+  if (yo.rol === "Super") { if (rolEsperado !== "Super") { location.href = "/super.html"; throw new Error("redirigiendo"); } return yo; }
   aplicarMarca(yo.marca);
   if (rolEsperado && yo.rol !== rolEsperado) { location.href = yo.rol === "Admin" ? "/panel.html" : "/chofer.html"; throw new Error("redirigiendo"); }
+  if (yo.soporte) bandaSoporte(yo);
   return yo;
+}
+
+// Aviso arriba cuando el súper administrador está dentro de una empresa.
+function bandaSoporte(yo) {
+  const b = document.createElement("div");
+  b.className = "banda-soporte";
+  b.innerHTML = `Modo soporte · estás viendo <b>${esc(yo.empresa)}</b> <button class="sec">Volver a empresas</button>`;
+  b.querySelector("button").onclick = async () => { await api("/api/super/volver", { method: "POST" }); location.href = "/super.html"; };
+  document.body.prepend(b);
 }
 
 // Id único para cada confirmación del chofer (crypto.randomUUID solo existe en https/localhost).

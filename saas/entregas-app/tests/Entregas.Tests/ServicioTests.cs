@@ -124,9 +124,11 @@ public class ServicioTests
         var fechas = ficha.GetProperty("visitas").EnumerateArray().Select(x => x.GetProperty("fecha").GetString()).ToList();
         Assert.Equal(fechas.OrderByDescending(x => x), fechas); // la más nueva primero
 
-        // La distribuidora no ve los clientes del service.
+        // La distribuidora no ve los clientes del service: con el mismo número ve su propio cliente (cada empresa
+        // tiene su base), nunca a María.
         var otra = await app.LoginAsync("admin@demo.uy");
-        Assert.Equal(HttpStatusCode.NotFound, (await otra.GetAsync($"/api/clientes/{maria.GetProperty("id").GetInt32()}/historial")).StatusCode);
+        var r = await otra.GetAsync($"/api/clientes/{maria.GetProperty("id").GetInt32()}/historial");
+        if (r.StatusCode == HttpStatusCode.OK) Assert.NotEqual("María Rodríguez", (await Leer(r)).GetProperty("nombre").GetString());
     }
 
     const string Planilla =

@@ -1,6 +1,10 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json;
+
 namespace Entregas.Api.Datos;
 
-public enum Rol { Admin, Chofer }
+/// <summary>Super: administra el SaaS (no pertenece a ninguna empresa).</summary>
+public enum Rol { Admin, Chofer, Super }
 
 public enum EstadoEntrega { Pendiente, Entregado, Parcial, Rechazado }
 
@@ -16,23 +20,6 @@ public enum TipoFoto { Antes, Despues, Otra }
 public interface IDeEmpresa
 {
     int EmpresaId { get; set; }
-}
-
-public class Empresa
-{
-    public int Id { get; set; }
-    public string Nombre { get; set; } = "";
-    public DateTime CreadaEn { get; set; } = DateTime.UtcNow;
-    public Rubro Rubro { get; set; } = Rubro.Reparto;
-
-    // Marca de la empresa: el panel, la app del celular y el comprobante salen con sus colores.
-    public string Color { get; set; } = Marca.ColorPorDefecto;
-    public string Fuente { get; set; } = Marca.FuentePorDefecto;
-    public string? LogoArchivo { get; set; }
-    /// <summary>Oscuro, Color (el color de la marca) o Claro.</summary>
-    public string Encabezado { get; set; } = "Oscuro";
-    /// <summary>Redondeados o Rectos.</summary>
-    public string Bordes { get; set; } = "Redondeados";
 }
 
 public class Usuario : IDeEmpresa
@@ -82,6 +69,16 @@ public class Entrega : IDeEmpresa
     public DateOnly? GarantiaHasta { get; set; }
     /// <summary>Vino de la planilla histórica (no la cerró nadie en la app: no tiene firma ni GPS).</summary>
     public bool Historica { get; set; }
+
+    /// <summary>Campos propios de la empresa (clave → valor), ver CampoExtra.</summary>
+    public string ExtrasJson { get; set; } = "{}";
+
+    [NotMapped]
+    public Dictionary<string, string> Extras
+    {
+        get => JsonSerializer.Deserialize<Dictionary<string, string>>(ExtrasJson) ?? [];
+        set => ExtrasJson = JsonSerializer.Serialize(value);
+    }
 
     // Lo que completa el chofer al cerrar
     public string? Observacion { get; set; }

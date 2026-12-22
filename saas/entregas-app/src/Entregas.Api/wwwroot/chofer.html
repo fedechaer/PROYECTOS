@@ -31,7 +31,7 @@
       <div id="dNotas"></div>
       <div id="dAnteriores"></div>
 
-      <div class="solo-servicio">
+      <div id="bloqueAntes">
         <label class="f">Fotos de antes</label>
         <input type="file" id="fotoAntes" accept="image/*" capture="environment" multiple>
         <div class="fotos" id="prevAntes"></div>
@@ -42,27 +42,37 @@
         <button data-v="Entregado"></button><button data-v="Parcial"></button><button data-v="Rechazado"></button>
       </div>
 
-      <div id="bloqueTrabajo" class="solo-servicio">
-        <label class="f">Trabajo realizado</label>
-        <textarea id="trabajo" rows="3" maxlength="1000" placeholder="Ej: cambio de vidrio y burlete, limpieza de ducto"></textarea>
-        <label class="f">Equipo</label>
-        <input id="equipo" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2">
-        <label class="f">Garantía</label>
-        <select id="garantia"><option value="0">Sin garantía</option><option value="1">1 mes</option><option value="3">3 meses</option>
-          <option value="6">6 meses</option><option value="12">12 meses</option><option value="24">24 meses</option></select>
+      <div id="bloqueTrabajo">
+        <div data-mod="trabajoRealizado">
+          <label class="f">Trabajo realizado</label>
+          <textarea id="trabajo" rows="3" maxlength="1000" placeholder="Ej: cambio de vidrio y burlete, limpieza de ducto"></textarea>
+        </div>
+        <div data-mod="equipo">
+          <label class="f">Equipo</label>
+          <input id="equipo" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2">
+        </div>
+        <div data-mod="garantia">
+          <label class="f">Garantía</label>
+          <select id="garantia"><option value="0">Sin garantía</option><option value="1">1 mes</option><option value="3">3 meses</option>
+            <option value="6">6 meses</option><option value="12">12 meses</option><option value="24">24 meses</option></select>
+        </div>
       </div>
+      <!-- Campos propios de la empresa que se cargan al terminar -->
+      <div id="extrasCierre" class="f-extras"></div>
 
       <div id="bloqueObs" class="hidden">
         <label class="f" data-t="motivo"></label>
         <textarea id="observacion" rows="2" maxlength="500"></textarea>
       </div>
 
-      <label class="f"><span class="solo-servicio">Fotos de después</span><span class="solo-reparto">Fotos (opcional)</span></label>
-      <input type="file" id="fotoDespues" accept="image/*" capture="environment" multiple>
-      <div class="fotos" id="prevDespues"></div>
+      <div data-mod="fotos">
+        <label class="f" id="tituloFotos">Fotos (opcional)</label>
+        <input type="file" id="fotoDespues" accept="image/*" capture="environment" multiple>
+        <div class="fotos" id="prevDespues"></div>
+      </div>
 
       <div id="bloqueRecibe">
-        <label class="f" data-t="recibe"></label>
+        <label class="f"><span data-t="recibe"></span><span id="firmaOpcional" class="muted"> (opcional)</span></label>
         <input id="recibio" placeholder="Nombre y apellido" maxlength="100" autocomplete="off">
         <label class="f">Firma <button class="btn sec sm" id="borrarFirma" type="button" style="float:right">Borrar</button></label>
         <canvas class="firma" id="firma"></canvas>
@@ -123,8 +133,9 @@ async function enviarCierre(item) {
   for (const k of ["trabajo", "equipo", "garantiaMeses"])
     if (item[k] != null && item[k] !== "") fd.append(k, item[k]);
   if (item.firma) fd.append("firma", item.firma, "firma.png");
+  for (const [k, v] of Object.entries(item.extras || {})) fd.append(`extra.${k}`, v);
   if (item.foto) fd.append("foto", item.foto, "foto.jpg");   // cierres guardados por la versión anterior
-  (item.fotos || []).forEach((f, i) => fd.append(f.tipo === "Antes" ? "antes" : T.servicio ? "despues" : "foto", f.blob, `${f.tipo}-${i}.jpg`));
+  (item.fotos || []).forEach((f, i) => fd.append(f.tipo === "Antes" ? "antes" : M.fotosAntes ? "despues" : "foto", f.blob, `${f.tipo}-${i}.jpg`));
   return api(`/api/chofer/entregas/${item.entregaId}/cerrar`, { method: "POST", body: fd });
 }
 
@@ -213,10 +224,15 @@ function abrir(id) {
   $("#equipo").value = actual.equipo || "";
   $("#fotoAntes").value = ""; $("#fotoDespues").value = "";
   $("#dNotas").innerHTML = ""; $("#dAnteriores").innerHTML = "";
-  if (T.servicio) cargarAnteriores(actual.id);
+  if (M.verAnteriores) cargarAnteriores(actual.id);
+  $("#extrasCierre").innerHTML = camposDe("Cierre").map(c => campoExtraHtml(c, actual.extras?.[c.clave] || "")).join("");
+  $("#bloqueAntes").classList.toggle("hidden", !(M.fotos && M.fotosAntes));
+  $("#tituloFotos").textContent = M.fotosAntes ? "Fotos de después" : "Fotos (opcional)";
+  $("#firmaOpcional").classList.toggle("hidden", M.firma !== "Opcional");
   document.querySelectorAll("#choices button").forEach(b => b.classList.remove("on"));
   $("#bloqueObs").classList.add("hidden");
-  $("#bloqueRecibe").classList.remove("hidden");
+  $("#bloqueTrabajo").classList.remove("hidden");
+  $("#bloqueRecibe").classList.toggle("hidden", M.firma === "No");
   mostrar("vistaDetalle");
   prepararFirma();
 }
@@ -226,8 +242,8 @@ $("#choices").onclick = e => {
   resultado = b.dataset.v;
   document.querySelectorAll("#choices button").forEach(x => x.classList.toggle("on", x === b));
   $("#bloqueObs").classList.toggle("hidden", resultado === "Entregado");
-  $("#bloqueTrabajo").classList.toggle("hidden", !T.servicio || resultado === "Rechazado");
-  $("#bloqueRecibe").classList.toggle("hidden", resultado === "Rechazado");
+  $("#bloqueTrabajo").classList.toggle("hidden", resultado === "Rechazado");
+  $("#bloqueRecibe").classList.toggle("hidden", resultado === "Rechazado" || M.firma === "No");
   if (resultado !== "Rechazado" && !firmado) prepararFirma();
 };
 
@@ -302,12 +318,16 @@ function pantallaListo({ titulo, icono, texto, wa }) {
 $("#confirmar").onclick = async () => {
   if (!resultado) return toast(`Elegí cómo terminó la ${T.entrega}`, true);
   if (resultado !== "Entregado" && !$("#observacion").value.trim()) return toast("Contá el motivo o qué faltó", true);
-  if (T.servicio && resultado !== "Rechazado" && !$("#trabajo").value.trim()) return toast("Contá qué trabajo se hizo", true);
-  if (resultado !== "Rechazado" && !$("#recibio").value.trim()) return toast(`Falta: ${T.recibe.toLowerCase()}`, true);
-  if (resultado !== "Rechazado" && !firmado) return toast("Falta la firma", true);
+  const seHizo = resultado !== "Rechazado", firmaObligatoria = M.firma === "Obligatoria" || M.firma === undefined;
+  if (M.trabajoRealizado && seHizo && !$("#trabajo").value.trim()) return toast("Contá qué trabajo se hizo", true);
+  const extras = leerExtras($("#extrasCierre"));
+  const falta = seHizo && camposDe("Cierre").find(c => c.obligatorio && !extras[c.clave]);
+  if (falta) return toast(`Falta: ${falta.nombre}`, true);
+  if (firmaObligatoria && seHizo && !$("#recibio").value.trim()) return toast(`Falta: ${T.recibe.toLowerCase()}`, true);
+  if (firmaObligatoria && seHizo && !firmado) return toast("Falta la firma", true);
 
   const btn = $("#confirmar"); btn.disabled = true; btn.textContent = "Guardando…";
-  const pos = await ubicacion();
+  const pos = M.gps === false ? null : await ubicacion();
   const item = {
     idCierre: nuevoId(),          // el mismo id en cada reintento: el servidor no lo registra dos veces
     entregaId: actual.id,
@@ -315,12 +335,13 @@ $("#confirmar").onclick = async () => {
     estado: resultado,
     recibio: $("#recibio").value.trim(),
     observacion: $("#observacion").value.trim(),
-    lat: pos?.latitude ?? null,
-    lng: pos?.longitude ?? null,
-    trabajo: T.servicio && resultado !== "Rechazado" ? $("#trabajo").value.trim() : "",
-    equipo: T.servicio ? $("#equipo").value.trim() : "",
-    garantiaMeses: T.servicio && resultado !== "Rechazado" ? $("#garantia").value : "",
-    firma: resultado !== "Rechazado" ? await blobDeCanvas() : null,
+    lat: M.gps === false ? null : pos?.latitude ?? null,
+    lng: M.gps === false ? null : pos?.longitude ?? null,
+    trabajo: M.trabajoRealizado && seHizo ? $("#trabajo").value.trim() : "",
+    equipo: M.equipo ? $("#equipo").value.trim() : "",
+    garantiaMeses: M.garantia && seHizo ? $("#garantia").value : "",
+    firma: M.firma !== "No" && seHizo && firmado ? await blobDeCanvas() : null,
+    extras,
     fotos: [...fotos.Antes.map(blob => ({ tipo: "Antes", blob })), ...fotos.Despues.map(blob => ({ tipo: "Despues", blob }))],
   };
   try {

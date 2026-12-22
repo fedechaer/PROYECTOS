@@ -15,26 +15,40 @@ public interface ITenant
     string Nombre { get; }
 }
 
+/// <summary>Empresa fija: para el comprobante público, el login, la semilla y el panel de súper administrador.</summary>
+public record TenantFijo(int EmpresaId, string Nombre = "Sistema", int UsuarioId = 0) : ITenant;
+
 public class TenantDesdeSesion(IHttpContextAccessor acc) : ITenant
 {
     ClaimsPrincipal? Usuario => acc.HttpContext?.User;
     public int EmpresaId => int.TryParse(Usuario?.FindFirstValue("empresa"), out var v) ? v : 0;
-    public int UsuarioId => int.TryParse(Usuario?.FindFirstValue(ClaimTypes.NameIdentifier), out var v) ? v : 0;
+    // En modo soporte (súper administrador dentro de una empresa) no es un usuario de esa base.
+    public int UsuarioId => Usuario?.HasClaim(c => c.Type == "soporte") != true &&
+                            int.TryParse(Usuario?.FindFirstValue(ClaimTypes.NameIdentifier), out var v) ? v : 0;
     public string Nombre => Usuario?.FindFirstValue(ClaimTypes.Name) ?? "Sistema";
 }
 
-/// <summary>Dónde viven la base SQLite y las fotos/firmas. Hoy disco local; mañana S3 o similar.</summary>
+/// <summary>
+/// Dónde viven los datos en disco:
+///   datos/central.db                       empresas, configuración y a qué empresa pertenece cada email
+///   datos/empresas/{carpeta}/datos.db       base de cada empresa
+///   datos/empresas/{carpeta}/archivos/      sus fotos, firmas y logo
+///   datos/respaldos/{carpeta}/AAAA-MM-DD.db respaldos diarios
+/// Cada carpeta de empresa se puede copiar, subir a la nube, entregar o borrar sin tocar a las demás.
+/// </summary>
 public class Almacen
 {
     public Almacen(string carpeta)
     {
-        Carpeta = Path.GetFullPath(carpeta);
-        Directory.CreateDirectory(Archivos);
+        Raiz = Path.GetFullPath(carpeta);
+        Directory.CreateDirectory(Path.Combine(Raiz, "empresas"));
     }
 
-    public string Carpeta { get; }
-    string Archivos => Path.Combine(Carpeta, "archivos");
-    public string CadenaConexion => $"Data Source={Path.Combine(Carpeta, "entregas.db")}";
+    public string Raiz { get; }
+    public string CadenaCentral => $"Data Source={Path.Combine(Raiz, "central.db")}";
+    public string CarpetaEmpresa(string carpeta) => Path.Combine(Raiz, "empresas", carpeta);
+    public string BaseEmpresa(string carpeta) => Path.Combine(CarpetaEmpresa(carpeta), "datos.db");
+    public string CarpetaRespaldos(string carpeta) => Path.Combine(Raiz, "respaldos", carpeta);
 
     static readonly Dictionary<string, string> Extensiones = new()
     {
@@ -46,18 +60,23 @@ public class Almacen
     public static bool EsImagenValida(IFormFile f) => f.Length is > 0 and <= 5_000_000 && Extensiones.ContainsKey(f.ContentType);
 
     /// <summary>Guarda con nombre único: si una entrega se reabre y se vuelve a cerrar, la firma anterior no se pisa.</summary>
-    public async Task<string> GuardarAsync(int empresaId, string nombreBase, IFormFile archivo)
+    public async Task<string> GuardarAsync(string carpeta, string nombreBase, IFormFile archivo)
     {
-        var nombre = $"{nombreBase}-{Guid.NewGuid().ToString("N")[..8]}{Extensiones[archivo.ContentType]}";
-        var relativo = Path.Combine(empresaId.ToString(), nombre);
-        var destino = Path.Combine(Archivos, relativo);
+        var relativo = Path.Combine("archivos", $"{nombreBase}-{Guid.NewGuid().ToString("N")[..8]}{Extensiones[archivo.ContentType]}");
+        var destino = Path.Combine(CarpetaEmpresa(carpeta), relativo);
         Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
         await using var s = File.Create(destino);
         await archivo.CopyToAsync(s);
         return relativo;
     }
 
-    public string RutaCompleta(string relativo) => Path.Combine(Archivos, relativo);
+    public string RutaCompleta(string carpeta, string relativo)
+    {
+        var baseDir = CarpetaEmpresa(carpeta);
+        var ruta = Path.GetFullPath(Path.Combine(baseDir, relativo));
+        // Nunca fuera de la carpeta de la empresa.
+        return ruta.StartsWith(baseDir + Path.DirectorySeparatorChar) ? ruta : throw new InvalidOperationException("Ruta inválida");
+    }
 
     public static string TipoContenido(string relativo) => Path.GetExtension(relativo) switch
     {
@@ -65,6 +84,16 @@ public class Almacen
         ".webp" => "image/webp",
         _ => "image/jpeg",
     };
+
+    /// <summary>"Reparaciones Araujo" → "reparaciones-araujo" (para la carpeta).</summary>
+    public static string NombreCarpeta(string nombre)
+    {
+        var t = Normalizar.Texto(nombre);
+        var s = new string(t.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-').ToArray());
+        while (s.Contains("--")) s = s.Replace("--", "-");
+        s = s.Trim('-');
+        return s.Length == 0 ? "empresa" : s.Length > 40 ? s[..40].Trim('-') : s;
+    }
 }
 
 /// <summary>Fechas y horas en hora de Uruguay, aunque el servidor esté en otra zona.</summary>
@@ -94,10 +123,11 @@ public static class Reloj
 
 public static class Claves
 {
-    static readonly PasswordHasher<Usuario> Hasher = new();
-    public static string Hash(Usuario u, string clave) => Hasher.HashPassword(u, clave);
-    public static bool Coincide(Usuario u, string? clave) =>
-        Hasher.VerifyHashedPassword(u, u.PasswordHash, clave ?? "") != PasswordVerificationResult.Failed;
+    static readonly PasswordHasher<object> Hasher = new();
+    public static string Hash(object u, string clave) => Hasher.HashPassword(u, clave);
+    public static bool Coincide(Usuario u, string? clave) => Coincide(u.PasswordHash, clave);
+    public static bool Coincide(string hash, string? clave) =>
+        Hasher.VerifyHashedPassword(new object(), hash, clave ?? "") != PasswordVerificationResult.Failed;
 }
 
 /// <summary>Dato inválido que manda el usuario: se responde 400 con el mensaje (ver middleware en Program.cs).</summary>
@@ -232,7 +262,8 @@ public record EntregaDto(
     int? ChoferId, string? Chofer, string Detalle, EstadoEntrega Estado,
     string? Observacion, string? Recibio, string? Hora, double? Lat, double? Lng,
     string Token, bool TieneFirma, bool TieneFoto, bool Corregida,
-    string? Equipo, string? Trabajo, DateOnly? GarantiaHasta, bool Historica, IEnumerable<FotoDto> Fotos)
+    string? Equipo, string? Trabajo, DateOnly? GarantiaHasta, bool Historica, IEnumerable<FotoDto> Fotos,
+    Dictionary<string, string> Extras)
 {
     /// <summary>Para que salgan las fotos, la consulta tiene que incluir e.Fotos.</summary>
     public static EntregaDto De(Entrega e)
@@ -243,8 +274,9 @@ public record EntregaDto(
             e.ClienteId, e.Cliente?.Nombre ?? "", e.Cliente?.Direccion ?? "", e.Cliente?.Telefono,
             e.ChoferId, e.Chofer?.Nombre, e.Detalle, e.Estado,
             e.Observacion, e.RecibioNombre, Reloj.Hora(e.CerradaEn), e.Lat, e.Lng,
-            e.Token, e.FirmaArchivo != null, fotos.Count > 0, e.Corregida,
-            e.Equipo, e.TrabajoRealizado, e.GarantiaHasta, e.Historica, fotos);
+            // El link público lleva la empresa adelante: así se sabe qué base abrir.
+            $"{e.EmpresaId}-{e.Token}", e.FirmaArchivo != null, fotos.Count > 0, e.Corregida,
+            e.Equipo, e.TrabajoRealizado, e.GarantiaHasta, e.Historica, fotos, e.Extras);
     }
 }
 

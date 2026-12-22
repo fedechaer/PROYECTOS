@@ -3,15 +3,17 @@ using Microsoft.EntityFrameworkCore;
 namespace Entregas.Api.Datos;
 
 /// <summary>
-/// Base multi-empresa: cada consulta a Usuarios, Clientes y Entregas se filtra sola por la empresa
-/// del usuario logueado. Para saltear el filtro (login, comprobante público, semilla) hay que pedirlo
-/// explícitamente con IgnoreQueryFilters().
+/// Base de UNA empresa (datos/empresas/{carpeta}/datos.db): sus usuarios, clientes, visitas y fotos.
+/// Cada empresa tiene su propio archivo, así los datos quedan separados físicamente, se respaldan y se
+/// entregan por separado. Además, por si acaso, cada consulta se sigue filtrando por EmpresaId.
+/// Se abre con FabricaDb (nunca con new).
 /// </summary>
 public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(options)
 {
     public int EmpresaActual => tenant.EmpresaId;
 
-    public DbSet<Empresa> Empresas => Set<Empresa>();
+    /// <summary>Carpeta de la empresa: ahí están la base y las fotos.</summary>
+    public string Carpeta { get; init; } = "";
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Entrega> Entregas => Set<Entrega>();
@@ -24,13 +26,10 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
 
     protected override void OnModelCreating(ModelBuilder b)
     {
-        b.Entity<Empresa>(e => e.Property(x => x.Rubro).HasConversion<string>());
-
         b.Entity<Usuario>(e =>
         {
-            e.HasIndex(x => x.Email).IsUnique();
+            e.HasIndex(x => x.Email);
             e.Property(x => x.Rol).HasConversion<string>();
-            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });
 
@@ -38,7 +37,6 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
         {
             e.HasIndex(x => new { x.EmpresaId, x.Nombre });
             e.HasIndex(x => new { x.EmpresaId, x.Telefono });
-            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });
 
@@ -48,7 +46,6 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
             e.HasIndex(x => new { x.EmpresaId, x.Fecha });
             e.HasIndex(x => x.ClienteId);
             e.Property(x => x.Estado).HasConversion<string>();
-            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Chofer).WithMany().HasForeignKey(x => x.ChoferId).OnDelete(DeleteBehavior.SetNull);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
@@ -57,7 +54,6 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
         b.Entity<Movimiento>(e =>
         {
             e.HasIndex(x => x.EntregaId);
-            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasOne(x => x.Entrega).WithMany(x => x.Movimientos).HasForeignKey(x => x.EntregaId).OnDelete(DeleteBehavior.Cascade);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });
@@ -66,7 +62,6 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
         {
             e.HasIndex(x => x.EntregaId);
             e.Property(x => x.Tipo).HasConversion<string>();
-            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasOne(x => x.Entrega).WithMany(x => x.Fotos).HasForeignKey(x => x.EntregaId).OnDelete(DeleteBehavior.Cascade);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });

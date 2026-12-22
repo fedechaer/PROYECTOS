@@ -45,9 +45,11 @@ public static class ImportarHistorial
 
     public static void MapImportarHistorial(this WebApplication app)
     {
-        app.MapPost("/api/importar/historial", async (HttpRequest req, AppDb db) =>
+        app.MapPost("/api/importar/historial", async (HttpRequest req, AppDb db, CentralDb central) =>
         {
             if (!req.HasFormContentType) return Error("Formato inválido");
+            var emp = await central.Empresas.FirstAsync(x => x.Id == db.EmpresaActual);
+            if (!emp.Modulos.Importar) return Error("La importación no está habilitada para esta empresa", 403);
             var form = await req.ReadFormAsync();
             var confirmar = form["confirmar"] == "true";
 
@@ -74,7 +76,7 @@ public static class ImportarHistorial
             if (filas.Count < 2) return Error("La planilla tiene que tener una fila de encabezados y al menos un cliente");
             if (filas.Count > MaxFilas + 1) return Error($"Máximo {MaxFilas} filas por importación");
 
-            var resultado = await ProcesarAsync(db, filas);
+            var resultado = await ProcesarAsync(db, filas, emp.Campos);
             if (confirmar) await db.SaveChangesAsync();
             return Results.Ok(resultado with { Confirmado = confirmar });
         }).RequireAuthorization("admin").DisableAntiforgery();
@@ -86,10 +88,12 @@ public static class ImportarHistorial
         List<Columna> Columnas, int Filas, int ClientesNuevos, int ClientesExistentes, int FilasUnidas,
         int VisitasNuevas, int VisitasRepetidas, List<string> Errores, List<Ejemplo> Ejemplos, bool Confirmado = false);
 
-    static async Task<Resultado> ProcesarAsync(AppDb db, List<string[]> filas)
+    static async Task<Resultado> ProcesarAsync(AppDb db, List<string[]> filas, List<CampoExtra> propios)
     {
         var encabezados = filas[0].Select(h => h.Trim()).ToArray();
-        var campos = encabezados.Select(Reconocer).ToArray();
+        // Una columna con el mismo nombre que un campo propio de la empresa (ej: "Monto cobrado") va a ese campo.
+        var propioDe = encabezados.Select(h => propios.FirstOrDefault(c => Normalizar.Texto(c.Nombre) == Normalizar.Texto(h))).ToArray();
+        var campos = encabezados.Select((h, i) => propioDe[i] is null ? Reconocer(h) : Campo.Ignorar).ToArray();
         // Una columna de cada campo, salvo equipo (marca + modelo) y notas, que se juntan.
         var vistos = new HashSet<Campo>();
         for (var i = 0; i < campos.Length; i++)
@@ -99,7 +103,8 @@ public static class ImportarHistorial
             throw new ValidacionException("No encontré la columna del cliente. La primera fila tiene que tener los títulos (ej: Cliente, Teléfono, Dirección, Equipo, Fecha, Trabajo)");
 
         var columnas = encabezados.Select((h, i) => new Columna(h == "" ? $"Columna {i + 1}" : h,
-            campos[i] == Campo.Ignorar ? (h == "" ? "Se ignora" : "Va a observaciones") : NombreCampo(campos[i]))).ToList();
+            propioDe[i] is CampoExtra p ? p.Nombre
+            : campos[i] == Campo.Ignorar ? (h == "" ? "Se ignora" : "Va a observaciones") : NombreCampo(campos[i]))).ToList();
 
         // Lo que ya está cargado, para no duplicar.
         var clientes = await db.Clientes.ToListAsync();
@@ -200,7 +205,7 @@ public static class ImportarHistorial
 
             // Columnas que no se reconocieron + notas + técnico que no está en el sistema → observación.
             var extras = Enumerable.Range(0, campos.Length)
-                .Where(i => campos[i] == Campo.Ignorar && encabezados[i] != "" && i < fila.Length && !string.IsNullOrWhiteSpace(fila[i]))
+                .Where(i => campos[i] == Campo.Ignorar && propioDe[i] is null && encabezados[i] != "" && i < fila.Length && !string.IsNullOrWhiteSpace(fila[i]))
                 .Select(i => $"{encabezados[i]}: {fila[i].Trim()}");
             var observacion = Unir([Valor(Campo.Notas), tecnico is null && tecnicoTxt is not null ? $"Técnico: {tecnicoTxt}" : null, .. extras], " · ");
 
@@ -217,6 +222,10 @@ public static class ImportarHistorial
                 GarantiaHasta = ParsearGarantia(Valor(Campo.Garantia), fecha.Value),
                 Estado = EstadoEntrega.Entregado,
                 Historica = true,
+                Extras = Enumerable.Range(0, campos.Length)
+                    .Where(i => propioDe[i] is not null && i < fila.Length && !string.IsNullOrWhiteSpace(fila[i]))
+                    .GroupBy(i => propioDe[i]!.Clave)
+                    .ToDictionary(x => x.Key, x => Recortar(fila[x.First()], Configuracion.LargoValor)!),
             };
             db.Entregas.Add(e);
             db.Registrar(e, Acciones.Historial, $"Fila {linea}");

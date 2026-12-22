@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14202b">
+<title>Empresas · Súper administrador</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo">Empresas</span>
+  <div class="right"><span class="sub" id="usuario"></span>
+    <button class="link" onclick="cambiarClave()">Contraseña</button>
+    <button class="link" onclick="salir()">Salir</button></div>
+</div></header>
+
+<main>
+  <div class="toolbar">
+    <h1>Empresas clientes</h1>
+    <input id="buscar" placeholder="Buscar..." style="width:auto">
+    <button class="btn" id="btnNueva">+ Nueva empresa</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div id="lista"></div></div>
+  <p class="muted" style="margin-top:12px">Cada empresa tiene su propia base y carpeta (<code>datos/empresas/&lt;carpeta&gt;</code>).
+    Se respaldan solas todos los días en <code>datos/respaldos</code>.</p>
+</main>
+
+<dialog id="dlgNueva">
+  <h3>Nueva empresa</h3>
+  <form id="formNueva" class="form" method="dialog">
+    <label class="f">Nombre de la empresa</label><input name="nombre" required maxlength="100">
+    <label class="f">Rubro (define los módulos de arranque)</label>
+    <select name="rubro"><option value="ServicioTecnico">Servicio técnico (visitas y técnicos)</option>
+      <option value="Reparto">Reparto / distribución (entregas y choferes)</option></select>
+    <label class="f">Administrador: nombre</label><input name="adminNombre" required maxlength="100">
+    <label class="f">Administrador: email</label><input name="adminEmail" type="email" required maxlength="150">
+    <label class="f">Contraseña inicial</label><input name="adminClave" required minlength="8" maxlength="100" autocomplete="new-password">
+    <p class="muted">Pasásela por un canal seguro y pedile que la cambie al entrar.</p>
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgNueva.close()">Cancelar</button><button class="btn">Crear</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgEmpresa" class="ancho">
+  <h3 id="tituloEmpresa"></h3>
+  <div class="tabs linea" id="tabs">
+    <button data-tab="marca" class="on">Datos y marca</button><button data-tab="modulos">Módulos</button>
+    <button data-tab="campos">Campos propios</button><button data-tab="vocab">Vocabulario</button><button data-tab="acciones">Acciones</button>
+  </div>
+  <form id="formEmpresa" class="form" method="dialog">
+    <section data-sec="marca">
+      <label class="f">Nombre</label><input name="nombre" required maxlength="100">
+      <label class="f">Rubro</label>
+      <select name="rubro"><option value="ServicioTecnico">Servicio técnico</option><option value="Reparto">Reparto / distribución</option></select>
+      <p class="muted">Cambiar el rubro cambia los textos de base (visita/entrega, técnico/chofer) y vuelve a los módulos típicos del rubro.</p>
+      <label class="f">Color principal</label>
+      <div style="display:flex;gap:8px;align-items:center"><input type="color" name="color" style="width:60px;height:40px;padding:2px"><input name="colorTxt" maxlength="7" style="width:110px"></div>
+      <label class="f">Tipografía</label><select name="fuente"></select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="f">Encabezado</label><select name="encabezado"><option>Oscuro</option><option>Color</option><option>Claro</option></select></div>
+        <div><label class="f">Esquinas</label><select name="bordes"><option>Redondeados</option><option>Rectos</option></select></div>
+      </div>
+      <label class="f">Logo (PNG, JPG o WebP, hasta 1 MB)</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
+      <label class="switch"><input type="checkbox" name="activa"><span><b>Activa</b><small>Si la desactivás nadie de la empresa puede entrar y los links de comprobantes dejan de abrir. Los datos no se borran.</small></span></label>
+    </section>
+
+    <section data-sec="modulos" class="hidden">
+      <label class="f">Firma del cliente</label>
+      <select name="m.firma"><option value="Obligatoria">Obligatoria</option><option value="Opcional">Opcional</option><option value="No">No se usa</option></select>
+      <div id="switches"></div>
+    </section>
+
+    <section data-sec="campos" class="hidden">
+      <p class="muted">Datos que esta empresa necesita y otras no (ej: monto cobrado, forma de pago, nº de orden, kilómetros).
+        Salen en el panel, en el Excel y, si querés, en el comprobante. Si la planilla histórica tiene una columna con el mismo nombre, se carga ahí.</p>
+      <div id="campos"></div>
+      <button type="button" class="btn sec" id="btnCampo">+ Agregar campo</button>
+    </section>
+
+    <section data-sec="vocab" class="hidden">
+      <p class="muted">Cómo llama la empresa a cada cosa. Vacío = lo de siempre según el rubro.</p>
+      <div id="vocab" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px"></div>
+    </section>
+
+    <section data-sec="acciones" class="hidden">
+      <div class="switch"><span><b>Entrar como soporte</b><small>Ves y usás el panel de la empresa como su administrador. Lo que hagas queda en el historial como "(soporte)".</small></span>
+        <button type="button" class="btn sec" id="btnEntrar">Entrar</button></div>
+      <div class="switch"><span><b>Descargar respaldo</b><small>ZIP con la base de la empresa (SQLite) y sus fotos, firmas y logo. Sirve para entregarle sus datos o guardarlo aparte.</small></span>
+        <a class="btn sec" id="btnRespaldo">Descargar</a></div>
+      <p class="muted" id="carpeta"></p>
+    </section>
+
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgEmpresa.close()">Cerrar</button><button class="btn" id="btnGuardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+const FUENTES = ["Sistema", "Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Nunito", "Merriweather"];
+const MODULOS = [
+  ["fotos", "Fotos", "El técnico/chofer puede sacar fotos al cerrar."],
+  ["fotosAntes", "Fotos de antes y después", "Separa las fotos en antes y después (necesita Fotos)."],
+  ["gps", "Ubicación GPS", "Guarda dónde estaba el celular al cerrar y la muestra en el comprobante."],
+  ["trabajoRealizado", "Trabajo realizado", "Texto obligatorio al terminar: qué se hizo."],
+  ["equipo", "Equipo", "Qué equipo se atendió (estufa, aire, calefón...) y su historial."],
+  ["garantia", "Garantía", "Meses de garantía del trabajo; se avisa si el cliente sigue en garantía."],
+  ["verAnteriores", "Ver visitas anteriores", "En el celular se ve qué se le hizo antes a ese cliente."],
+  ["whatsApp", "Botón de WhatsApp", "Mandar el comprobante al cliente por WhatsApp."],
+  ["ordenRecorrido", "Orden del recorrido", "La oficina ordena las visitas del día."],
+  ["importar", "Importar", "Cargar la lista del día y la planilla histórica."],
+  ["exportarExcel", "Exportar a Excel", "Descargar todo en una planilla."],
+];
+const TIPOS = [["Texto", "Texto"], ["Numero", "Número"], ["SiNo", "Sí / No"], ["Lista", "Lista de opciones"], ["Fecha", "Fecha"]];
+const VOCAB_CLAVES = [
+  ["entrega", "entrega", "visita"], ["entregas", "entregas", "visitas"], ["chofer", "chofer", "técnico"], ["choferes", "choferes", "técnicos"],
+  ["agenda", "Reparto", "Agenda"], ["detalle", "Detalle", "Problema / pedido"], ["comprobante", "Comprobante de entrega", "Comprobante de servicio"],
+  ["Entregado", "Entregado", "Terminado"], ["Parcial", "Parcial", "Queda pendiente"], ["Rechazado", "Rechazado", "No se pudo"],
+];
+
+let empresas = [], actual = null;
+const F = () => $("#formEmpresa");
+F().fuente.innerHTML = FUENTES.map(f => `<option>${f}</option>`).join("");
+$("#switches").innerHTML = MODULOS.map(([k, n, d]) =>
+  `<label class="switch"><input type="checkbox" name="m.${k}"><span><b>${n}</b><small>${d}</small></span></label>`).join("");
+
+async function init() {
+  const yo = await sesion("Super");
+  $("#usuario").textContent = yo.nombre;
+  await cargar();
+}
+
+async function cargar() {
+  empresas = await api("/api/super/empresas");
+  const activas = empresas.filter(e => e.activa);
+  $("#kpis").innerHTML = `
+    <div class="kpi"><small>Empresas activas</small><b>${activas.length}</b></div>
+    <div class="kpi"><small>Suspendidas</small><b>${empresas.length - activas.length}</b></div>
+    <div class="kpi"><small>Usuarios</small><b>${activas.reduce((a, e) => a + e.usuarios, 0)}</b></div>
+    <div class="kpi"><small>Visitas / entregas</small><b>${empresas.reduce((a, e) => a + e.visitas, 0)}</b></div>`;
+  pintar();
+}
+
+function pintar() {
+  const q = $("#buscar").value.trim().toLowerCase();
+  const lista = empresas.filter(e => !q || e.nombre.toLowerCase().includes(q));
+  $("#lista").innerHTML = lista.map(e => `
+    <div class="row empresa-fila ${e.activa ? "" : "suspendida"}">
+      <div><span class="punto" style="background:${esc(e.color)}"></span><b>${esc(e.nombre)}</b>
+        ${e.activa ? "" : `<span class="etq gris">suspendida</span>`}
+        <br><small class="muted">${e.rubro === "ServicioTecnico" ? "Servicio técnico" : "Reparto"} · ${e.usuarios} usuarios · ${e.clientes} clientes · ${e.visitas} registros
+        · última actividad: ${e.ultimaActividad ? fechaCorta(e.ultimaActividad) : "—"}</small></div>
+      <div style="display:flex;gap:6px"><button class="btn sec sm" data-entrar="${e.id}">Entrar</button><button class="btn sm" data-editar="${e.id}">Configurar</button></div>
+    </div>`).join("") || `<p class="muted">Todavía no hay empresas.</p>`;
+}
+$("#buscar").oninput = pintar;
+$("#lista").onclick = e => {
+  if (e.target.dataset.editar) abrir(+e.target.dataset.editar);
+  if (e.target.dataset.entrar) entrar(+e.target.dataset.entrar);
+};
+
+async function entrar(id) {
+  await api(`/api/super/empresas/${id}/entrar`, { method: "POST" });
+  location.href = "/panel.html";
+}
+
+// ---------- Nueva ----------
+$("#btnNueva").onclick = () => { $("#formNueva").reset(); dlgNueva.showModal(); };
+$("#formNueva").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const nueva = await api("/api/super/empresas", { method: "POST", body: Object.fromEntries(new FormData(e.target)) });
+    dlgNueva.close(); toast("Empresa creada"); await cargar(); abrir(nueva.id);
+  } catch (err) { toast(err.message, true); }
+};
+
+// ---------- Configurar ----------
+$("#tabs").onclick = e => {
+  const t = e.target.dataset.tab; if (!t) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("[data-sec]").forEach(s => s.classList.toggle("hidden", s.dataset.sec !== t));
+  $("#btnGuardar").classList.toggle("hidden", t === "acciones");
+};
+
+async function abrir(id) {
+  actual = await api(`/api/super/empresas/${id}`);
+  const f = F();
+  $("#tituloEmpresa").textContent = actual.nombre;
+  f.nombre.value = actual.nombre; f.rubro.value = actual.rubro; f.activa.checked = actual.activa;
+  f.color.value = f.colorTxt.value = actual.color; f.fuente.value = actual.fuente;
+  f.encabezado.value = actual.encabezado; f.bordes.value = actual.bordes; $("#logo").value = "";
+  f["m.firma"].value = actual.modulos.firma;
+  for (const [k] of MODULOS) f[`m.${k}`].checked = !!actual.modulos[k];
+  pintarCampos(actual.campos);
+  const serv = actual.rubro === "ServicioTecnico";
+  $("#vocab").innerHTML = VOCAB_CLAVES.map(([k, r, s]) => `<div><label class="f">${esc(serv ? s : r)}</label>
+    <input data-vocab="${k}" maxlength="40" value="${esc(actual.vocabulario[k] || "")}" placeholder="${esc(serv ? s : r)}"></div>`).join("");
+  $("#btnRespaldo").href = `/api/super/empresas/${id}/respaldo`;
+  $("#carpeta").textContent = `Carpeta: datos/empresas/${actual.carpeta}`;
+  $("#tabs").querySelector('[data-tab="marca"]').click();
+  dlgEmpresa.showModal();
+}
+F().oninput = e => {
+  const f = F();
+  if (e.target.name === "colorTxt" && /^#[0-9a-f]{6}$/i.test(f.colorTxt.value)) f.color.value = f.colorTxt.value;
+  if (e.target.name === "color") f.colorTxt.value = f.color.value;
+};
+$("#btnEntrar").onclick = () => entrar(actual.id);
+
+function filaCampo(c = {}) {
+  return `<div class="campo-fila" data-clave="${esc(c.clave || "")}">
+    <div><label class="f">Nombre</label><input class="c-nombre" maxlength="60" value="${esc(c.nombre || "")}" placeholder="Ej: Monto cobrado"></div>
+    <div><label class="f">Tipo</label><select class="c-tipo">${TIPOS.map(([v, n]) => `<option value="${v}" ${c.tipo === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label class="f">Se carga</label><select class="c-momento">
+      <option value="Cierre" ${c.momento !== "Alta" ? "selected" : ""}>Al terminar (celular)</option>
+      <option value="Alta" ${c.momento === "Alta" ? "selected" : ""}>Al agendar (oficina)</option></select></div>
+    <button type="button" class="btn sec sm c-quitar" title="Quitar">✕</button>
+    <div class="chicos">
+      <input class="c-opciones ${c.tipo === "Lista" ? "" : "hidden"}" placeholder="Opciones separadas por coma: Efectivo, Transferencia" value="${esc((c.opciones || []).join(", "))}" style="flex:1 1 100%">
+      <label><input type="checkbox" class="c-obligatorio" ${c.obligatorio ? "checked" : ""}> Obligatorio</label>
+      <label><input type="checkbox" class="c-comprobante" ${c.enComprobante ? "checked" : ""}> Sale en el comprobante</label>
+    </div></div>`;
+}
+function pintarCampos(campos) { $("#campos").innerHTML = campos.map(filaCampo).join(""); }
+$("#btnCampo").onclick = () => $("#campos").insertAdjacentHTML("beforeend", filaCampo());
+$("#campos").onclick = e => { if (e.target.closest(".c-quitar")) e.target.closest(".campo-fila").remove(); };
+$("#campos").onchange = e => {
+  if (e.target.classList.contains("c-tipo"))
+    e.target.closest(".campo-fila").querySelector(".c-opciones").classList.toggle("hidden", e.target.value !== "Lista");
+};
+const leerCampos = () => [...document.querySelectorAll(".campo-fila")].map(r => ({
+  clave: r.dataset.clave || null,
+  nombre: r.querySelector(".c-nombre").value.trim(),
+  tipo: r.querySelector(".c-tipo").value,
+  momento: r.querySelector(".c-momento").value,
+  opciones: r.querySelector(".c-opciones").value.split(",").map(x => x.trim()).filter(Boolean),
+  obligatorio: r.querySelector(".c-obligatorio").checked,
+  enComprobante: r.querySelector(".c-comprobante").checked,
+})).filter(c => c.nombre);
+
+F().onsubmit = async e => {
+  e.preventDefault();
+  const f = F();
+  const modulos = { firma: f["m.firma"].value };
+  for (const [k] of MODULOS) modulos[k] = f[`m.${k}`].checked;
+  const vocabulario = {};
+  document.querySelectorAll("[data-vocab]").forEach(i => { if (i.value.trim()) vocabulario[i.dataset.vocab] = i.value.trim(); });
+  const cambioRubro = f.rubro.value !== actual.rubro;
+  try {
+    actual = await api(`/api/super/empresas/${actual.id}`, { method: "PUT", body: {
+      nombre: f.nombre.value, rubro: f.rubro.value, activa: f.activa.checked, color: f.color.value, fuente: f.fuente.value,
+      encabezado: f.encabezado.value, bordes: f.bordes.value,
+      // Al cambiar de rubro se toman los módulos típicos del nuevo rubro.
+      modulos: cambioRubro ? null : modulos, campos: leerCampos(), vocabulario } });
+    const logo = $("#logo").files[0];
+    if (logo) { const fd = new FormData(); fd.append("logo", logo); await api(`/api/super/empresas/${actual.id}/logo`, { method: "POST", body: fd }); }
+    toast("Guardado"); await cargar();
+    if (cambioRubro) abrir(actual.id); else dlgEmpresa.close();
+  } catch (err) { toast(err.message, true); }
+};
+
+init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+</script>
+</body>
+</html>

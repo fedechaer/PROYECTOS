@@ -7,11 +7,47 @@ public static class Semilla
 {
     public const string ClaveDemo = "demo1234";
 
-    public static async Task EjecutarAsync(AppDb db)
+    public static async Task EjecutarAsync(CentralDb central, FabricaDb fabrica)
     {
-        if (await db.Empresas.AnyAsync()) return;
-        await RepartoAsync(db);
-        await ServicioTecnicoAsync(db);
+        if (await central.Empresas.AnyAsync()) return;
+        await RepartoAsync(central, fabrica);
+        await ServicioTecnicoAsync(central, fabrica);
+        var sa = new SuperAdmin { Nombre = "Soporte", Email = "super@demo.uy" };
+        sa.PasswordHash = Claves.Hash(sa, ClaveDemo);
+        central.SuperAdmins.Add(sa);
+        await central.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Súper administrador real: se define con Super:Email, Super:Clave y Super:Nombre (variables de entorno o
+    /// user-secrets, nunca en el repositorio). Si ya existe, no se toca.
+    /// </summary>
+    public static async Task SuperAdminDesdeConfigAsync(CentralDb central, IConfiguration cfg)
+    {
+        var email = cfg["Super:Email"]?.Trim().ToLowerInvariant();
+        var clave = cfg["Super:Clave"];
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(clave) || await central.SuperAdmins.AnyAsync(a => a.Email == email)) return;
+        var sa = new SuperAdmin { Nombre = cfg["Super:Nombre"] ?? "Soporte", Email = email };
+        sa.PasswordHash = Claves.Hash(sa, clave);
+        central.SuperAdmins.Add(sa);
+        await central.SaveChangesAsync();
+    }
+
+    static async Task<Empresa> NuevaEmpresaAsync(CentralDb central, Empresa e)
+    {
+        e.Carpeta = Almacen.NombreCarpeta(e.Nombre);
+        if (string.IsNullOrEmpty(e.ModulosJson)) e.Modulos = Modulos.PorDefecto(e.Rubro);
+        central.Empresas.Add(e);
+        await central.SaveChangesAsync();
+        return e;
+    }
+
+    /// <summary>Anota en el índice de logins a todos los usuarios de la base de la empresa.</summary>
+    static async Task CuentasAsync(CentralDb central, AppDb db)
+    {
+        foreach (var u in await db.Usuarios.ToListAsync())
+            central.Cuentas.Add(new Cuenta { Email = u.Email, EmpresaId = u.EmpresaId, UsuarioId = u.Id });
+        await central.SaveChangesAsync();
     }
 
     static Usuario NuevoUsuario(int empresaId, string nombre, string email, Rol rol)
@@ -21,12 +57,11 @@ public static class Semilla
         return u;
     }
 
-    static async Task RepartoAsync(AppDb db)
+    static async Task RepartoAsync(CentralDb central, FabricaDb fabrica)
     {
 
-        var empresa = new Empresa { Nombre = "Distribuidora Ejemplo" };
-        db.Empresas.Add(empresa);
-        await db.SaveChangesAsync();
+        var empresa = await NuevaEmpresaAsync(central, new Empresa { Nombre = "Distribuidora Ejemplo" });
+        using var db = fabrica.Abrir(empresa.Id);
 
         db.Usuarios.Add(NuevoUsuario(empresa.Id, "Administrador", "admin@demo.uy", Rol.Admin));
         var choferes = new[]
@@ -109,14 +144,21 @@ public static class Semilla
             }
         }
         await db.SaveChangesAsync();
+        await CuentasAsync(central, db);
     }
 
     /// <summary>Un service de estufas y cocinas: 2 técnicos, clientes con historial de 2 años y la agenda de hoy.</summary>
-    static async Task ServicioTecnicoAsync(AppDb db)
+    static async Task ServicioTecnicoAsync(CentralDb central, FabricaDb fabrica)
     {
-        var empresa = new Empresa { Nombre = "Service Ejemplo", Rubro = Rubro.ServicioTecnico, Color = "#b4411e", Fuente = "Montserrat", Encabezado = "Color", Bordes = "Rectos" };
-        db.Empresas.Add(empresa);
-        await db.SaveChangesAsync();
+        var nueva = new Empresa { Nombre = "Service Ejemplo", Rubro = Rubro.ServicioTecnico, Color = "#b4411e", Fuente = "Montserrat", Encabezado = "Color", Bordes = "Rectos" };
+        // Ejemplo de configuración a medida: dos campos propios que carga el técnico al terminar.
+        nueva.Campos =
+        [
+            new CampoExtra { Clave = "monto", Nombre = "Monto cobrado", Tipo = TipoCampo.Numero, Momento = MomentoCampo.Cierre, EnComprobante = true },
+            new CampoExtra { Clave = "pago", Nombre = "Forma de pago", Tipo = TipoCampo.Lista, Opciones = ["Efectivo", "Transferencia", "Tarjeta"], Momento = MomentoCampo.Cierre, EnComprobante = true },
+        ];
+        var empresa = await NuevaEmpresaAsync(central, nueva);
+        using var db = fabrica.Abrir(empresa.Id);
 
         db.Usuarios.Add(NuevoUsuario(empresa.Id, "Oficina", "service@demo.uy", Rol.Admin));
         var tecnicos = new[]
@@ -199,5 +241,6 @@ public static class Semilla
             db.Entregas.Add(e);
         }
         await db.SaveChangesAsync();
+        await CuentasAsync(central, db);
     }
 }

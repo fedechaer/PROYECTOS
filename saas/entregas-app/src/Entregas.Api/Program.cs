@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Datos locales: base SQLite + carpeta de archivos (configurable en appsettings: Datos:Carpeta)
+// Datos locales (configurable en appsettings: Datos:Carpeta): una base central + una base y carpeta por empresa.
 builder.Services.AddSingleton(sp =>
 {
     var env = sp.GetRequiredService<IWebHostEnvironment>();
@@ -19,7 +19,11 @@ builder.Services.AddSingleton(sp =>
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITenant, TenantDesdeSesion>();
-builder.Services.AddDbContext<AppDb>((sp, o) => o.UseSqlite(sp.GetRequiredService<Almacen>().CadenaConexion));
+builder.Services.AddDbContextFactory<CentralDb>((sp, o) => o.UseSqlite(sp.GetRequiredService<Almacen>().CadenaCentral));
+builder.Services.AddSingleton<FabricaDb>();
+// La base de la empresa del usuario logueado.
+builder.Services.AddScoped(sp => sp.GetRequiredService<FabricaDb>().Abrir(sp.GetRequiredService<ITenant>()));
+builder.Services.AddHostedService<Respaldos>();
 
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -36,12 +40,10 @@ builder.Services
         // Es una API: devolvemos 401/403 en vez de redirigir.
         o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
-        // Si al chofer lo dan de baja, su sesión deja de valer en la próxima request.
+        // Si al chofer lo dan de baja, o la empresa se suspende, la sesión deja de valer en la próxima request.
         o.Events.OnValidatePrincipal = async c =>
         {
-            var db = c.HttpContext.RequestServices.GetRequiredService<AppDb>();
-            var ok = int.TryParse(c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
-                     && await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.Id == id && u.Activo);
+            var ok = await Sesiones.SigueValidaAsync(c.Principal, c.HttpContext.RequestServices);
             if (!ok)
             {
                 c.RejectPrincipal();
@@ -52,7 +54,8 @@ builder.Services
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("admin", p => p.RequireRole(nameof(Rol.Admin)))
-    .AddPolicy("chofer", p => p.RequireRole(nameof(Rol.Chofer)));
+    .AddPolicy("chofer", p => p.RequireRole(nameof(Rol.Chofer)))
+    .AddPolicy("super", p => p.RequireRole(nameof(Rol.Super)));
 
 // Límite de intentos en login/registro/cambio de clave, por IP (configurable en Seguridad:IntentosPorMinuto).
 builder.Services.AddRateLimiter(o =>
@@ -73,10 +76,11 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDb>();
-    db.Database.EnsureCreated();
+    var central = scope.ServiceProvider.GetRequiredService<CentralDb>();
+    central.Database.Migrate();
+    await Semilla.SuperAdminDesdeConfigAsync(central, app.Configuration);
     if (app.Configuration.GetValue("Demo:Sembrar", true))
-        await Semilla.EjecutarAsync(db);
+        await Semilla.EjecutarAsync(central, scope.ServiceProvider.GetRequiredService<FabricaDb>());
 }
 
 // Cualquier ValidacionException se devuelve como 400 con el mensaje para el usuario.
@@ -102,6 +106,7 @@ app.MapChofer();
 app.MapComprobantes();
 app.MapEmpresa();
 app.MapImportarHistorial();
+app.MapSuper();
 
 app.Run();
 

@@ -37,13 +37,14 @@
       <b>Servicio técnico</b> · oficina: <button data-demo="service@demo.uy">service@demo.uy</button> ·
       técnicos: <button data-demo="pablo@demo.uy">pablo@demo.uy</button>, <button data-demo="sofia@demo.uy">sofia@demo.uy</button><br>
       <b>Reparto</b> · dueño: <button data-demo="admin@demo.uy">admin@demo.uy</button> ·
-      choferes: <button data-demo="martin@demo.uy">martin@demo.uy</button>, <button data-demo="lucia@demo.uy">lucia@demo.uy</button>
+      choferes: <button data-demo="martin@demo.uy">martin@demo.uy</button>, <button data-demo="lucia@demo.uy">lucia@demo.uy</button><br>
+      <b>Súper administrador</b> (quien configura cada empresa): <button data-demo="super@demo.uy">super@demo.uy</button>
     </div>
   </div>
 </div>
 <script src="app.js"></script>
 <script>
-const ir = yo => location.href = yo.rol === "Admin" ? "/panel.html" : "/chofer.html";
+const ir = yo => location.href = yo.rol === "Super" ? "/super.html" : yo.rol === "Admin" ? "/panel.html" : "/chofer.html";
 
 // Si ya hay sesión, directo a su pantalla.
 api("/api/auth/yo", { sinRedirigir: true }).then(ir).catch(() => {});

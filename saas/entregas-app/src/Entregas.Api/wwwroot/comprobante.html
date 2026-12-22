@@ -40,10 +40,11 @@
         <dt>${T.servicio ? "Pedido" : "Mercadería"}</dt><dd>${esc(c.detalle)}</dd>
         ${c.trabajo ? `<dt>Trabajo realizado</dt><dd><b>${esc(c.trabajo)}</b></dd>` : ""}
         ${c.garantiaHasta ? `<dt>Garantía</dt><dd>Hasta el ${fechaCorta(c.garantiaHasta)}</dd>` : ""}
+        ${c.extras.map(x => `<dt>${esc(x.nombre)}</dt><dd>${esc(x.valor)}</dd>`).join("")}
         ${c.observacion ? `<dt>Observación</dt><dd>${esc(c.observacion)}</dd>` : ""}
-        <dt>${T.servicio ? "Firmó" : "Recibió"}</dt><dd>${esc(c.recibio || "—")}</dd>
+        ${M.firma !== "No" ? `<dt>${T.servicio ? "Firmó" : "Recibió"}</dt><dd>${esc(c.recibio || "—")}</dd>` : ""}
         <dt>${T.Chofer}</dt><dd>${esc(c.chofer || "—")}</dd>
-        <dt>Ubicación</dt><dd>${mapa}</dd>
+        ${M.gps !== false ? `<dt>Ubicación</dt><dd>${mapa}</dd>` : ""}
       </dl>
       ${antes.length ? `<div class="muted">Antes</div>${tiraFotos(antes, urlFoto)}` : ""}
       ${despues.length ? `<div class="muted">${T.servicio ? "Después" : "Fotos"}</div>${tiraFotos(despues, urlFoto)}` : ""}

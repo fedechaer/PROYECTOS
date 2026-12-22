@@ -11,6 +11,7 @@ namespace Entregas.Tests;
 public sealed class App : WebApplicationFactory<Program>
 {
     readonly string _carpeta = Path.Combine(Path.GetTempPath(), "entregas-test-" + Guid.NewGuid().ToString("N"));
+    public string Carpeta => _carpeta;
 
     public int IntentosPorMinuto { get; init; } = 1000;
 
@@ -18,6 +19,7 @@ public sealed class App : WebApplicationFactory<Program>
     {
         builder.UseSetting("Datos:Carpeta", _carpeta);
         builder.UseSetting("Seguridad:IntentosPorMinuto", IntentosPorMinuto.ToString());
+        builder.UseSetting("Respaldos:Activo", "false");
     }
 
     public async Task<HttpClient> LoginAsync(string email, string clave = "demo1234")

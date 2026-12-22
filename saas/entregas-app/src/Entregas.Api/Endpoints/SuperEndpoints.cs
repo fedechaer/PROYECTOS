@@ -1,0 +1,113 @@
+using Entregas.Api.Datos;
+using Microsoft.EntityFrameworkCore;
+using static Entregas.Api.Respuestas;
+
+namespace Entregas.Api.Endpoints;
+
+/// <summary>
+/// Panel del súper administrador (quien vende y mantiene el sistema): alta de empresas y su configuración a medida
+/// (rubro, módulos, campos propios, vocabulario, marca), suspender, entrar como soporte y bajar sus datos.
+/// </summary>
+public static class SuperEndpoints
+{
+    public record NuevaEmpresaReq(string? Nombre, Rubro? Rubro, string? AdminNombre, string? AdminEmail, string? AdminClave);
+    public record ConfigReq(
+        string? Nombre, Rubro? Rubro, bool? Activa,
+        string? Color, string? Fuente, string? Encabezado, string? Bordes,
+        Modulos? Modulos, List<CampoExtra>? Campos, Dictionary<string, string>? Vocabulario);
+
+    public static void MapSuper(this WebApplication app)
+    {
+        var g = app.MapGroup("/api/super").RequireAuthorization("super");
+
+        g.MapGet("/empresas", async (CentralDb central, FabricaDb fabrica) =>
+        {
+            var empresas = await central.Empresas.OrderBy(e => e.Nombre).ToListAsync();
+            var lista = new List<object>();
+            foreach (var e in empresas)
+            {
+                using var db = fabrica.Abrir(e.Id);
+                var ultima = await db.Entregas.Where(x => x.CerradaEn != null).MaxAsync(x => (DateTime?)x.CerradaEn);
+                lista.Add(new
+                {
+                    e.Id, e.Nombre, e.Carpeta, e.Rubro, e.Activa, e.Color, e.CreadaEn,
+                    usuarios = await db.Usuarios.CountAsync(u => u.Activo),
+                    clientes = await db.Clientes.CountAsync(),
+                    visitas = await db.Entregas.CountAsync(),
+                    ultimaActividad = ultima is null ? null : (DateOnly?)DateOnly.FromDateTime(Reloj.ALocal(ultima.Value)),
+                });
+            }
+            return Results.Ok(lista);
+        });
+
+        g.MapPost("/empresas", async (NuevaEmpresaReq r, CentralDb central, FabricaDb fabrica) =>
+        {
+            var nombre = Validar.Requerido(r.Nombre, "el nombre de la empresa", Validar.Nombre);
+            var adminNombre = Validar.Requerido(r.AdminNombre, "el nombre del administrador", Validar.Nombre);
+            var email = Validar.Email(r.AdminEmail);
+            var clave = Validar.Clave(r.AdminClave);
+            if (await central.EmailUsadoAsync(email)) return Error("Ya existe un usuario con ese email", 409);
+            var (emp, _) = await Empresas.CrearAsync(central, fabrica, nombre, r.Rubro ?? Rubro.ServicioTecnico, adminNombre, email, clave);
+            return Results.Created($"/api/super/empresas/{emp.Id}", Detalle(emp));
+        });
+
+        g.MapGet("/empresas/{id:int}", async (int id, CentralDb central) =>
+            await central.Empresas.FirstOrDefaultAsync(e => e.Id == id) is { } e ? Results.Ok(Detalle(e)) : Results.NotFound());
+
+        g.MapPut("/empresas/{id:int}", async (int id, ConfigReq r, CentralDb central) =>
+        {
+            var e = await central.Empresas.FirstOrDefaultAsync(x => x.Id == id);
+            if (e is null) return Results.NotFound();
+            EmpresaEndpoints.AplicarMarca(e, r.Nombre ?? e.Nombre, r.Color, r.Fuente, r.Encabezado, r.Bordes);
+            if (r.Rubro is Rubro rubro && rubro != e.Rubro)
+            {
+                e.Rubro = rubro;
+                if (r.Modulos is null) e.Modulos = Modulos.PorDefecto(rubro); // al cambiar de rubro, módulos típicos del rubro
+            }
+            if (r.Activa is bool activa) e.Activa = activa;
+            if (r.Modulos is not null) e.Modulos = r.Modulos;
+            if (r.Campos is not null) e.Campos = Configuracion.ValidarCampos(r.Campos, e.Campos);
+            if (r.Vocabulario is not null) e.Vocabulario = Configuracion.ValidarVocabulario(r.Vocabulario);
+            await central.SaveChangesAsync();
+            return Results.Ok(Detalle(e));
+        });
+
+        g.MapPost("/empresas/{id:int}/logo", async (int id, HttpRequest req, CentralDb central, Almacen almacen) =>
+            await central.Empresas.FirstOrDefaultAsync(x => x.Id == id) is { } e
+                ? await EmpresaEndpoints.SubirLogoAsync(req, e, central, almacen)
+                : Results.NotFound()).DisableAntiforgery();
+
+        // Entrar al panel de la empresa como soporte (para configurarla o ver lo que ve el cliente).
+        g.MapPost("/empresas/{id:int}/entrar", async (int id, HttpContext http, CentralDb central, ITenant t) =>
+        {
+            if (!await central.Empresas.AnyAsync(e => e.Id == id)) return Results.NotFound();
+            await Sesiones.EntrarAsync(http, t.UsuarioId, $"{t.Nombre} (soporte)", Rol.Admin, id, soporteDe: t.UsuarioId);
+            return Results.NoContent();
+        });
+
+        // Todo lo de una empresa en un ZIP (base + fotos): para entregarle sus datos o guardarlo fuera del servidor.
+        g.MapGet("/empresas/{id:int}/respaldo", async (int id, CentralDb central, Almacen almacen, FabricaDb fabrica) =>
+        {
+            var e = await central.Empresas.FirstOrDefaultAsync(x => x.Id == id);
+            if (e is null) return Results.NotFound();
+            using (fabrica.Abrir(id)) { } // se asegura de que la base exista
+            return Results.File(Respaldos.ZipDeEmpresa(almacen, e.Carpeta), "application/zip", $"{e.Carpeta}-{Reloj.Hoy:yyyy-MM-dd}.zip");
+        });
+
+        // Volver del modo soporte al panel de súper administrador.
+        app.MapPost("/api/super/volver", async (HttpContext http, CentralDb central) =>
+        {
+            if (!int.TryParse(http.User.FindFirst(Sesiones.Soporte)?.Value, out var sid)) return Results.Forbid();
+            var sa = await central.SuperAdmins.FirstOrDefaultAsync(x => x.Id == sid);
+            if (sa is null) return Results.Forbid();
+            await Sesiones.EntrarAsync(http, sa.Id, sa.Nombre, Rol.Super, 0);
+            return Results.NoContent();
+        }).RequireAuthorization();
+    }
+
+    static object Detalle(Empresa e) => new
+    {
+        e.Id, e.Nombre, e.Carpeta, e.Rubro, e.Activa, e.Color, e.Fuente, e.Encabezado, e.Bordes,
+        TieneLogo = e.LogoArchivo != null, e.Modulos, e.Campos, e.Vocabulario,
+    };
+}

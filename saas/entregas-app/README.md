@@ -23,8 +23,8 @@ cd saas/entregas-app/src/Entregas.Api
 dotnet run
 ```
 
-Abrí **http://localhost:5080**. La primera vez se crea la base `datos/entregas.db` con datos de prueba
-(contraseña de todos: `demo1234`):
+Abrí **http://localhost:5080**. La primera vez se crean `datos/central.db` y una base por empresa en
+`datos/empresas/<empresa>/datos.db`, con datos de prueba (contraseña de todos: `demo1234`):
 
 | Usuario | Empresa | Rol | Qué ve |
 |---|---|---|---|
@@ -32,6 +32,7 @@ Abrí **http://localhost:5080**. La primera vez se crea la base `datos/entregas.
 | `pablo@demo.uy`, `sofia@demo.uy` | Service Ejemplo | Técnico | Sus visitas, lo que se le hizo antes al cliente, cierre con fotos |
 | `admin@demo.uy` | Distribuidora Ejemplo (reparto) | Dueño | Reparto, tablero, incidencias, choferes, importar |
 | `martin@demo.uy`, `lucia@demo.uy`, `diego@demo.uy` | Distribuidora Ejemplo | Chofer | Sus paradas y el cierre con firma |
+| `super@demo.uy` | — | Súper administrador | Todas las empresas: alta, módulos, campos propios, vocabulario, marca, suspender, entrar como soporte, respaldo |
 
 Para probar la importación hay una planilla "sucia" de ejemplo en
 [`ejemplos/planilla-historial-ejemplo.csv`](ejemplos/planilla-historial-ejemplo.csv) (clientes repetidos con
@@ -42,11 +43,25 @@ Para probarlo **en tu celular de verdad** en la misma red WiFi: `dotnet run --ur
 `http://IP-DE-TU-PC:5080`. La ubicación GPS solo la da el navegador en `https` o en `localhost`; por WiFi la
 entrega se guarda igual, sin coordenadas.
 
-Para empezar de cero: borrá la carpeta `datos/`. **Si ya lo habías corrido con una versión anterior, borrala**:
-la base se crea sola pero todavía no se actualiza sola cuando cambia la estructura (ver "Qué falta"). Para arrancar **sin** datos de prueba: `Demo:Sembrar = false`
-en `appsettings.json`.
+Para empezar de cero: borrá la carpeta `datos/`. **Si lo habías corrido con una versión anterior a la de "una
+base por empresa", borrala una vez**. De acá en adelante las bases se actualizan solas con migraciones de EF Core
+al arrancar (la central y cada empresa la primera vez que se abre).
 
-Tests (27 pruebas de punta a punta contra la API real):
+Para arrancar **sin** datos de prueba: `Demo:Sembrar = false` en `appsettings.json`. Tu usuario de súper
+administrador real se define **fuera del repositorio** (user-secrets en tu PC, variables de entorno en el servidor):
+
+```bash
+dotnet user-secrets set "Super:Email" "tu-email"
+```
+
+```bash
+dotnet user-secrets set "Super:Clave" "una-clave-larga"
+```
+
+En el servidor: `Super__Email` y `Super__Clave` como variables de entorno. Si ya existe, no se toca.
+Con `Registro:Abierto = false` nadie puede darse de alta solo: las empresas las creás vos desde el panel.
+
+Tests (36 pruebas de punta a punta contra la API real):
 
 ```bash
 cd saas/entregas-app
@@ -54,6 +69,28 @@ dotnet test
 ```
 
 ## Qué hace
+
+**Una base por empresa y configuración a medida (súper administrador, `/super.html`)**
+- **Datos separados físicamente**: cada empresa tiene su carpeta `datos/empresas/<empresa>/` con su base
+  `datos.db` y sus `archivos/` (fotos, firmas, logo). `datos/central.db` solo guarda la lista de empresas, su
+  configuración y qué email pertenece a qué empresa (para el login). Sincronizando esas carpetas con la nube
+  (rclone, Drive, S3...) cada cliente queda respaldado por separado.
+- **Respaldo diario automático** a las 3 AM en `datos/respaldos/<empresa>/AAAA-MM-DD.db` (copia consistente
+  aunque se esté usando), se guardan 14 días (`Respaldos:Dias`, `Respaldos:Hora`). Además, desde el panel bajás
+  un **ZIP por empresa** con su base y sus archivos.
+- **Módulos que se prenden y apagan por empresa**: firma (obligatoria / opcional / no), fotos, fotos de antes y
+  después, GPS, trabajo realizado, equipo, garantía, ver visitas anteriores, WhatsApp, orden del recorrido,
+  importar, exportar Excel. Lo apagado no se ve en las pantallas y el servidor lo ignora o lo rechaza.
+- **Campos propios** (hasta 20): texto, número, sí/no, lista de opciones o fecha; se cargan al agendar (oficina) o
+  al terminar (celular), pueden ser obligatorios y salir en el comprobante. Salen en la ficha y en el Excel como
+  columnas, y si la planilla histórica tiene una columna con el mismo nombre se carga ahí.
+- **Vocabulario**: cada empresa llama las cosas como quiere ("orden de trabajo", "instalador", "Cerrada"...).
+  Cambia en todas las pantallas y en el Excel.
+- **Marca** (nombre, color, tipografía, encabezado, esquinas, logo) y rubro.
+- **Suspender** una empresa (por ejemplo si deja de pagar): nadie entra, se le corta la sesión a quien estaba
+  adentro y los links de comprobantes dejan de abrir. Los datos quedan intactos.
+- **Entrar como soporte** al panel de cualquier empresa (con una banda amarilla que lo avisa y botón para volver);
+  lo que hagas queda en el historial como "(soporte)".
 
 **Panel (dueño)**
 - Reparto por día: alta manual (los clientes nuevos se crean solos), reasignar chofer, borrar pendientes.
@@ -112,55 +149,62 @@ El link usa un token aleatorio de 32 caracteres, no el número de entrega, para 
 
 ```
 src/Entregas.Api/
-├── Program.cs                  arranque: SQLite, cookies de sesión, roles, semilla
+├── Program.cs                  arranque: SQLite, cookies de sesión, roles, migraciones, semilla, respaldos
 ├── Infra.cs                    tenant (empresa actual), validaciones, almacén de archivos, hora de Uruguay, claves
+├── Configuracion.cs            campos propios y vocabulario: validación y lectura
+├── Respaldos.cs                respaldo diario de cada base + ZIP por empresa
 ├── Datos/
-│   ├── Modelos.cs              Empresa, Usuario, Cliente, Entrega, Movimiento (historial)
-│   ├── AppDb.cs                EF Core + filtro automático por empresa
+│   ├── Central.cs              base central: Empresa (marca, módulos, campos, vocabulario), Cuenta, SuperAdmin
+│   ├── Modelos.cs              Usuario, Cliente, Entrega, Foto, Movimiento (historial) — van en la base de cada empresa
+│   ├── AppDb.cs                EF Core de la base de una empresa
+│   ├── FabricaDb.cs            abre la base de la empresa del usuario logueado (y la migra la primera vez)
 │   └── Semilla.cs              datos de prueba
+├── Migraciones/                Central/ y Empresa/ (dotnet ef migrations add ... --context CentralDb | AppDb)
 ├── Endpoints/
 │   ├── AuthEndpoints.cs        /api/auth: login, registro de empresa, logout, yo, cambio de clave
 │   ├── AdminEndpoints.cs       /api/entregas, /api/tablero, /api/choferes, /api/clientes   (rol Admin)
 │   ├── ChoferEndpoints.cs      /api/chofer/entregas, cerrar con firma/foto                 (rol Chofer)
 │   ├── ComprobanteEndpoints.cs /api/comprobantes/{token}, fotos, firma, logo               (público)
 │   ├── EmpresaEndpoints.cs     /api/empresa (marca), ficha de cliente, fotos, exportar Excel
-│   └── ImportarHistorial.cs    /api/importar/historial: planilla vieja → clientes y visitas
+│   ├── ImportarHistorial.cs    /api/importar/historial: planilla vieja → clientes y visitas
+│   └── SuperEndpoints.cs       /api/super: empresas, configuración, soporte, respaldo      (rol Super)
 └── wwwroot/                    pantallas en HTML + JS sin frameworks ni build
     ├── index.html              login y alta de empresa
     ├── panel.html              panel del dueño
     ├── chofer.html             app del chofer
-    └── comprobante.html        comprobante público
+    ├── comprobante.html        comprobante público
+    └── super.html              panel del súper administrador
 tests/Entregas.Tests/           tests de integración con WebApplicationFactory
 ```
 
 Decisiones de diseño:
-- **Multi-empresa con un filtro global de EF Core** (`HasQueryFilter` por `EmpresaId`). Ninguna consulta
-  tiene que acordarse de filtrar: si alguien pide una entrega de otra empresa, recibe 404. Hay un test que lo
-  verifica.
+- **Una base SQLite por empresa** (`FabricaDb` abre la de la empresa del usuario logueado). Una consulta mal
+  escrita no puede traer datos de otra empresa porque esos datos no están en ese archivo. Igual se mantiene el
+  filtro global por `EmpresaId` como segunda barrera. El link público del comprobante lleva `<empresa>-<token>`.
+- **El login pasa por la base central** (`Cuentas`: email → empresa y usuario), por eso un email no se puede
+  repetir entre empresas. En cada request se revisa que la empresa siga activa y el usuario también.
 - **Contraseñas** con el `PasswordHasher` de ASP.NET Identity (PBKDF2). Sesión con cookie `HttpOnly` +
   `SameSite=Strict`.
-- **Fotos y firmas** en disco (`datos/archivos/<empresa>/`), con nombre único: si una entrega se corrige,
+- **Fotos y firmas** en disco (`datos/empresas/<empresa>/archivos/`), con nombre único: si una entrega se corrige,
   la firma original no se pisa.
 - **Historial que no se edita**: cada cambio importante de una entrega agrega un `Movimiento`; ninguna pantalla
   ni endpoint los modifica.
 - **Errores de validación** como excepción (`ValidacionException`) que un middleware convierte en 400 con el
   mensaje para el usuario: los endpoints quedan cortos y todos responden igual.
 - **Hora de Uruguay** siempre, aunque el servidor esté en otra zona.
-- `EnsureCreated` en vez de migraciones: alcanza para el MVP local. Antes de tener clientes reales, pasar a
-  migraciones de EF.
+- **Migraciones de EF Core**: al cambiar el modelo, `dotnet ef migrations add <Nombre> --context AppDb
+  --output-dir Migraciones/Empresa` (o `CentralDb` → `Migraciones/Central`). Cada base se pone al día sola.
 
 ## Qué falta para salir a producción
 
 1. **Publicarlo**: VPS (Contabo) con HTTPS y dominio. Sin HTTPS el celular no da el GPS.
-2. **Migraciones de EF Core antes del primer cliente real**: hoy se usa `EnsureCreated`, que no actualiza una base
-   existente (esta versión agrega tablas y columnas: **borrá `datos/`** si ya lo habías corrido). Más **respaldo
-   diario** de la base y de la carpeta de fotos.
-3. **Archivos** en almacenamiento de objetos (S3 o similar) en vez de disco.
-4. **App instalable (PWA)**: que la app del chofer abra aunque el celular arranque sin señal. Hoy ya guarda las
+2. **Copiar los respaldos fuera del servidor**: sincronizar `datos/respaldos` y `datos/empresas/*/archivos` con
+   la nube (rclone con un cron, por ejemplo). El respaldo diario ya se genera solo.
+3. **App instalable (PWA)**: que la app del chofer abra aunque el celular arranque sin señal. Hoy ya guarda las
    entregas sin señal, pero la página se tiene que haber abierto con conexión.
-5. **Recuperar contraseña por email** (hoy la resetea el dueño desde el panel).
-6. **Control de abonos** (sin pagos online): el cobro es por transferencia y factura; en el sistema solo marcar
-   cada empresa como activa o suspendida y su fecha de vencimiento.
-7. **Reporte mensual** armado (el Excel ya se exporta).
-8. Marca por subdominio (`araujo.tuapp.uy`) para que también la pantalla de login salga con su logo.
-9. Términos de uso y política de privacidad, y registro de las bases de datos ante la URCDP (Ley 18.331).
+4. **Recuperar contraseña por email** (hoy la resetea el dueño desde el panel).
+5. **Control de abonos** (sin pagos online): el cobro es por transferencia y factura. Activa/suspendida ya está;
+   falta anotar la fecha de vencimiento y un aviso unos días antes.
+6. **Reporte mensual** armado (el Excel ya se exporta).
+7. Marca por subdominio (`araujo.tuapp.uy`) para que también la pantalla de login salga con su logo.
+8. Términos de uso y política de privacidad, y registro de las bases de datos ante la URCDP (Ley 18.331).
