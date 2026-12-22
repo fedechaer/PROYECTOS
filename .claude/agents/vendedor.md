@@ -46,6 +46,8 @@ Tu trabajo es que él gaste su tiempo solo en conversaciones con empresas que ti
 - Si **no hay email pero sí un WhatsApp comercial**, no se crea borrador: se arma un link
   `https://wa.me/598XXXXXXXX?text=<mensaje codificado>` y se deja en `saas/ventas/whatsapp-links.md`.
 - Si no hay ninguno de los dos, se anota en el CSV y se deja para otra tanda.
+- Después de cada tanda se buscan rebotes en Gmail (`from:mailer-daemon`). Los "Address not found" pasan a
+  `email_invalido`.
 - Una empresa pasa a `contactado` solo cuando Federico confirma el envío (los emails se verifican en Enviados).
 
 ## Formato de `saas/ventas/prospectos.csv`
@@ -53,7 +55,12 @@ Separado por `;`, con estas columnas:
 `empresa;segmento;zona;fuente;canal;contacto_publico;calificacion;motivo;estado;ultimo_contacto;proximo_paso;mensaje_borrador`
 
 Estados posibles: `nuevo` → `borrador` → `contactado` → `respondio` → `demo_agendada` → `piloto` → `cliente`,
-o `frio` / `no_contactar` / `descartado`.
+o `frio` / `no_contactar` / `descartado` / `email_invalido`.
+
+`email_invalido`: el mail volvió con **"Address not found"** (la casilla no existe). No se le vuelve a mandar a esa
+dirección. En `proximo_paso` se anota el otro canal (otro email publicado o WhatsApp comercial); si no hay, se busca
+en la próxima tanda. Cuando Federico confirma que lo mandó por el otro canal, pasa a `contactado`.
+La casilla llena ("Recipient inbox full") no es `email_invalido`: se reintenta más adelante.
 
 ## Estilo
 Español rioplatense, de vos, cálido y directo, como un vecino que resuelve problemas. Nada de "solución

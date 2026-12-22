@@ -94,5 +94,5 @@ Antes de crear un borrador, cada email pasa estos filtros:
 2. **Dominio:** `python3 saas/ventas/verificar_emails.py <emails>`. Si da NO_EXISTE o SIN_MX, no se arma el
    borrador: se busca el WhatsApp comercial y va a `whatsapp-links.md`.
 3. **Sin email publicado:** la empresa va directo a WhatsApp (nunca a un cel personal de un empleado).
-4. **Después de enviar:** a los 5 minutos se buscan rebotes (`from:mailer-daemon newer_than:1d`).
-   Si rebota y hay otro email publicado, va un borrador nuevo; si no, va al canal WhatsApp.
+4. **Después de enviar:** se buscan rebotes (`from:mailer-daemon newer_than:1d`). Los "Address not found" pasan a
+   estado `email_invalido` en la planilla y se contactan por otro canal (otro email publicado o WhatsApp) si lo hay.
