@@ -82,3 +82,17 @@ Sin pagos en la web: factura electrónica y transferencia. Si no paga, la cuenta
 
 Patrón: las que responden "ya lo tenemos" son las más organizadas. El cliente ideal es la que todavía
 trabaja con papel, WhatsApp y planillas: preguntar eso primero en los seguimientos.
+
+## Filtro de emails antes de armar borradores (desde la tanda 6)
+
+En la tanda 6 rebotaron 2 de 11 (info@electricistas.com.uy y contacto@sanitariayaamontevideo.com.uy).
+Antes de crear un borrador, cada email pasa estos filtros:
+
+1. **Fuente:** solo emails visibles en la página de contacto del sitio propio de la empresa.
+   No sirven: datos ocultos del sitio, directorios viejos, listados de terceros ni páginas espejo.
+   Si el email solo aparece en un directorio, se anota como "dudoso" y se avisa a Federico.
+2. **Dominio:** `python3 saas/ventas/verificar_emails.py <emails>`. Si da NO_EXISTE o SIN_MX, no se arma el
+   borrador: se busca el WhatsApp comercial y va a `whatsapp-links.md`.
+3. **Sin email publicado:** la empresa va directo a WhatsApp (nunca a un cel personal de un empleado).
+4. **Después de enviar:** a los 5 minutos se buscan rebotes (`from:mailer-daemon newer_than:1d`).
+   Si rebota y hay otro email publicado, va un borrador nuevo; si no, va al canal WhatsApp.
