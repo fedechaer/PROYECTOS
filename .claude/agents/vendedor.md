@@ -54,7 +54,7 @@ Tu trabajo es que él gaste su tiempo solo en conversaciones con empresas que ti
 Separado por `;`, con estas columnas:
 `empresa;segmento;zona;fuente;canal;contacto_publico;calificacion;motivo;estado;ultimo_contacto;proximo_paso;mensaje_borrador`
 
-Estados posibles: `nuevo` → `borrador` → `contactado` → `respondio` → `demo_agendada` → `piloto` → `cliente`,
+Estados posibles: `nuevo` → `borrador` → `contactado` → `respondio` → `propuesta_enviada` → `demo_agendada` → `piloto` → `cliente`,
 o `frio` / `no_contactar` / `descartado` / `email_invalido`.
 
 `email_invalido`: el mail volvió con **"Address not found"** (la casilla no existe). No se le vuelve a mandar a esa
