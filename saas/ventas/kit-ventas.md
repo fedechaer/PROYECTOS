@@ -70,3 +70,15 @@ Sin pagos en la web: factura electrónica y transferencia. Si no paga, la cuenta
 > Hola, ¿cómo andan? Soy Federico, desarrollador de Montevideo. Vi que hacen reparto en [zona] y estoy
 > armando una herramienta para que el dueño sepa qué se entregó y con firma, sin llamar al chofer.
 > ¿Cómo lo resuelven hoy? Si no les interesa, me avisan y no insisto. ¡Gracias!
+
+## Competencia detectada en las respuestas (dic 2026)
+
+| Empresa | Qué usan | Lectura |
+|---|---|---|
+| Ambiental (plagas) | **IGEO ERP** | Hay un ERP del rubro plagas en uso: averiguar precio y qué le falta antes de seguir con plagas. |
+| Voltia (solar) | Herramienta propia | Empresas con perfil técnico/ingeniería tienden a armar lo suyo. |
+| Service de Calefones / calefon.uy | Backend propio (el dueño es desarrollador) | No compra la app; posible socio o piloto del bot de WhatsApp. |
+| Grupo Gamma (alarmas) | — (no interesados) | Empresa grande con sistemas propios: no es el cliente ideal. |
+
+Patrón: las que responden "ya lo tenemos" son las más organizadas. El cliente ideal es la que todavía
+trabaja con papel, WhatsApp y planillas: preguntar eso primero en los seguimientos.
