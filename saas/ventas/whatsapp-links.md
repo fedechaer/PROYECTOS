@@ -51,3 +51,8 @@ https://wa.me/59899115217?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Fede
 
 ### Instalaciones Eléctricas – electricistas.com.uy (094 512 990) — el mail rebotó
 https://wa.me/59894512990?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20hacen%20montaje%20y%20mantenimiento%20el%C3%A9ctrico%20para%20industria%20y%20comercio.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente%20e%20instalaci%C3%B3n.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
+
+## Tanda 7
+
+### Toledo Termomecánica (099 658 215)
+https://wa.me/59899658215?text=Hola%2C%20%C2%BFc%C3%B3mo%20andan%3F%20Soy%20Federico%2C%20desarrollador%20de%20Montevideo.%20Vi%20que%20hacen%20service%20de%20calderas%2C%20quemadores%20y%20losa%20radiante%2C%20con%20emergencias%20las%2024%20horas.%20Estoy%20armando%20una%20herramienta%20para%20que%20el%20t%C3%A9cnico%20cierre%20cada%20visita%20en%20el%20celular%2C%20con%20firma%20del%20cliente%2C%20fotos%20y%20lo%20que%20se%20hizo%2C%20y%20la%20oficina%20tenga%20el%20historial%20de%20cada%20cliente%20y%20equipo.%20%C2%BFC%C3%B3mo%20lo%20registran%20hoy%3F%20Si%20no%20les%20interesa%2C%20me%20avisan%20y%20no%20insisto.%20%C2%A1Gracias%21
