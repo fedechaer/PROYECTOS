@@ -17,27 +17,40 @@ public static class ComprobanteEndpoints
         {
             var e = await BuscarAsync(db, token);
             if (e is null) return Results.NotFound();
-            var empresa = await db.Empresas.Where(x => x.Id == e.EmpresaId).Select(x => x.Nombre).FirstAsync();
+            var emp = await db.Empresas.FirstAsync(x => x.Id == e.EmpresaId);
             var d = EntregaDto.De(e);
             return Results.Ok(new
             {
-                empresa,
+                empresa = emp.Nombre,
+                marca = MarcaDto.De(emp),
                 d.Id, d.Fecha, d.Cliente, d.Direccion, d.Detalle, d.Estado, d.Observacion,
                 d.Recibio, d.Chofer, d.Hora, d.Lat, d.Lng, d.TieneFirma, d.TieneFoto, d.Corregida,
+                d.Equipo, d.Trabajo, d.GarantiaHasta, d.Fotos,
             });
         });
 
-        g.MapGet("/{token}/{tipo:regex(^(firma|foto)$)}", async (string token, string tipo, AppDb db, Almacen almacen) =>
+        g.MapGet("/{token}/firma", async (string token, AppDb db, Almacen almacen) =>
+            Archivo(almacen, (await BuscarAsync(db, token))?.FirmaArchivo));
+
+        g.MapGet("/{token}/fotos/{id:int}", async (string token, int id, AppDb db, Almacen almacen) =>
+            Archivo(almacen, (await BuscarAsync(db, token))?.Fotos.FirstOrDefault(f => f.Id == id && f.Vigente)?.Archivo));
+
+        g.MapGet("/{token}/logo", async (string token, AppDb db, Almacen almacen) =>
         {
             var e = await BuscarAsync(db, token);
-            var archivo = tipo == "firma" ? e?.FirmaArchivo : e?.FotoArchivo;
-            if (archivo is null) return Results.NotFound();
-            var ruta = almacen.RutaCompleta(archivo);
-            return File.Exists(ruta) ? Results.File(ruta, Almacen.TipoContenido(archivo)) : Results.NotFound();
+            if (e is null) return Results.NotFound();
+            return Archivo(almacen, await db.Empresas.Where(x => x.Id == e.EmpresaId).Select(x => x.LogoArchivo).FirstAsync());
         });
     }
 
+    public static IResult Archivo(Almacen almacen, string? relativo)
+    {
+        if (relativo is null) return Results.NotFound();
+        var ruta = almacen.RutaCompleta(relativo);
+        return File.Exists(ruta) ? Results.File(ruta, Almacen.TipoContenido(relativo)) : Results.NotFound();
+    }
+
     static Task<Entrega?> BuscarAsync(AppDb db, string token) =>
-        db.Entregas.IgnoreQueryFilters().Include(x => x.Cliente).Include(x => x.Chofer)
+        db.Entregas.IgnoreQueryFilters().Include(x => x.Cliente).Include(x => x.Chofer).Include(x => x.Fotos)
             .FirstOrDefaultAsync(x => x.Token == token && x.Estado != EstadoEntrega.Pendiente);
 }

@@ -15,16 +15,29 @@ public static class ChoferEndpoints
         g.MapGet("/entregas", async (DateOnly? fecha, AppDb db, ITenant t) =>
         {
             var f = fecha ?? Reloj.Hoy;
-            var lista = await db.Entregas.Include(e => e.Cliente).Include(e => e.Chofer)
+            var lista = await db.EntregasCompletas
                 .Where(e => e.Fecha == f && e.ChoferId == t.UsuarioId)
                 .OrderBy(e => e.Orden).ToListAsync();
             return Results.Ok(lista.Select(EntregaDto.De));
         });
 
-        // multipart/form-data: idCierre, estado, recibio, observacion, lat, lng, firma (png), foto (jpg, opcional)
+        // Visitas anteriores del mismo cliente: el técnico ve qué se le hizo antes y si está en garantía.
+        g.MapGet("/entregas/{id:int}/anteriores", async (int id, AppDb db, ITenant t) =>
+        {
+            var e = await db.Entregas.FirstOrDefaultAsync(x => x.Id == id && x.ChoferId == t.UsuarioId);
+            if (e is null) return Results.NotFound();
+            var antes = await db.EntregasCompletas
+                .Where(x => x.ClienteId == e.ClienteId && x.Id != id && x.Estado != EstadoEntrega.Pendiente)
+                .OrderByDescending(x => x.Fecha).Take(10).ToListAsync();
+            var cliente = await db.Clientes.FirstAsync(c => c.Id == e.ClienteId);
+            return Results.Ok(new { cliente.Notas, visitas = antes.Select(EntregaDto.De) });
+        });
+
+        // multipart/form-data: idCierre, estado, recibio, observacion, lat, lng, firma (png),
+        // trabajo, equipo, garantiaMeses (servicio técnico) y fotos: antes / despues / foto (varias, opcionales)
         g.MapPost("/entregas/{id:int}/cerrar", async (int id, HttpRequest req, AppDb db, ITenant t, Almacen almacen) =>
         {
-            var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer)
+            var e = await db.EntregasCompletas
                 .FirstOrDefaultAsync(x => x.Id == id && x.ChoferId == t.UsuarioId);
             if (e is null) return Results.NotFound();
             if (!req.HasFormContentType) return Error("Formato inválido");
@@ -45,16 +58,34 @@ public static class ChoferEndpoints
             var recibio = Validar.Opcional(form["recibio"], "el nombre de quien recibe", Validar.Nombre);
             var observacion = Validar.Opcional(form["observacion"], "el motivo", Validar.Observacion);
             var firma = form.Files["firma"];
-            var foto = form.Files["foto"];
+            var fotos = form.Files.GetFiles("antes").Select(f => (TipoFoto.Antes, f))
+                .Concat(form.Files.GetFiles("despues").Select(f => (TipoFoto.Despues, f)))
+                .Concat(form.Files.GetFiles("foto").Select(f => (TipoFoto.Otra, f)))
+                .ToList();
 
+            var rubro = await db.Empresas.Where(x => x.Id == e.EmpresaId).Select(x => x.Rubro).FirstAsync();
+            var trabajo = Validar.Opcional(form["trabajo"], "el trabajo realizado", Validar.Trabajo);
+            var equipo = Validar.Opcional(form["equipo"], "el equipo", Validar.Equipo);
+            int? garantiaMeses = int.TryParse(form["garantiaMeses"], out var gm) ? gm : null;
+
+            var servicio = rubro == Rubro.ServicioTecnico;
             if (estado != EstadoEntrega.Entregado && observacion is null) return Error("Contá el motivo o qué faltó");
-            if (estado != EstadoEntrega.Rechazado && recibio is null) return Error("Falta el nombre de quien recibe");
+            if (servicio && estado != EstadoEntrega.Rechazado && trabajo is null) return Error("Contá qué trabajo se hizo");
+            if (estado != EstadoEntrega.Rechazado && recibio is null) return Error(servicio ? "Falta el nombre de quien firma" : "Falta el nombre de quien recibe");
             if (estado != EstadoEntrega.Rechazado && firma is null) return Error("Falta la firma");
-            if ((firma is not null && !Almacen.EsImagenValida(firma)) || (foto is not null && !Almacen.EsImagenValida(foto)))
-                return Error("La firma y la foto tienen que ser imágenes (PNG, JPG o WebP) de hasta 5 MB");
+            if (garantiaMeses is not (null or 0 or 1 or 3 or 6 or 12 or 24)) return Error("Garantía inválida");
+            if (fotos.Count > Validar.MaxFotos) return Error($"Máximo {Validar.MaxFotos} fotos por visita");
+            if ((firma is not null && !Almacen.EsImagenValida(firma)) || fotos.Any(x => !Almacen.EsImagenValida(x.f)))
+                return Error("La firma y las fotos tienen que ser imágenes (PNG, JPG o WebP) de hasta 5 MB");
 
             if (firma is not null) e.FirmaArchivo = await almacen.GuardarAsync(e.EmpresaId, $"{e.Id}-firma", firma);
-            if (foto is not null) e.FotoArchivo = await almacen.GuardarAsync(e.EmpresaId, $"{e.Id}-foto", foto);
+            foreach (var (tipo, archivo) in fotos)
+                e.Fotos.Add(new Foto
+                {
+                    EmpresaId = e.EmpresaId,
+                    Tipo = tipo,
+                    Archivo = await almacen.GuardarAsync(e.EmpresaId, $"{e.Id}-{tipo.ToString().ToLower()}", archivo),
+                });
 
             if (double.TryParse(form["lat"], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat) &&
                 double.TryParse(form["lng"], NumberStyles.Float, CultureInfo.InvariantCulture, out var lng) &&
@@ -67,9 +98,14 @@ public static class ChoferEndpoints
             e.Estado = estado;
             e.RecibioNombre = recibio;
             e.Observacion = observacion;
+            e.TrabajoRealizado = trabajo;
+            if (equipo is not null) e.Equipo = equipo;
+            e.GarantiaHasta = garantiaMeses is > 0 && estado != EstadoEntrega.Rechazado ? Reloj.Hoy.AddMonths(garantiaMeses.Value) : null;
             e.CerradaEn = DateTime.UtcNow;
             e.IdCierre = idCierre;
-            db.Registrar(e, Acciones.Cerrada, estado + (observacion is null ? "" : $": {observacion}") + (recibio is null ? "" : $" · recibió {recibio}"));
+            db.Registrar(e, Acciones.Cerrada, estado + (observacion is null ? "" : $": {observacion}")
+                + (trabajo is null ? "" : $" · trabajo: {trabajo}") + (recibio is null ? "" : $" · recibió {recibio}")
+                + (fotos.Count == 0 ? "" : $" · {fotos.Count} foto(s)"));
             await db.SaveChangesAsync();
             return Results.Ok(EntregaDto.De(e));
         }).DisableAntiforgery();

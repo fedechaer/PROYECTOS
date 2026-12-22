@@ -7,14 +7,14 @@ namespace Entregas.Api.Endpoints;
 /// <summary>Lo que usa el dueño / despachante desde el panel web.</summary>
 public static class AdminEndpoints
 {
-    public record NuevaEntregaReq(DateOnly? Fecha, int? ClienteId, string? Cliente, string? Direccion, string? Telefono, string? Detalle, int? ChoferId);
-    public record EditarEntregaReq(int? ChoferId, string? Detalle);
+    public record NuevaEntregaReq(DateOnly? Fecha, int? ClienteId, string? Cliente, string? Direccion, string? Telefono, string? Detalle, int? ChoferId, string? Equipo = null);
+    public record EditarEntregaReq(int? ChoferId, string? Detalle, string? Equipo = null);
     public record OrdenReq(DateOnly? Fecha, int[]? Ids);
     public record ReabrirReq(string? Motivo);
     public record ImportarReq(DateOnly? Fecha, string? Texto);
     public record ChoferReq(string? Nombre, string? Email, string? Password);
     public record ActivoReq(bool Activo);
-    public record ClienteReq(string? Nombre, string? Direccion, string? Telefono);
+    public record ClienteReq(string? Nombre, string? Direccion, string? Telefono, string? Notas = null);
 
     public static void MapAdmin(this WebApplication app)
     {
@@ -24,14 +24,15 @@ public static class AdminEndpoints
         g.MapGet("/entregas", async (DateOnly? fecha, AppDb db) =>
         {
             var f = fecha ?? Reloj.Hoy;
-            var lista = await db.Entregas.Include(e => e.Cliente).Include(e => e.Chofer)
+            var lista = await db.EntregasCompletas
                 .Where(e => e.Fecha == f).OrderBy(e => e.Orden).ToListAsync();
             return Results.Ok(lista.Select(EntregaDto.De));
         });
 
         g.MapPost("/entregas", async (NuevaEntregaReq r, AppDb db) =>
         {
-            var detalle = Validar.Requerido(r.Detalle, "el detalle de la mercadería", Validar.Detalle);
+            var detalle = Validar.Requerido(r.Detalle, "el detalle", Validar.Detalle);
+            var equipo = Validar.Opcional(r.Equipo, "el equipo", Validar.Equipo);
             var f = Validar.Fecha(r.Fecha);
             if (r.ChoferId is int cid && !await EsChoferActivo(db, cid)) return Error("Chofer inválido");
 
@@ -45,6 +46,7 @@ public static class AdminEndpoints
                 Cliente = cliente,
                 ChoferId = r.ChoferId,
                 Detalle = detalle,
+                Equipo = equipo,
             };
             db.Entregas.Add(e);
             db.Registrar(e, Acciones.Creada, detalle);
@@ -55,7 +57,7 @@ public static class AdminEndpoints
 
         g.MapPut("/entregas/{id:int}", async (int id, EditarEntregaReq r, AppDb db) =>
         {
-            var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer).FirstOrDefaultAsync(x => x.Id == id);
+            var e = await db.EntregasCompletas.FirstOrDefaultAsync(x => x.Id == id);
             if (e is null) return Results.NotFound();
             if (e.Estado != EstadoEntrega.Pendiente) return Error("La entrega ya está cerrada; para corregirla hay que reabrirla", 409);
 
@@ -77,6 +79,13 @@ public static class AdminEndpoints
             {
                 db.Registrar(e, Acciones.Editada, $"Detalle: {e.Detalle} → {detalle}");
                 e.Detalle = detalle;
+            }
+
+            var equipo = Validar.Opcional(r.Equipo, "el equipo", Validar.Equipo);
+            if (equipo is not null && equipo != e.Equipo)
+            {
+                db.Registrar(e, Acciones.Editada, $"Equipo: {e.Equipo ?? "—"} → {equipo}");
+                e.Equipo = equipo;
             }
 
             await db.SaveChangesAsync();
@@ -112,20 +121,25 @@ public static class AdminEndpoints
         g.MapPost("/entregas/{id:int}/reabrir", async (int id, ReabrirReq r, AppDb db) =>
         {
             var motivo = Validar.Requerido(r.Motivo, "el motivo de la corrección", Validar.Observacion);
-            var e = await db.Entregas.Include(x => x.Cliente).Include(x => x.Chofer).FirstOrDefaultAsync(x => x.Id == id);
+            var e = await db.EntregasCompletas.FirstOrDefaultAsync(x => x.Id == id);
             if (e is null) return Results.NotFound();
             if (e.Estado == EstadoEntrega.Pendiente) return Error("La entrega no está cerrada", 409);
 
             var antes = $"Estaba {e.Estado} ({Reloj.Hora(e.CerradaEn)}, {e.Chofer?.Nombre ?? "sin chofer"})"
                         + (e.RecibioNombre is null ? "" : $" · recibió {e.RecibioNombre}")
                         + (e.Observacion is null ? "" : $" · obs: {e.Observacion}")
+                        + (e.TrabajoRealizado is null ? "" : $" · trabajo: {e.TrabajoRealizado}")
+                        + (e.GarantiaHasta is null ? "" : $" · garantía hasta {e.GarantiaHasta:dd/MM/yyyy}")
                         + (e.FirmaArchivo is null ? "" : $" · firma: {e.FirmaArchivo}")
-                        + (e.FotoArchivo is null ? "" : $" · foto: {e.FotoArchivo}")
+                        + string.Concat(e.Fotos.Where(x => x.Vigente).Select(x => $" · foto {x.Tipo}: {x.Archivo}"))
                         + $". Motivo: {motivo}";
             db.Registrar(e, Acciones.Reabierta, antes);
 
+            // Las fotos no se borran: quedan guardadas pero ya no salen en el comprobante.
+            foreach (var foto in e.Fotos) foto.Vigente = false;
             e.Estado = EstadoEntrega.Pendiente;
-            e.RecibioNombre = e.Observacion = e.FirmaArchivo = e.FotoArchivo = e.IdCierre = null;
+            e.RecibioNombre = e.Observacion = e.FirmaArchivo = e.IdCierre = e.TrabajoRealizado = null;
+            e.GarantiaHasta = null;
             e.Lat = e.Lng = null;
             e.CerradaEn = null;
             e.Corregida = true;
@@ -147,7 +161,7 @@ public static class AdminEndpoints
             }));
         });
 
-        // Pegar desde Excel o subir un CSV: cliente;dirección;detalle;chofer
+        // Pegar desde Excel o subir un CSV: cliente;dirección;detalle;chofer[;equipo]
         g.MapPost("/entregas/importar", async (ImportarReq r, AppDb db) =>
         {
             var f = Validar.Fecha(r.Fecha);
@@ -186,7 +200,8 @@ public static class AdminEndpoints
 
                     var detalle = Validar.Requerido(c[2], "el detalle", Validar.Detalle);
                     var cliente = await ResolverClienteAsync(db, null, c[0], c[1], null);
-                    var e = new Entrega { Fecha = f, Orden = orden++, Cliente = cliente!, ChoferId = chofer?.Id, Detalle = detalle };
+                    var equipo = c.Length > 4 ? Validar.Opcional(c[4], "el equipo", Validar.Equipo) : null;
+                    var e = new Entrega { Fecha = f, Orden = orden++, Cliente = cliente!, ChoferId = chofer?.Id, Detalle = detalle, Equipo = equipo };
                     db.Entregas.Add(e);
                     db.Registrar(e, Acciones.Importada, detalle);
                     creadas++;
@@ -205,7 +220,7 @@ public static class AdminEndpoints
         g.MapGet("/tablero", async (DateOnly? fecha, AppDb db) =>
         {
             var f = fecha ?? Reloj.Hoy;
-            var dia = await db.Entregas.Include(e => e.Cliente).Include(e => e.Chofer)
+            var dia = await db.EntregasCompletas
                 .Where(e => e.Fecha == f).ToListAsync();
             int Cuantas(EstadoEntrega s) => dia.Count(e => e.Estado == s);
             static bool Problema(EstadoEntrega s) => s is EstadoEntrega.Parcial or EstadoEntrega.Rechazado;
@@ -283,8 +298,20 @@ public static class AdminEndpoints
         });
 
         // ---------- Clientes ----------
-        g.MapGet("/clientes", async (AppDb db) => Results.Ok(await db.Clientes.OrderBy(c => c.Nombre)
-            .Select(c => new { c.Id, c.Nombre, c.Direccion, c.Telefono }).ToListAsync()));
+        // Con cantidad de visitas y la última fecha: al llamar un cliente viejo se lo encuentra por nombre o teléfono.
+        g.MapGet("/clientes", async (AppDb db) =>
+        {
+            var resumen = await db.Entregas.GroupBy(e => e.ClienteId)
+                .Select(x => new { ClienteId = x.Key, Cantidad = x.Count(), Ultima = x.Max(e => e.Fecha) })
+                .ToDictionaryAsync(x => x.ClienteId);
+            var lista = await db.Clientes.OrderBy(c => c.Nombre).ToListAsync();
+            return Results.Ok(lista.Select(c => new
+            {
+                c.Id, c.Nombre, c.Direccion, c.Telefono, c.Notas,
+                visitas = resumen.GetValueOrDefault(c.Id)?.Cantidad ?? 0,
+                ultima = resumen.GetValueOrDefault(c.Id)?.Ultima,
+            }));
+        });
 
         g.MapPut("/clientes/{id:int}", async (int id, ClienteReq r, AppDb db) =>
         {
@@ -297,8 +324,9 @@ public static class AdminEndpoints
             c.Nombre = nombre;
             c.Direccion = Validar.Requerido(r.Direccion, "la dirección", Validar.Direccion);
             c.Telefono = Validar.Telefono(r.Telefono);
+            c.Notas = Validar.Opcional(r.Notas, "las notas", Validar.Notas);
             await db.SaveChangesAsync();
-            return Results.Ok(new { c.Id, c.Nombre, c.Direccion, c.Telefono });
+            return Results.Ok(new { c.Id, c.Nombre, c.Direccion, c.Telefono, c.Notas });
         });
     }
 

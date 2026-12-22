@@ -100,6 +100,8 @@ app.MapAuth();
 app.MapAdmin();
 app.MapChofer();
 app.MapComprobantes();
+app.MapEmpresa();
+app.MapImportarHistorial();
 
 app.Run();
 

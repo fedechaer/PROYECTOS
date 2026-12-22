@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f6e5c">
-<title>Entregas · Chofer</title>
+<title>App</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top"><div class="in">
-  <span class="logo">entre<span>gas</span></span>
-  <span class="sub" id="empresa"></span>
+  <span class="logo" data-marca></span>
   <div class="right"><button class="link" onclick="cambiarClave()">Contraseña</button><button class="link" onclick="salir()">Salir</button></div>
 </div></header>
 
@@ -27,28 +26,47 @@
     <div class="card" style="margin-top:10px">
       <h2 id="dCliente"></h2>
       <div class="muted" id="dDir"></div>
+      <div id="dEquipo" style="margin-top:6px"></div>
       <div style="margin-top:6px;font-weight:600" id="dDetalle"></div>
+      <div id="dNotas"></div>
+      <div id="dAnteriores"></div>
+
+      <div class="solo-servicio">
+        <label class="f">Fotos de antes</label>
+        <input type="file" id="fotoAntes" accept="image/*" capture="environment" multiple>
+        <div class="fotos" id="prevAntes"></div>
+      </div>
 
       <label class="f">Resultado</label>
       <div class="choices" id="choices">
-        <button data-v="Entregado">✅ Entregado</button><button data-v="Parcial">⚠️ Parcial</button><button data-v="Rechazado">⛔ Rechazado</button>
+        <button data-v="Entregado"></button><button data-v="Parcial"></button><button data-v="Rechazado"></button>
+      </div>
+
+      <div id="bloqueTrabajo" class="solo-servicio">
+        <label class="f">Trabajo realizado</label>
+        <textarea id="trabajo" rows="3" maxlength="1000" placeholder="Ej: cambio de vidrio y burlete, limpieza de ducto"></textarea>
+        <label class="f">Equipo</label>
+        <input id="equipo" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2">
+        <label class="f">Garantía</label>
+        <select id="garantia"><option value="0">Sin garantía</option><option value="1">1 mes</option><option value="3">3 meses</option>
+          <option value="6">6 meses</option><option value="12">12 meses</option><option value="24">24 meses</option></select>
       </div>
 
       <div id="bloqueObs" class="hidden">
-        <label class="f">Motivo / qué faltó</label>
-        <textarea id="observacion" rows="2" maxlength="500" placeholder="Ej: faltaron 2 cajones, local cerrado..."></textarea>
+        <label class="f" data-t="motivo"></label>
+        <textarea id="observacion" rows="2" maxlength="500"></textarea>
       </div>
 
+      <label class="f"><span class="solo-servicio">Fotos de después</span><span class="solo-reparto">Fotos (opcional)</span></label>
+      <input type="file" id="fotoDespues" accept="image/*" capture="environment" multiple>
+      <div class="fotos" id="prevDespues"></div>
+
       <div id="bloqueRecibe">
-        <label class="f">Nombre de quien recibe</label>
+        <label class="f" data-t="recibe"></label>
         <input id="recibio" placeholder="Nombre y apellido" maxlength="100" autocomplete="off">
         <label class="f">Firma <button class="btn sec sm" id="borrarFirma" type="button" style="float:right">Borrar</button></label>
         <canvas class="firma" id="firma"></canvas>
       </div>
-
-      <label class="f">Foto (opcional)</label>
-      <input type="file" id="foto" accept="image/*" capture="environment">
-      <img id="fotoPrev" class="prev hidden" alt="">
 
       <button class="btn big" id="confirmar">Confirmar</button>
       <p class="muted" style="margin-top:8px">Se guardan la hora y la ubicación del celular. Si no hay señal, queda guardado y se envía solo.</p>
@@ -58,17 +76,18 @@
   <section id="vistaListo" class="hidden">
     <div class="card" style="text-align:center">
       <div style="font-size:3rem" id="listoIcono">✅</div>
-      <h2 style="justify-content:center" id="listoTitulo">Entrega registrada</h2>
+      <h2 style="justify-content:center" id="listoTitulo"></h2>
       <p class="muted" id="listoTxt"></p>
       <a class="btn wa big" id="listoWa" target="_blank" rel="noopener">Mandar comprobante por WhatsApp</a>
-      <button class="btn sec big" id="siguiente">Siguiente entrega</button>
+      <button class="btn sec big" id="siguiente">Siguiente</button>
     </div>
   </section>
 </main>
 
 <script src="app.js"></script>
 <script>
-let yo, entregas = [], actual = null, resultado = null, fotoBlob = null, enCola = [];
+let yo, entregas = [], actual = null, resultado = null, enCola = [];
+let fotos = { Antes: [], Despues: [] };   // blobs ya achicados
 
 // ================= Cola sin señal (IndexedDB: guarda también la firma y la foto) =================
 const cola = {
@@ -101,8 +120,11 @@ async function enviarCierre(item) {
   const fd = new FormData();
   for (const k of ["idCierre", "estado", "recibio", "observacion", "lat", "lng"])
     if (item[k] != null && item[k] !== "") fd.append(k, item[k]);
+  for (const k of ["trabajo", "equipo", "garantiaMeses"])
+    if (item[k] != null && item[k] !== "") fd.append(k, item[k]);
   if (item.firma) fd.append("firma", item.firma, "firma.png");
-  if (item.foto) fd.append("foto", item.foto, "foto.jpg");
+  if (item.foto) fd.append("foto", item.foto, "foto.jpg");   // cierres guardados por la versión anterior
+  (item.fotos || []).forEach((f, i) => fd.append(f.tipo === "Antes" ? "antes" : T.servicio ? "despues" : "foto", f.blob, `${f.tipo}-${i}.jpg`));
   return api(`/api/chofer/entregas/${item.entregaId}/cerrar`, { method: "POST", body: fd });
 }
 
@@ -123,7 +145,7 @@ async function sincronizar() {
         toast(`${item.cliente}: ${err.message}`, true);
       }
     }
-    if (enviados) { toast(`Se enviaron ${enviados} entrega(s) guardadas`); await cargar(); }
+    if (enviados) { toast(`Se enviaron ${enviados} ${T.entregas} guardadas`); await cargar(); }
     else await pintarCola();
   } finally { sincronizando = false; }
 }
@@ -134,7 +156,7 @@ async function pintarCola() {
   enCola = await cola.todos().catch(() => []);
   const n = enCola.length;
   $("#avisoCola").classList.toggle("hidden", n === 0);
-  $("#avisoCola").textContent = `📶 ${n} entrega(s) guardadas en el celular, se envían solas cuando vuelva la señal.`;
+  $("#avisoCola").textContent = `📶 ${n} ${T.entregas} guardadas en el celular, se envían solas cuando vuelva la señal.`;
   pintarLista();
 }
 
@@ -146,7 +168,9 @@ function mostrar(vista) {
 
 async function init() {
   yo = await sesion("Chofer");
-  $("#empresa").textContent = yo.empresa;
+  document.title = yo.empresa;
+  document.querySelectorAll("#choices button").forEach(b => b.textContent = `${T.iconos[b.dataset.v]} ${T.estados[b.dataset.v]}`);
+  $("#observacion").placeholder = T.motivoEj;
   $("#saludo").textContent = `Hola, ${yo.nombre} 👋`;
   await cargar();
   sincronizar();
@@ -161,13 +185,13 @@ function pintarLista() {
   const esperando = new Set(enCola.map(c => c.entregaId));
   const pend = entregas.filter(e => e.estado === "Pendiente" && !esperando.has(e.id)).length;
   $("#resumen").textContent = entregas.length
-    ? (pend ? `${pend} de ${entregas.length} entregas pendientes hoy` : `Terminaste las ${entregas.length} entregas de hoy 🎉`)
-    : "No tenés entregas asignadas hoy.";
+    ? (pend ? `${pend} de ${entregas.length} ${T.entregas} pendientes hoy` : `Terminaste las ${entregas.length} ${T.entregas} de hoy 🎉`)
+    : `No tenés ${T.entregas} asignadas hoy.`;
   $("#lista").innerHTML = entregas.map(e => `<div class="stop">
     <div class="n">${e.orden}</div>
-    <div class="info"><b>${esc(e.cliente)}</b><small>${esc(e.direccion)}<br>${esc(e.detalle)}</small></div>
+    <div class="info"><b>${esc(e.cliente)}</b><small>${esc(e.direccion)}<br>${e.equipo ? esc(e.equipo) + " · " : ""}${esc(e.detalle)}</small></div>
     ${esperando.has(e.id) ? `<span class="pill Encola">Sin enviar</span>`
-      : e.estado === "Pendiente" ? `<button class="btn sm" data-id="${e.id}">Entregar</button>` : pill(e.estado)}
+      : e.estado === "Pendiente" ? `<button class="btn sm" data-id="${e.id}">${T.accion}</button>` : pill(e.estado)}
   </div>`).join("");
 }
 
@@ -179,12 +203,17 @@ $("#siguiente").onclick = () => mostrar("vistaLista");
 
 function abrir(id) {
   actual = entregas.find(e => e.id === id);
-  resultado = null; fotoBlob = null;
+  resultado = null; fotos = { Antes: [], Despues: [] }; pintarFotos();
   $("#dCliente").textContent = actual.cliente;
-  $("#dDir").textContent = actual.direccion;
+  $("#dDir").innerHTML = `${esc(actual.direccion)}${actual.direccion ? ` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(actual.direccion)}" target="_blank" rel="noopener">Mapa</a>` : ""}`
+    + (actual.telefono ? ` · <a href="tel:${esc(actual.telefono)}">Llamar</a>` : "");
+  $("#dEquipo").innerHTML = actual.equipo ? `<span class="etq">${esc(actual.equipo)}</span>` : "";
   $("#dDetalle").textContent = actual.detalle;
-  $("#recibio").value = ""; $("#observacion").value = ""; $("#foto").value = "";
-  $("#fotoPrev").classList.add("hidden");
+  $("#recibio").value = ""; $("#observacion").value = ""; $("#trabajo").value = ""; $("#garantia").value = "0";
+  $("#equipo").value = actual.equipo || "";
+  $("#fotoAntes").value = ""; $("#fotoDespues").value = "";
+  $("#dNotas").innerHTML = ""; $("#dAnteriores").innerHTML = "";
+  if (T.servicio) cargarAnteriores(actual.id);
   document.querySelectorAll("#choices button").forEach(b => b.classList.remove("on"));
   $("#bloqueObs").classList.add("hidden");
   $("#bloqueRecibe").classList.remove("hidden");
@@ -197,6 +226,7 @@ $("#choices").onclick = e => {
   resultado = b.dataset.v;
   document.querySelectorAll("#choices button").forEach(x => x.classList.toggle("on", x === b));
   $("#bloqueObs").classList.toggle("hidden", resultado === "Entregado");
+  $("#bloqueTrabajo").classList.toggle("hidden", !T.servicio || resultado === "Rechazado");
   $("#bloqueRecibe").classList.toggle("hidden", resultado === "Rechazado");
   if (resultado !== "Rechazado" && !firmado) prepararFirma();
 };
@@ -218,20 +248,41 @@ cv.onpointermove = e => { if (!dibujando) return; ctx.lineTo(...punto(e)); ctx.s
 cv.onpointerup = cv.onpointercancel = () => dibujando = false;
 $("#borrarFirma").onclick = prepararFirma;
 
-// ---- foto: se achica en el celular antes de subirla (ahorra datos)
-$("#foto").onchange = e => {
-  const file = e.target.files[0]; if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    c.toBlob(b => { fotoBlob = b; $("#fotoPrev").src = URL.createObjectURL(b); $("#fotoPrev").classList.remove("hidden"); }, "image/jpeg", .75);
-    URL.revokeObjectURL(img.src);
-  };
-  img.src = URL.createObjectURL(file);
-};
+// ---- visitas anteriores del cliente (si no hay señal, simplemente no se muestran)
+async function cargarAnteriores(id) {
+  try {
+    const r = await api(`/api/chofer/entregas/${id}/anteriores`);
+    if (actual?.id !== id) return;
+    $("#dNotas").innerHTML = r.notas ? `<div class="nota">${esc(r.notas)}</div>` : "";
+    const hoy = hoyISO(), garantia = r.visitas.find(v => v.garantiaHasta && v.garantiaHasta >= hoy);
+    $("#dAnteriores").innerHTML = r.visitas.length ? `<details style="margin-top:8px"><summary><b>${r.visitas.length} visitas anteriores</b>
+      ${garantia ? ` · <span class="etq ok">en garantía hasta ${fechaCorta(garantia.garantiaHasta)}</span>` : ""}</summary>
+      ${r.visitas.map(v => `<div class="visita"><div class="cab"><b>${fechaCorta(v.fecha)}</b>${v.equipo ? `<span class="etq">${esc(v.equipo)}</span>` : ""}
+        ${v.chofer ? `<span class="muted">${esc(v.chofer)}</span>` : ""}</div>
+        <p>${esc(v.detalle)}</p>${v.trabajo ? `<p>🔧 ${esc(v.trabajo)}</p>` : ""}${v.observacion ? `<p class="muted">${esc(v.observacion)}</p>` : ""}</div>`).join("")}
+      </details>` : "";
+  } catch { /* sin señal */ }
+}
+
+// ---- fotos: se achican en el celular antes de subirlas (ahorra datos)
+const MAX_FOTOS = 8;
+function pintarFotos() {
+  for (const tipo of ["Antes", "Despues"])
+    $("#prev" + tipo).innerHTML = fotos[tipo].map((b, i) => `<a><img src="${URL.createObjectURL(b)}" alt=""><button type="button" class="quitar" data-tipo="${tipo}" data-i="${i}">✕</button></a>`).join("");
+}
+async function agregarFotos(tipo, archivos) {
+  for (const f of archivos) {
+    if (fotos.Antes.length + fotos.Despues.length >= MAX_FOTOS) { toast(`Máximo ${MAX_FOTOS} fotos`, true); break; }
+    try { fotos[tipo].push(await achicarFoto(f)); } catch (err) { toast(err.message, true); }
+  }
+  pintarFotos();
+}
+$("#fotoAntes").onchange = e => { agregarFotos("Antes", [...e.target.files]); e.target.value = ""; };
+$("#fotoDespues").onchange = e => { agregarFotos("Despues", [...e.target.files]); e.target.value = ""; };
+document.querySelectorAll("#prevAntes, #prevDespues").forEach(d => d.onclick = e => {
+  const b = e.target.closest(".quitar"); if (!b) return;
+  fotos[b.dataset.tipo].splice(+b.dataset.i, 1); pintarFotos();
+});
 
 const ubicacion = () => new Promise(res => {
   if (!navigator.geolocation) return res(null);
@@ -249,9 +300,10 @@ function pantallaListo({ titulo, icono, texto, wa }) {
 }
 
 $("#confirmar").onclick = async () => {
-  if (!resultado) return toast("Elegí el resultado de la entrega", true);
+  if (!resultado) return toast(`Elegí cómo terminó la ${T.entrega}`, true);
   if (resultado !== "Entregado" && !$("#observacion").value.trim()) return toast("Contá el motivo o qué faltó", true);
-  if (resultado !== "Rechazado" && !$("#recibio").value.trim()) return toast("Falta el nombre de quien recibe", true);
+  if (T.servicio && resultado !== "Rechazado" && !$("#trabajo").value.trim()) return toast("Contá qué trabajo se hizo", true);
+  if (resultado !== "Rechazado" && !$("#recibio").value.trim()) return toast(`Falta: ${T.recibe.toLowerCase()}`, true);
   if (resultado !== "Rechazado" && !firmado) return toast("Falta la firma", true);
 
   const btn = $("#confirmar"); btn.disabled = true; btn.textContent = "Guardando…";
@@ -265,19 +317,22 @@ $("#confirmar").onclick = async () => {
     observacion: $("#observacion").value.trim(),
     lat: pos?.latitude ?? null,
     lng: pos?.longitude ?? null,
+    trabajo: T.servicio && resultado !== "Rechazado" ? $("#trabajo").value.trim() : "",
+    equipo: T.servicio ? $("#equipo").value.trim() : "",
+    garantiaMeses: T.servicio && resultado !== "Rechazado" ? $("#garantia").value : "",
     firma: resultado !== "Rechazado" ? await blobDeCanvas() : null,
-    foto: fotoBlob,
+    fotos: [...fotos.Antes.map(blob => ({ tipo: "Antes", blob })), ...fotos.Despues.map(blob => ({ tipo: "Despues", blob }))],
   };
   try {
     const e = await enviarCierre(item);
     await cargar();
-    pantallaListo({ titulo: "Entrega registrada", icono: "✅", texto: `${e.cliente} · ${e.estado} · ${e.hora}`, wa: linkWhatsApp(e, yo.empresa) });
+    pantallaListo({ titulo: `${T.Entrega} registrada`, icono: "✅", texto: `${e.cliente} · ${T.estados[e.estado]} · ${e.hora}`, wa: linkWhatsApp(e, yo.empresa) });
   } catch (err) {
     if (!esErrorDeRed(err)) return toast(err.message, true);
     await cola.guardar(item);
     await pintarCola();
     pantallaListo({ titulo: "Guardada en el celular", icono: "📶",
-      texto: `${item.cliente} · ${item.estado}. No hay señal: se envía sola cuando vuelva. Podés seguir con la próxima.` });
+      texto: `${item.cliente} · ${T.estados[item.estado]}. No hay señal: se envía sola cuando vuelva. Podés seguir con la próxima.` });
   } finally { btn.disabled = false; btn.textContent = "Confirmar"; }
 };
 

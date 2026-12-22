@@ -36,14 +36,19 @@ Servicio técnico en la calle: control de plagas, aire acondicionado, ascensores
 - Para el cliente final: un link de comprobante por WhatsApp.
 - Complementa al e-Remito de DGI: el e-Remito prueba que la mercadería salió; esto prueba que llegó.
 
-## Precios (a validar, en dólares + IVA, cobro mensual por transferencia)
-| Plan | Incluye | Precio |
+## Precios (en dólares + IVA, cobro mensual por transferencia y factura)
+| Concepto | Qué incluye | Precio |
 |---|---|---|
-| Piloto | 30 días, hasta 3 choferes, todo incluido | Gratis |
-| Básico | hasta 5 choferes | USD 40 / mes |
-| Flota | hasta 15 choferes | USD 90 / mes |
+| Prueba | 4 semanas con fecha de inicio y fin, hasta 3 técnicos, su planilla ya importada, charla de cierre | Sin costo |
+| Puesta en marcha | Importar la planilla histórica, logo y colores de la empresa, usuarios, capacitación. **Solo si siguen** después de la prueba (se puede pagar en 2 meses) | USD 100 una vez |
+| Mensual | Hosting con HTTPS, respaldo diario, actualizaciones, soporte por WhatsApp en horario, cambios chicos | USD 100 / mes |
 
-Sin pagos en la web: factura electrónica y transferencia. Si no paga, la cuenta se suspende (los datos se conservan 90 días).
+Funciones nuevas grandes o integraciones con otros sistemas se cotizan aparte. Sin pagos en la web: factura
+electrónica y transferencia. Si dejan de usarlo, se les entrega todo en Excel (botón "Exportar Excel"). Si no paga,
+la cuenta se suspende y los datos se conservan 90 días.
+
+Criterio de éxito de la prueba (se acuerda al empezar): ¿todas las visitas quedaron en la app? ¿se ahorraron
+llamadas o búsquedas en la planilla? Ojo: diciembre-enero es temporada baja de estufas.
 
 ## Preguntas de descubrimiento
 1. ¿Cuántas entregas o visitas hacen por día y con cuántos vehículos?
@@ -60,10 +65,14 @@ Sin pagos en la web: factura electrónica y transferencia. Si no paga, la cuenta
 - **"¿Mis datos están seguros?"** Cada empresa ve solo lo suyo; los datos personales se manejan según la Ley 18.331.
 
 ## Demo (10 minutos)
-1. Tablero de hoy con entregas a medio hacer (datos de ejemplo).
-2. Cargar una entrega e importar una planilla.
-3. En el celular: cerrar una entrega con firma y foto, sin señal.
-4. Abrir el comprobante público como lo vería el cliente.
+Servicio técnico (usuario `service@demo.uy`; mejor todavía: con **su** planilla importada y **su** logo y color):
+1. Agenda de hoy y ficha de un cliente con su historial, equipos y garantía.
+2. Importar la planilla: vista previa, clientes repetidos que se unen.
+3. Nueva visita: poner el teléfono de un cliente viejo y que aparezca con lo último que se le hizo.
+4. En el celular (`pablo@demo.uy`): ver visitas anteriores, cerrar con trabajo, fotos de antes y después, garantía y firma.
+5. Abrir el comprobante como lo recibe el cliente, y exportar a Excel.
+
+Reparto (`admin@demo.uy`): tablero, importar el día, cierre con firma sin señal, comprobante.
 5. Cerrar con: "¿Lo probamos 30 días con uno de tus choferes?"
 
 ## Plantilla de primer contacto (personalizar siempre)

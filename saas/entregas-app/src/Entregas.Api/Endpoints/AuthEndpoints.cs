@@ -10,7 +10,7 @@ namespace Entregas.Api.Endpoints;
 public static class AuthEndpoints
 {
     public record LoginReq(string? Email, string? Password);
-    public record RegistroReq(string? Empresa, string? Nombre, string? Email, string? Password);
+    public record RegistroReq(string? Empresa, string? Nombre, string? Email, string? Password, Rubro? Rubro = null);
     public record CambioClaveReq(string? Actual, string? Nueva);
 
     public static void MapAuth(this WebApplication app)
@@ -37,7 +37,7 @@ public static class AuthEndpoints
             if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(x => x.Email == email))
                 return Error("Ya existe un usuario con ese email", 409);
 
-            var emp = new Empresa { Nombre = empresa };
+            var emp = new Empresa { Nombre = empresa, Rubro = r.Rubro ?? Rubro.Reparto };
             db.Empresas.Add(emp);
             await db.SaveChangesAsync();
 
@@ -76,8 +76,8 @@ public static class AuthEndpoints
 
     static async Task<object> PerfilAsync(AppDb db, Usuario u)
     {
-        var empresa = await db.Empresas.Where(e => e.Id == u.EmpresaId).Select(e => e.Nombre).FirstAsync();
-        return new { u.Id, u.Nombre, u.Email, Rol = u.Rol.ToString(), Empresa = empresa };
+        var emp = await db.Empresas.FirstAsync(e => e.Id == u.EmpresaId);
+        return new { u.Id, u.Nombre, u.Email, Rol = u.Rol.ToString(), Empresa = emp.Nombre, Marca = MarcaDto.De(emp) };
     }
 
     static Task EntrarAsync(HttpContext http, Usuario u)

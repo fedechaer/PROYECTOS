@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Text;
 using System.Text.RegularExpressions;
 using Entregas.Api.Datos;
 using Microsoft.AspNetCore.Identity;
@@ -104,7 +106,8 @@ public class ValidacionException(string mensaje) : Exception(mensaje);
 /// <summary>Validaciones comunes. Cada una devuelve el valor limpio o tira ValidacionException.</summary>
 public static partial class Validar
 {
-    public const int Nombre = 100, Direccion = 200, Detalle = 300, Observacion = 500;
+    public const int Nombre = 100, Direccion = 200, Detalle = 300, Observacion = 500, Equipo = 150, Trabajo = 1000, Notas = 500;
+    public const int MaxFotos = 8;
 
     public static string Requerido(string? valor, string campo, int max)
     {
@@ -159,24 +162,90 @@ public static partial class Validar
     private static partial Regex RegexEmail();
 }
 
+/// <summary>Para comparar datos que vienen escritos de mil formas (planillas viejas).</summary>
+public static class Normalizar
+{
+    /// <summary>"María  RODRÍGUEZ " → "maria rodriguez"</summary>
+    public static string Texto(string? s)
+    {
+        var d = (s ?? "").Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(d.Length);
+        var espacio = false;
+        foreach (var c in d)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+            if (char.IsWhiteSpace(c) || c is '.' or ',') { espacio = sb.Length > 0; continue; }
+            if (espacio) { sb.Append(' '); espacio = false; }
+            sb.Append(c);
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>Últimos 8 dígitos: "099 123 456", "+598 99123456" y "99123456" dan lo mismo.</summary>
+    public static string? Telefono(string? s)
+    {
+        var d = new string((s ?? "").Where(char.IsDigit).ToArray());
+        return d.Length < 8 ? null : d[^8..];
+    }
+}
+
+/// <summary>Colores y tipografías permitidos para personalizar cada empresa.</summary>
+public static partial class Marca
+{
+    public const string ColorPorDefecto = "#0f6e5c";
+    public const string FuentePorDefecto = "Sistema";
+
+    /// <summary>Nombre → si hay que cargarla de Google Fonts. "Sistema" usa la del celular/PC.</summary>
+    public static readonly string[] Fuentes = ["Sistema", "Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Nunito", "Merriweather"];
+
+    public static readonly string[] Encabezados = ["Oscuro", "Color", "Claro"];
+    public static readonly string[] Bordes = ["Redondeados", "Rectos"];
+
+    public static string Opcion(string? valor, string[] opciones, string campo) =>
+        opciones.FirstOrDefault(f => f.Equals(valor?.Trim(), StringComparison.OrdinalIgnoreCase))
+        ?? throw new ValidacionException($"{campo} no disponible");
+
+    public static string Color(string? valor)
+    {
+        var c = (valor ?? "").Trim().ToLowerInvariant();
+        return RegexColor().IsMatch(c) ? c : throw new ValidacionException("El color tiene que ser tipo #0f6e5c");
+    }
+
+    public static string Fuente(string? valor) =>
+        Fuentes.FirstOrDefault(f => f.Equals(valor?.Trim(), StringComparison.OrdinalIgnoreCase))
+        ?? throw new ValidacionException("Tipografía no disponible");
+
+    [GeneratedRegex("^#[0-9a-f]{6}$")]
+    private static partial Regex RegexColor();
+}
+
 public static class Respuestas
 {
     public static IResult Error(string mensaje, int codigo = 400) => Results.Json(new { error = mensaje }, statusCode: codigo);
 }
+
+public record FotoDto(int Id, TipoFoto Tipo);
 
 public record EntregaDto(
     int Id, DateOnly Fecha, int Orden,
     int ClienteId, string Cliente, string Direccion, string? Telefono,
     int? ChoferId, string? Chofer, string Detalle, EstadoEntrega Estado,
     string? Observacion, string? Recibio, string? Hora, double? Lat, double? Lng,
-    string Token, bool TieneFirma, bool TieneFoto, bool Corregida)
+    string Token, bool TieneFirma, bool TieneFoto, bool Corregida,
+    string? Equipo, string? Trabajo, DateOnly? GarantiaHasta, bool Historica, IEnumerable<FotoDto> Fotos)
 {
-    public static EntregaDto De(Entrega e) => new(
-        e.Id, e.Fecha, e.Orden,
-        e.ClienteId, e.Cliente?.Nombre ?? "", e.Cliente?.Direccion ?? "", e.Cliente?.Telefono,
-        e.ChoferId, e.Chofer?.Nombre, e.Detalle, e.Estado,
-        e.Observacion, e.RecibioNombre, Reloj.Hora(e.CerradaEn), e.Lat, e.Lng,
-        e.Token, e.FirmaArchivo != null, e.FotoArchivo != null, e.Corregida);
+    /// <summary>Para que salgan las fotos, la consulta tiene que incluir e.Fotos.</summary>
+    public static EntregaDto De(Entrega e)
+    {
+        var fotos = e.Fotos.Where(f => f.Vigente).OrderBy(f => f.Tipo).ThenBy(f => f.Id).Select(f => new FotoDto(f.Id, f.Tipo)).ToList();
+        return new(
+            e.Id, e.Fecha, e.Orden,
+            e.ClienteId, e.Cliente?.Nombre ?? "", e.Cliente?.Direccion ?? "", e.Cliente?.Telefono,
+            e.ChoferId, e.Chofer?.Nombre, e.Detalle, e.Estado,
+            e.Observacion, e.RecibioNombre, Reloj.Hora(e.CerradaEn), e.Lat, e.Lng,
+            e.Token, e.FirmaArchivo != null, fotos.Count > 0, e.Corregida,
+            e.Equipo, e.TrabajoRealizado, e.GarantiaHasta, e.Historica, fotos);
+    }
 }
 
 public static class Acciones
@@ -188,4 +257,5 @@ public static class Acciones
     public const string Ordenada = "Orden cambiado";
     public const string Cerrada = "Cerrada";
     public const string Reabierta = "Reabierta";
+    public const string Historial = "Importada de la planilla";
 }

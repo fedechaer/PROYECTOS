@@ -10,24 +10,30 @@ public static class Semilla
     public static async Task EjecutarAsync(AppDb db)
     {
         if (await db.Empresas.AnyAsync()) return;
+        await RepartoAsync(db);
+        await ServicioTecnicoAsync(db);
+    }
+
+    static Usuario NuevoUsuario(int empresaId, string nombre, string email, Rol rol)
+    {
+        var u = new Usuario { EmpresaId = empresaId, Nombre = nombre, Email = email, Rol = rol };
+        u.PasswordHash = Claves.Hash(u, ClaveDemo);
+        return u;
+    }
+
+    static async Task RepartoAsync(AppDb db)
+    {
 
         var empresa = new Empresa { Nombre = "Distribuidora Ejemplo" };
         db.Empresas.Add(empresa);
         await db.SaveChangesAsync();
 
-        Usuario NuevoUsuario(string nombre, string email, Rol rol)
-        {
-            var u = new Usuario { EmpresaId = empresa.Id, Nombre = nombre, Email = email, Rol = rol };
-            u.PasswordHash = Claves.Hash(u, ClaveDemo);
-            return u;
-        }
-
-        db.Usuarios.Add(NuevoUsuario("Administrador", "admin@demo.uy", Rol.Admin));
+        db.Usuarios.Add(NuevoUsuario(empresa.Id, "Administrador", "admin@demo.uy", Rol.Admin));
         var choferes = new[]
         {
-            NuevoUsuario("Martín", "martin@demo.uy", Rol.Chofer),
-            NuevoUsuario("Lucía", "lucia@demo.uy", Rol.Chofer),
-            NuevoUsuario("Diego", "diego@demo.uy", Rol.Chofer),
+            NuevoUsuario(empresa.Id, "Martín", "martin@demo.uy", Rol.Chofer),
+            NuevoUsuario(empresa.Id, "Lucía", "lucia@demo.uy", Rol.Chofer),
+            NuevoUsuario(empresa.Id, "Diego", "diego@demo.uy", Rol.Chofer),
         };
         db.Usuarios.AddRange(choferes);
 
@@ -101,6 +107,96 @@ public static class Semilla
                 }
                 db.Entregas.Add(e);
             }
+        }
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Un service de estufas y cocinas: 2 técnicos, clientes con historial de 2 años y la agenda de hoy.</summary>
+    static async Task ServicioTecnicoAsync(AppDb db)
+    {
+        var empresa = new Empresa { Nombre = "Service Ejemplo", Rubro = Rubro.ServicioTecnico, Color = "#b4411e", Fuente = "Montserrat", Encabezado = "Color", Bordes = "Rectos" };
+        db.Empresas.Add(empresa);
+        await db.SaveChangesAsync();
+
+        db.Usuarios.Add(NuevoUsuario(empresa.Id, "Oficina", "service@demo.uy", Rol.Admin));
+        var tecnicos = new[]
+        {
+            NuevoUsuario(empresa.Id, "Pablo", "pablo@demo.uy", Rol.Chofer),
+            NuevoUsuario(empresa.Id, "Sofía", "sofia@demo.uy", Rol.Chofer),
+        };
+        db.Usuarios.AddRange(tecnicos);
+
+        var clientes = new (string Nombre, string Dir, string Tel, string Equipo)[]
+        {
+            ("María Rodríguez", "Av. Italia 3520, Malvín", "099 210 001", "Estufa a leña Amesti 2"),
+            ("Jorge Fernández", "Rivera 2890, Pocitos", "099 210 002", "Cocina Orbis 4 hornallas"),
+            ("Ana Martínez", "Bvar. Artigas 1450, Parque Batlle", "099 210 003", "Estufa a pellet Ecofire"),
+            ("Carlos Pereira", "Av. Giannattasio km 21, Shangrilá", "099 210 004", "Estufa a leña Tromen"),
+            ("Laura Silva", "Comercio 1890, La Blanqueada", "099 210 005", "Cocina James 60cm"),
+            ("Restaurante El Fogón", "San José 1080, Centro", "2900 1234", "Cocina industrial 6 hornallas"),
+            ("Graciela Núñez", "Av. Bolivia 2310, Carrasco", "099 210 007", "Estufa a leña Amesti 3"),
+            ("Ricardo Gómez", "Camino Carrasco 5600, Punta Gorda", "099 210 008", "Calefactor a gas Volcan"),
+        };
+        var lista = clientes.Select(c => new Cliente { EmpresaId = empresa.Id, Nombre = c.Nombre, Direccion = c.Dir, Telefono = c.Tel }).ToList();
+        lista[0].Notas = "Perro en el fondo, tocar timbre.";
+        lista[5].Notas = "Atender antes de las 11 (abren al mediodía).";
+        db.Clientes.AddRange(lista);
+        await db.SaveChangesAsync();
+
+        (string Problema, string Trabajo)[] trabajos =
+        [
+            ("No tira bien, larga humo", "Limpieza de ducto y cambio de burlete de puerta"),
+            ("Vidrio rajado", "Cambio de vidrio vitrocerámico"),
+            ("Mantenimiento anual", "Limpieza general, revisión de juntas y regulación de tiraje"),
+            ("Hornalla no prende", "Cambio de bujía y limpieza de inyector"),
+            ("Horno no calienta parejo", "Cambio de termostato"),
+            ("Pierde gas", "Cambio de válvula y prueba de estanqueidad"),
+        ];
+        var rnd = new Random(11);
+        var hoy = Reloj.Hoy;
+
+        // Historial: 2 o 3 visitas por cliente en los últimos dos años (como si vinieran de la planilla).
+        for (var i = 0; i < lista.Count; i++)
+        {
+            var visitas = 2 + i % 2;
+            for (var v = 0; v < visitas; v++)
+            {
+                var t = trabajos[(i + v * 2) % trabajos.Length];
+                var fecha = hoy.AddDays(-(30 + v * 210 + rnd.Next(60)));
+                db.Entregas.Add(new Entrega
+                {
+                    EmpresaId = empresa.Id, Fecha = fecha, Orden = 0, ClienteId = lista[i].Id,
+                    ChoferId = tecnicos[(i + v) % 2].Id, Detalle = t.Problema, Equipo = clientes[i].Equipo,
+                    TrabajoRealizado = t.Trabajo, Estado = EstadoEntrega.Entregado, RecibioNombre = lista[i].Nombre.Split(' ')[0],
+                    GarantiaHasta = v == 0 ? fecha.AddMonths(6) : null, Historica = v > 0,
+                    CerradaEn = Reloj.AUtc(fecha.ToDateTime(new TimeOnly(10 + v, 15))),
+                });
+            }
+        }
+
+        // Agenda de hoy: 5 visitas, la primera ya terminada.
+        (int Cliente, string Problema, int Tecnico)[] hoyAgenda =
+        [
+            (0, "Mantenimiento anual", 0), (1, "Hornalla no prende", 0), (6, "Vidrio rajado", 0),
+            (3, "No tira bien, larga humo", 1), (5, "Horno no calienta parejo", 1),
+        ];
+        for (var i = 0; i < hoyAgenda.Length; i++)
+        {
+            var (c, problema, tec) = hoyAgenda[i];
+            var e = new Entrega
+            {
+                EmpresaId = empresa.Id, Fecha = hoy, Orden = i + 1, ClienteId = lista[c].Id, ChoferId = tecnicos[tec].Id,
+                Detalle = problema, Equipo = clientes[c].Equipo,
+            };
+            if (i == 0)
+            {
+                e.Estado = EstadoEntrega.Entregado;
+                e.TrabajoRealizado = "Limpieza general, cambio de burlete y regulación de tiraje";
+                e.RecibioNombre = "María";
+                e.GarantiaHasta = hoy.AddMonths(3);
+                e.CerradaEn = Reloj.AUtc(hoy.ToDateTime(new TimeOnly(9, 40)));
+            }
+            db.Entregas.Add(e);
         }
         await db.SaveChangesAsync();
     }

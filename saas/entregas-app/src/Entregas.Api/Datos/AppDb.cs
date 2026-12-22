@@ -16,9 +16,16 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Entrega> Entregas => Set<Entrega>();
     public DbSet<Movimiento> Movimientos => Set<Movimiento>();
+    public DbSet<Foto> Fotos => Set<Foto>();
+
+    /// <summary>Entregas con cliente, chofer y fotos: lo que necesita EntregaDto.</summary>
+    public IQueryable<Entrega> EntregasCompletas =>
+        Entregas.Include(e => e.Cliente).Include(e => e.Chofer).Include(e => e.Fotos);
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<Empresa>(e => e.Property(x => x.Rubro).HasConversion<string>());
+
         b.Entity<Usuario>(e =>
         {
             e.HasIndex(x => x.Email).IsUnique();
@@ -30,6 +37,7 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
         b.Entity<Cliente>(e =>
         {
             e.HasIndex(x => new { x.EmpresaId, x.Nombre });
+            e.HasIndex(x => new { x.EmpresaId, x.Telefono });
             e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });
@@ -38,6 +46,7 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
         {
             e.HasIndex(x => x.Token).IsUnique();
             e.HasIndex(x => new { x.EmpresaId, x.Fecha });
+            e.HasIndex(x => x.ClienteId);
             e.Property(x => x.Estado).HasConversion<string>();
             e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
@@ -50,6 +59,15 @@ public class AppDb(DbContextOptions<AppDb> options, ITenant tenant) : DbContext(
             e.HasIndex(x => x.EntregaId);
             e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
             e.HasOne(x => x.Entrega).WithMany(x => x.Movimientos).HasForeignKey(x => x.EntregaId).OnDelete(DeleteBehavior.Cascade);
+            e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
+        });
+
+        b.Entity<Foto>(e =>
+        {
+            e.HasIndex(x => x.EntregaId);
+            e.Property(x => x.Tipo).HasConversion<string>();
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId);
+            e.HasOne(x => x.Entrega).WithMany(x => x.Fotos).HasForeignKey(x => x.EntregaId).OnDelete(DeleteBehavior.Cascade);
             e.HasQueryFilter(x => x.EmpresaId == EmpresaActual);
         });
     }

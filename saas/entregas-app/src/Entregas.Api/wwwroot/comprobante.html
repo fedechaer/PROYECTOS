@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Comprobante de entrega</title>
+<meta name="theme-color" content="#0f6e5c">
+<title>Comprobante</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <main class="phone recibo">
   <div class="card" id="recibo"><p class="muted">Cargando…</p></div>
-  <p class="muted" style="text-align:center;margin-top:14px">Comprobante generado con <b>entregas</b></p>
+  <p class="muted no-print" style="text-align:center;margin-top:14px">Comprobante digital con firma, fotos y ubicación</p>
 </main>
 <script src="app.js"></script>
 <script>
@@ -19,24 +20,34 @@
   try {
     const c = await api(`/api/comprobantes/${encodeURIComponent(token)}`, { sinRedirigir: true });
     const base = `/api/comprobantes/${encodeURIComponent(token)}`;
+    aplicarMarca(c.marca, `${base}/logo`);
+    document.title = `${T.comprobante} · ${c.empresa}`;
     const mapa = c.lat != null ? `<a href="https://maps.google.com/?q=${c.lat},${c.lng}" target="_blank" rel="noopener">Ver en el mapa</a>` : "—";
+    const antes = c.fotos.filter(f => f.tipo === "Antes"), despues = c.fotos.filter(f => f.tipo !== "Antes");
+    const urlFoto = f => `${base}/fotos/${f.id}`;
     $("#recibo").innerHTML = `
-      <div class="muted">${esc(c.empresa)}</div>
-      <h2 style="margin-top:2px">Comprobante de entrega #${c.id}</h2>
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--brand);padding-bottom:10px;margin-bottom:10px">
+        ${c.marca.tieneLogo ? `<img src="${base}/logo" alt="" style="max-height:48px;max-width:140px;border:0;margin:0">` : ""}
+        <b style="font-size:1.15rem">${esc(c.empresa)}</b></div>
+      <h2 style="margin-top:2px">${T.comprobante} #${c.id}</h2>
       ${pill(c.estado)}
       ${c.corregida ? `<p class="inc" style="margin-top:10px">Este comprobante fue <b>corregido</b> por la empresa después del primer registro.</p>` : ""}
       <dl>
-        <dt>Fecha</dt><dd>${fechaLarga(c.fecha)} · ${c.hora || ""}</dd>
+        <dt>Fecha</dt><dd>${fechaLarga(c.fecha)}${c.hora ? " · " + c.hora : ""}</dd>
         <dt>Cliente</dt><dd>${esc(c.cliente)}</dd>
-        <dt>Dirección</dt><dd>${esc(c.direccion)}</dd>
-        <dt>Mercadería</dt><dd>${esc(c.detalle)}</dd>
+        <dt>Dirección</dt><dd>${esc(c.direccion || "—")}</dd>
+        ${c.equipo ? `<dt>Equipo</dt><dd>${esc(c.equipo)}</dd>` : ""}
+        <dt>${T.servicio ? "Pedido" : "Mercadería"}</dt><dd>${esc(c.detalle)}</dd>
+        ${c.trabajo ? `<dt>Trabajo realizado</dt><dd><b>${esc(c.trabajo)}</b></dd>` : ""}
+        ${c.garantiaHasta ? `<dt>Garantía</dt><dd>Hasta el ${fechaCorta(c.garantiaHasta)}</dd>` : ""}
         ${c.observacion ? `<dt>Observación</dt><dd>${esc(c.observacion)}</dd>` : ""}
-        <dt>Recibió</dt><dd>${esc(c.recibio || "—")}</dd>
-        <dt>Chofer</dt><dd>${esc(c.chofer || "—")}</dd>
+        <dt>${T.servicio ? "Firmó" : "Recibió"}</dt><dd>${esc(c.recibio || "—")}</dd>
+        <dt>${T.Chofer}</dt><dd>${esc(c.chofer || "—")}</dd>
         <dt>Ubicación</dt><dd>${mapa}</dd>
       </dl>
-      ${c.tieneFirma ? `<div class="muted">Firma</div><img src="${base}/firma" alt="Firma">` : ""}
-      ${c.tieneFoto ? `<div class="muted" style="margin-top:10px">Foto</div><img src="${base}/foto" alt="Foto de la entrega">` : ""}
+      ${antes.length ? `<div class="muted">Antes</div>${tiraFotos(antes, urlFoto)}` : ""}
+      ${despues.length ? `<div class="muted">${T.servicio ? "Después" : "Fotos"}</div>${tiraFotos(despues, urlFoto)}` : ""}
+      ${c.tieneFirma ? `<div class="muted" style="margin-top:10px">Firma</div><img src="${base}/firma" alt="Firma">` : ""}
       <div class="actions" style="justify-content:flex-start"><button class="btn sec" onclick="print()">Imprimir / PDF</button></div>`;
   } catch {
     $("#recibo").innerHTML = `<h2>Comprobante no encontrado</h2><p class="muted">Revisá que el link esté completo.</p>`;
