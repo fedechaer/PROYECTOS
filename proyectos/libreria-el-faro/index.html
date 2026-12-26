@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Librería El Faro · Libros nuevos y usados en Treinta y Tres</title>
+<meta name="description" content="Librería El Faro, Treinta y Tres. Libros nuevos y de segunda mano, compra, venta y canje. Consultá si tenemos tu libro.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--noche:#14213d;--mar:#1f3a5f;--papel:#fbf6ec;--hoja:#f3ead8;--luz:#f6c453;--faro:#c8402e;--tinta:#1b1b1b;--gris:#6b665d;--linea:#e2d6bf;--wa:#25d366}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--papel);color:var(--tinta);line-height:1.6;padding-bottom:60px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+  h2{font-size:clamp(2rem,5vw,3.2rem)}
+  .kick{font-weight:700;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faro)}
+  .lead{color:var(--gris);max-width:640px;margin-top:10px}
+  section{padding:70px 0}
+  .nota{font-size:.8rem;color:var(--gris);margin-top:14px;font-style:italic}
+  nav{position:sticky;top:0;z-index:30;background:rgba(20,33,61,.96);backdrop-filter:blur(8px);color:var(--papel)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px;gap:10px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:800;font-size:1.25rem;color:var(--papel);text-decoration:none;white-space:nowrap}
+  .logo svg{width:26px;height:26px}
+  .links{display:flex;gap:18px;font-size:.92rem}
+  .links a{color:#cfd6e4;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 24px;font-weight:700;text-decoration:none;background:var(--luz);color:var(--noche)}
+  .btn.wa{background:var(--wa);color:#fff}
+  .btn.out{background:transparent;color:var(--papel);border:2px solid rgba(255,255,255,.5)}
+  .btn.dark{background:var(--noche);color:var(--papel)}
+  nav .btn{padding:9px 16px;font-size:.88rem}
+  /* Hero */
+  .hero{background:linear-gradient(180deg,var(--noche) 0%,var(--mar) 100%);color:var(--papel);padding:56px 0 0;overflow:hidden;position:relative}
+  .hero .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:end}
+  .hero h1{font-size:clamp(2.6rem,8vw,5.4rem)}
+  .hero h1 span{color:var(--luz)}
+  .hero p{color:#cfd6e4;font-size:1.1rem;margin:18px 0 24px;max-width:540px}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .sellos{display:flex;gap:18px;flex-wrap:wrap;margin:30px 0 50px;font-size:.9rem;color:#cfd6e4}
+  .sellos b{display:block;color:var(--papel);font-family:Fraunces,serif;font-size:1.5rem}
+  .faro{position:relative;height:340px}
+  .faro svg.torre{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:300px}
+  .haz{position:absolute;left:50%;top:44px;width:520px;height:90px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(246,196,83,.55),rgba(246,196,83,0));clip-path:polygon(0 45%,100% 0,100% 100%,0 55%);animation:gira 7s linear infinite;pointer-events:none}
+  @keyframes gira{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.haz{animation:none;transform:rotate(-15deg)}}
+  /* Buscador */
+  .busca{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:24px;margin-top:26px;box-shadow:0 10px 30px rgba(20,33,61,.06)}
+  .campos{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:10px}
+  .campos label{font-size:.78rem;font-weight:700;color:var(--gris);display:block;margin-bottom:4px}
+  .campos input,.campos select{width:100%;border:2px solid var(--linea);border-radius:12px;padding:12px;background:var(--papel)}
+  .campos input:focus,.campos select:focus{outline:none;border-color:var(--mar)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .chip{border:2px solid var(--linea);background:var(--papel);border-radius:99px;padding:7px 14px;font-weight:600;font-size:.88rem}
+  .chip[aria-pressed=true]{background:var(--noche);color:var(--papel);border-color:var(--noche)}
+  .estantes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+  .libro{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .tapa{aspect-ratio:2/3;border-radius:6px 10px 10px 6px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-family:Fraunces,serif;font-weight:800;line-height:1.1;font-size:.95rem;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+  .libro small{color:var(--gris);font-size:.78rem}
+  .tag{align-self:flex-start;font-size:.7rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--hoja)}
+  .tag.u{background:#e5efe1;color:#2f5d2a}
+  .libro button{border:0;background:transparent;color:var(--mar);font-weight:700;text-align:left;font-size:.85rem;padding:0}
+  .vacio{grid-column:1/-1;background:var(--hoja);border-radius:14px;padding:18px}
+  /* Canje */
+  .canje{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;align-items:start}
+  .paso{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:20px;margin-bottom:14px}
+  .paso h3{font-family:Inter,sans-serif;font-size:1rem;font-weight:700;margin-bottom:10px}
+  .cont{display:flex;align-items:center;gap:14px}
+  .cont button{width:44px;height:44px;border-radius:50%;border:2px solid var(--noche);background:#fff;font-size:1.3rem;font-weight:700}
+  .cont output{font-family:Fraunces,serif;font-size:2rem;font-weight:800;min-width:2ch;text-align:center}
+  .ops{display:flex;flex-wrap:wrap;gap:8px}
+  .op{border:2px solid var(--linea);background:var(--papel);border-radius:14px;padding:10px 14px;font-weight:600;text-align:left}
+  .op small{display:block;color:var(--gris);font-size:.8rem;font-weight:500}
+  .op[aria-pressed=true]{border-color:var(--noche);background:var(--hoja)}
+  .ticket{background:var(--noche);color:var(--papel);border-radius:22px;padding:26px;position:sticky;top:80px}
+  .ticket h3{font-size:1.5rem}
+  .ticket .num{font-family:Fraunces,serif;font-size:3rem;font-weight:800;color:var(--luz);line-height:1;margin:14px 0 4px}
+  .ticket p{color:#cfd6e4;font-size:.92rem}
+  .ticket .btn{width:100%;margin-top:18px}
+  /* Visita */
+  .visita{background:var(--hoja)}
+  .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
+  .card{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:22px}
+  .card h3{font-family:Inter,sans-serif;font-size:1rem;margin-bottom:10px}
+  .hor{list-style:none}
+  .hor li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--linea);font-size:.95rem}
+  .hor li.hoy{font-weight:700;color:var(--faro)}
+  .estado{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+  .estado i{width:10px;height:10px;border-radius:50%;background:#bbb}
+  .estado.ab i{background:#2fa84f}
+  .contacto a{display:block;color:var(--mar);font-weight:700;text-decoration:none;margin:6px 0}
+  .hist{max-width:760px}
+  .hist p{font-size:1.08rem;margin-top:14px}
+  footer{background:var(--noche);color:#cfd6e4;padding:34px 0;font-size:.9rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  @media (max-width:820px){
+    .hero .wrap{grid-template-columns:1fr}
+    .faro{height:220px;margin-top:-10px}
+    .faro svg.torre{height:200px}
+    .haz{top:30px;width:340px;height:60px}
+    .links{display:none}
+    .campos{grid-template-columns:1fr}
+    .canje,.vgrid{grid-template-columns:1fr}
+    .ticket{position:static}
+    .estantes{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h4l1.5 15h-7z" fill="#fbf6ec"/><path d="M9.6 10h4.8M9.1 15h5.8" stroke="#c8402e" stroke-width="2"/><rect x="9.5" y="2.5" width="5" height="3.5" rx="1" fill="#f6c453"/></svg>El Faro</a>
+  <div class="links"><a href="#buscar">¿Lo tienen?</a><a href="#canje">Canje</a><a href="#visita">Visitanos</a></div>
+  <a class="btn" href="#buscar">Consultar un libro</a>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kick" style="color:var(--luz)">Librería en Treinta y Tres</p>
+      <h1>Una luz para <span>encontrar tu próximo libro</span></h1>
+      <p>Libros nuevos y de segunda mano. Compramos, vendemos y canjeamos. Si no lo tenemos, te avisamos cuando llegue.</p>
+      <div class="acts">
+        <a class="btn" href="#buscar">¿Tienen este libro?</a>
+        <a class="btn out" href="#canje">Traer mis libros para canje</a>
+      </div>
+      <div class="sellos">
+        <div><b>+20 años</b>en el rubro</div>
+        <div><b>2017</b>en Treinta y Tres</div>
+        <div><b>Nuevos y usados</b>compra · venta · canje</div>
+      </div>
+    </div>
+    <div class="faro" aria-hidden="true">
+      <div class="haz"></div>
+      <svg class="torre" viewBox="0 0 100 300">
+        <rect x="34" y="18" width="32" height="30" rx="4" fill="#f6c453"/>
+        <path d="M30 14h40l-6-10H36z" fill="#c8402e"/>
+        <rect x="28" y="46" width="44" height="8" fill="#0d1730"/>
+        <path d="M34 54h32l12 246H22z" fill="#fbf6ec"/>
+        <path d="M31 110h38l3 36H28zM26 200h48l3 40H23z" fill="#c8402e"/>
+        <rect x="45" y="150" width="10" height="16" rx="5" fill="#14213d"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section id="buscar"><div class="wrap">
+  <p class="kick">¿Lo tienen?</p>
+  <h2>Buscá en el estante</h2>
+  <p class="lead">Escribí el título o el autor. Si aparece, lo reservás con un mensaje. Si no, nos dejás la consulta y te avisamos cuando entre, nuevo o usado.</p>
+  <div class="busca">
+    <div class="campos">
+      <div><label for="q">Título o autor</label><input id="q" placeholder="Ej.: Benedetti, Harry Potter, Rayuela…" autocomplete="off"></div>
+      <div><label for="gen">Sección</label><select id="gen"><option value="">Todas</option></select></div>
+      <div><label for="est">Estado</label><select id="est"><option value="">Nuevo o usado</option><option>Nuevo</option><option>Usado</option></select></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="estantes" id="estantes"></div>
+    <p class="nota">Títulos, estados y precios de ejemplo: se cargan con el stock real de la librería.</p>
+  </div>
+</div></section>
+
+<section id="canje" style="background:#fff"><div class="wrap">
+  <p class="kick">Compra, venta y canje</p>
+  <h2>¿Tenés libros que ya leíste?</h2>
+  <p class="lead">Contanos qué traés y te damos una idea de cuánto crédito te queda para llevarte otros. La cifra final se confirma en el local, mirando cada libro.</p>
+  <div class="canje">
+    <div>
+      <div class="paso"><h3>1. ¿Cuántos libros traés?</h3>
+        <div class="cont"><button id="menos" aria-label="Uno menos">−</button><output id="cant">5</output><button id="mas" aria-label="Uno más">+</button></div></div>
+      <div class="paso"><h3>2. ¿Qué tipo de libros son?</h3><div class="ops" id="tipo"></div></div>
+      <div class="paso"><h3>3. ¿En qué estado están?</h3><div class="ops" id="estado"></div></div>
+    </div>
+    <aside class="ticket">
+      <h3>Tu canje estimado</h3>
+      <div class="num" id="credito">$ 0</div>
+      <p id="detalle"></p>
+      <button class="btn" id="avisar">Avisar que los llevo</button>
+      <p class="nota" style="color:#9fb0cc">Valores de ejemplo: la librería pone sus propios criterios.</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="visita" id="visita"><div class="wrap">
+  <p class="kick">Visitanos</p>
+  <h2>Te esperamos en la librería</h2>
+  <div class="vgrid">
+    <div class="card">
+      <div class="estado" id="abierto"><i></i><span>…</span></div>
+      <ul class="hor" id="hor"></ul>
+      <p class="nota">Horarios de ejemplo: a confirmar con la librería.</p>
+    </div>
+    <div class="card contacto">
+      <h3>Dónde y cómo</h3>
+      <p>Pablo Zufriategui esquina (a confirmar), Treinta y Tres</p>
+      <a href="tel:+59844530552">📞 4453 0552</a>
+      <a href="#" id="waLink">💬 Escribinos por WhatsApp</a>
+      <a href="mailto:libreriaelfaro33@gmail.com">✉️ libreriaelfaro33@gmail.com</a>
+      <a href="https://www.facebook.com/libreriaelfaro33" target="_blank" rel="noopener">📘 Facebook</a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap hist">
+  <p class="kick">Nuestra historia</p>
+  <h2>De Montevideo a Treinta y Tres</h2>
+  <p>El Faro abrió sus puertas en 2017 en Treinta y Tres, continuando más de 20 años de trabajo en el rubro que empezaron en Montevideo.</p>
+  <p>Queremos ofrecer la más amplia variedad de libros para todo público, nuevos y de segunda mano, porque estamos convencidos de que fomentar la lectura mejora la vida cultural de una comunidad.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Librería El Faro · Treinta y Tres</span>
+  <span>Libros nuevos y usados · Compra, venta y canje</span>
+</div></footer>
+
+<a href="../../" style="position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:rgba(17,17,17,.88);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:9px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap">Propuesta de web · Federico Chaer ↗</a>
+
+<script>
+const CONFIG = { whatsapp:"" };   // demo · sin WhatsApp confirmado: se muestra el mensaje
+const wa = m => CONFIG.whatsapp ? open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(m),"_blank") : alert("Demo: acá se abre WhatsApp con este mensaje:\n\n"+m);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Estante de ejemplo
+const LIBROS = [
+  ["La tregua","Mario Benedetti","Literatura uruguaya","Usado",350,"#2f5d50"],
+  ["Montevideanos","Mario Benedetti","Literatura uruguaya","Nuevo",690,"#7a3e2b"],
+  ["El astillero","Juan Carlos Onetti","Literatura uruguaya","Usado",420,"#3b4a6b"],
+  ["Las venas abiertas de América Latina","Eduardo Galeano","Historia y ensayo","Nuevo",890,"#8a2f2f"],
+  ["Rayuela","Julio Cortázar","Novela","Usado",480,"#1f3a5f"],
+  ["Cien años de soledad","Gabriel García Márquez","Novela","Nuevo",950,"#b8860b"],
+  ["Harry Potter y la piedra filosofal","J. K. Rowling","Infantil y juvenil","Usado",400,"#5b2a86"],
+  ["El principito","Antoine de Saint-Exupéry","Infantil y juvenil","Nuevo",450,"#2a6f97"],
+  ["Cuentos de la selva","Horacio Quiroga","Infantil y juvenil","Usado",250,"#3d7a3a"],
+  ["Sapiens","Yuval Noah Harari","Historia y ensayo","Usado",600,"#444"],
+  ["Manual de Lengua 3.º","Varios autores","Liceo y textos","Usado",300,"#c8402e"],
+  ["Matemática 1.º","Varios autores","Liceo y textos","Nuevo",780,"#0f6b6b"]
+];
+const GEN = [...new Set(LIBROS.map(l=>l[2]))];
+$("#gen").innerHTML += GEN.map(g=>`<option>${esc(g)}</option>`).join("");
+$("#chips").innerHTML = GEN.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("");
+$("#chips").onclick = e => { const b=e.target.closest(".chip"); if(!b) return; $("#gen").value = $("#gen").value===b.dataset.g ? "" : b.dataset.g; pinta(); };
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function pinta(){
+  const q=norm($("#q").value.trim()), g=$("#gen").value, e=$("#est").value;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed", c.dataset.g===g));
+  const r = LIBROS.filter(l=>(!q||norm(l[0]+" "+l[1]).includes(q))&&(!g||l[2]===g)&&(!e||l[3]===e));
+  $("#estantes").innerHTML = r.length ? r.map((l,i)=>`<div class="libro">
+      <div class="tapa" style="background:${l[5]}">${esc(l[0])}</div>
+      <span class="tag ${l[3]==="Usado"?"u":""}">${l[3]}</span>
+      <b style="font-size:.92rem;line-height:1.2">${esc(l[0])}</b><small>${esc(l[1])}</small>
+      <small>$ ${l[4]}</small>
+      <button data-i="${LIBROS.indexOf(l)}">Reservar →</button></div>`).join("")
+    : `<div class="vacio"><b>No lo encontramos en el estante${q?` («${esc($("#q").value.trim())}»)`:""}.</b><br>Nos llegan libros todas las semanas, nuevos y por canje.<br><button class="btn dark" id="pedir" style="margin-top:12px">Avisame cuando llegue</button></div>`;
+}
+$("#estantes").onclick = e => {
+  const b=e.target.closest("button[data-i]");
+  if(b){ const l=LIBROS[b.dataset.i]; return wa(`¡Hola! Quiero reservar "${l[0]}" de ${l[1]} (${l[3].toLowerCase()}). ¿Lo pueden apartar? Gracias.`); }
+  if(e.target.id==="pedir") wa(`¡Hola! Estoy buscando "${$("#q").value.trim()||"un libro"}". ¿Me avisan si les llega, nuevo o usado? Gracias.`);
+};
+["#q","#gen","#est"].forEach(s=>$(s).addEventListener("input",pinta));
+pinta();
+
+// Canje (valores de ejemplo)
+const TIPOS=[["Novela y cuentos","",120],["Infantil y juvenil","",100],["Liceo y textos","según el año",150],["Ensayo e historia","",130]];
+const ESTADOS=[["Como nuevo","sin marcas",1],["Bueno","uso normal",.75],["Gastado","subrayado o tapas dañadas",.4]];
+let cant=5, tipo=0, est=1;
+const ops=(el,arr,sel,fn)=>{ $(el).innerHTML=arr.map((a,i)=>`<button class="op" data-i="${i}" aria-pressed="${i===sel}">${a[0]}${a[1]?`<small>${a[1]}</small>`:""}</button>`).join(""); $(el).onclick=e=>{const b=e.target.closest(".op"); if(b){fn(+b.dataset.i); calc();}}; };
+function calc(){
+  ops("#tipo",TIPOS,tipo,i=>tipo=i); ops("#estado",ESTADOS,est,i=>est=i);
+  $("#cant").textContent=cant;
+  const c=Math.round(cant*TIPOS[tipo][2]*ESTADOS[est][2]/10)*10;
+  $("#credito").textContent="$ "+c.toLocaleString("es-UY");
+  $("#detalle").textContent=`${cant} libro${cant>1?"s":""} · ${TIPOS[tipo][0].toLowerCase()} · ${ESTADOS[est][0].toLowerCase()}. Es crédito para llevarte otros libros de la librería.`;
+}
+$("#menos").onclick=()=>{cant=Math.max(1,cant-1);calc();};
+$("#mas").onclick=()=>{cant=Math.min(60,cant+1);calc();};
+$("#avisar").onclick=()=>wa(`¡Hola! Quiero llevar ${cant} libro${cant>1?"s":""} para canje (${TIPOS[tipo][0].toLowerCase()}, estado ${ESTADOS[est][0].toLowerCase()}). ¿Qué día me conviene pasar?`);
+calc();
+
+// Horarios de ejemplo
+const HOR=[["Lunes","9:00 – 12:30 · 15:00 – 19:00"],["Martes","9:00 – 12:30 · 15:00 – 19:00"],["Miércoles","9:00 – 12:30 · 15:00 – 19:00"],["Jueves","9:00 – 12:30 · 15:00 – 19:00"],["Viernes","9:00 – 12:30 · 15:00 – 19:00"],["Sábado","9:00 – 13:00"],["Domingo","Cerrado"]];
+const hoy=(new Date().getDay()+6)%7;
+$("#hor").innerHTML=HOR.map((h,i)=>`<li class="${i===hoy?"hoy":""}"><span>${h[0]}</span><span>${h[1]}</span></li>`).join("");
+(function(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),t=HOR[hoy][1];
+  const ab=(t.match(/\d+:\d+ – \d+:\d+/g)||[]).some(r=>{const [a,b]=r.split(" – ").map(x=>{const [h,mi]=x.split(":");return +h*60+ +mi});return m>=a&&m<b;});
+  $("#abierto").classList.toggle("ab",ab); $("#abierto span").textContent=ab?"Abierto ahora":"Cerrado ahora";})();
+$("#waLink").onclick=e=>{e.preventDefault();wa("¡Hola! Tengo una consulta sobre un libro.");};
+</script>
+</body>
+</html>
