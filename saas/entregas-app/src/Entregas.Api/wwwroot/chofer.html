@@ -286,8 +286,13 @@ function pintarFotos() {
   for (const tipo of ["Antes", "Despues"])
     $("#prev" + tipo).innerHTML = fotos[tipo].map((b, i) => `<a><img src="${URL.createObjectURL(b)}" alt=""><button type="button" class="quitar" data-tipo="${tipo}" data-i="${i}">✕</button></a>`).join("");
 }
+// Con "solo fotos del momento", una foto guardada hace rato (de la galería) no se acepta.
+const FOTO_RECIENTE_MIN = 10;
 async function agregarFotos(tipo, archivos) {
   for (const f of archivos) {
+    if (M.soloCamara && f.lastModified && Date.now() - f.lastModified > FOTO_RECIENTE_MIN * 60000) {
+      toast("Esa foto no es de ahora. Sacala con la cámara en el lugar.", true); continue;
+    }
     if (fotos.Antes.length + fotos.Despues.length >= MAX_FOTOS) { toast(`Máximo ${MAX_FOTOS} fotos`, true); break; }
     try { fotos[tipo].push(await achicarFoto(f)); } catch (err) { toast(err.message, true); }
   }

@@ -110,6 +110,8 @@ public class Modulos
     public ModoFirma Firma { get; set; } = ModoFirma.Obligatoria;
     public bool Fotos { get; set; } = true;
     public bool FotosAntes { get; set; }
+    /// <summary>Solo fotos sacadas en el momento: el celular abre la cámara y se rechazan las fotos viejas de la galería.</summary>
+    public bool SoloCamara { get; set; }
     public bool Gps { get; set; } = true;
     public bool TrabajoRealizado { get; set; }
     public bool Equipo { get; set; }
