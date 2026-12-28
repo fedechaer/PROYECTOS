@@ -1,0 +1,67 @@
+// Ejemplo de demo a medida (empresa y datos INVENTADOS). Para un prospecto real, copiá este archivo FUERA del
+// repositorio, cambiale nombre, marca, vocabulario, campos y clientes, y levantá la app con:
+//   cd saas/entregas-app/src/Entregas.Api
+//   dotnet run --Demo:Archivo=ruta/al/archivo.json
+// Usuarios de este ejemplo (contraseña: demo1234): oficina@carteles-demo.uy, martin@carteles-demo.uy, rodrigo@carteles-demo.uy
+// Las claves de "extras" son el nombre del campo en minúsculas, sin tildes y con guiones bajos.
+{
+  "empresa": {
+    "nombre": "Carteles Ejemplo",
+    "rubro": "ServicioTecnico",
+    "color": "#7a2e8f",
+    "fuente": "Montserrat",
+    "encabezado": "Color",
+    "bordes": "Rectos",
+    "vocabulario": {
+      "entrega": "trabajo",
+      "entregas": "trabajos",
+      "chofer": "instalador",
+      "choferes": "instaladores",
+      "agenda": "agenda de instalaciones",
+      "detalle": "pedido",
+      "comprobante": "constancia de trabajo",
+      "Entregado": "Terminado",
+      "Parcial": "Queda pendiente",
+      "Rechazado": "No se pudo"
+    },
+    "campos": [
+      { "nombre": "Tipo de trabajo", "tipo": "Lista", "opciones": ["Instalación", "Mantenimiento", "Relevamiento", "Desinstalación"], "momento": "Alta", "obligatorio": true, "enComprobante": true },
+      { "nombre": "Medidas", "tipo": "Texto", "momento": "Alta", "enComprobante": true },
+      { "nombre": "Trabajo en altura", "tipo": "SiNo", "momento": "Cierre" },
+      { "nombre": "Cartel probado encendido", "tipo": "SiNo", "momento": "Cierre", "enComprobante": true }
+    ]
+  },
+  "usuarios": [
+    { "nombre": "Oficina", "email": "oficina@carteles-demo.uy", "rol": "Admin" },
+    { "nombre": "Martín", "email": "martin@carteles-demo.uy", "rol": "Chofer" },
+    { "nombre": "Rodrigo", "email": "rodrigo@carteles-demo.uy", "rol": "Chofer" }
+  ],
+  "clientes": [
+    { "nombre": "Farmacia del Parque", "direccion": "Av. Italia 2840, Parque Batlle", "telefono": "099 310 001", "notas": "Coordinar con el encargado de turno. Cartel en esquina, se necesita escalera grande." },
+    { "nombre": "Óptica Centro", "direccion": "18 de Julio 1320, Centro", "telefono": "2900 4411" },
+    { "nombre": "Supermercado El Trébol", "direccion": "Av. Millán 3560, Prado", "telefono": "099 310 003", "notas": "Entrar por el estacionamiento de atrás. Trabajos antes de las 9 o después de las 20." },
+    { "nombre": "Rambla Autos", "direccion": "Rambla República de México 5520, Punta Gorda", "telefono": "099 310 004" },
+    { "nombre": "Clínica Dental Sonrisa", "direccion": "Bvar. España 2290, Pocitos", "telefono": "2710 3355" },
+    { "nombre": "Panadería La Espiga", "direccion": "Av. General Flores 4120, Villa Española", "telefono": "099 310 006" },
+    { "nombre": "Estudio Contable Rivera", "direccion": "Av. Rivera 3100, Pocitos", "telefono": "2707 8800" },
+    { "nombre": "Hotel Costa Azul", "direccion": "Av. Giannattasio km 19, Ciudad de la Costa", "telefono": "099 310 008", "notas": "Cartel de azotea: requiere arnés y permiso del administrador." }
+  ],
+  "historial": [
+    { "cliente": "Farmacia del Parque", "tecnico": "martin@carteles-demo.uy", "diasAtras": 400, "detalle": "Cartel corpóreo luminoso de fachada", "equipo": "Corpóreo LED fachada 3 x 0,8 m", "trabajo": "Fabricación e instalación del corpóreo con letras en acrílico y LED", "recibio": "Lucía (encargada)", "garantiaMeses": 12, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "3 x 0,8 m", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Farmacia del Parque", "tecnico": "rodrigo@carteles-demo.uy", "diasAtras": 35, "detalle": "Se apagó la letra F", "equipo": "Corpóreo LED fachada 3 x 0,8 m", "trabajo": "Cambio de módulo LED y fuente de la letra F", "recibio": "Lucía (encargada)", "extras": { "tipo_de_trabajo": "Mantenimiento", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Óptica Centro", "tecnico": "martin@carteles-demo.uy", "diasAtras": 210, "detalle": "Vinilo de vidriera y cartel bandera", "equipo": "Cartel bandera doble faz 0,6 x 0,6 m", "trabajo": "Colocación de vinilo esmerilado en vidriera y cartel bandera luminoso", "recibio": "Andrea", "garantiaMeses": 6, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "Vidriera 2,4 x 1,8 m / bandera 0,6 x 0,6 m", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Supermercado El Trébol", "tecnico": "rodrigo@carteles-demo.uy", "diasAtras": 520, "detalle": "Cartel de chapa con caja de luz", "equipo": "Caja de luz frente 6 x 1,2 m", "trabajo": "Instalación de caja de luz con lona tensada", "recibio": "Sr. Méndez", "garantiaMeses": 12, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "6 x 1,2 m", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Supermercado El Trébol", "tecnico": "martin@carteles-demo.uy", "diasAtras": 150, "detalle": "Mantenimiento semestral", "equipo": "Caja de luz frente 6 x 1,2 m", "trabajo": "Limpieza, cambio de 2 tubos LED y ajuste de la lona", "recibio": "Sr. Méndez", "extras": { "tipo_de_trabajo": "Mantenimiento", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Rambla Autos", "tecnico": "martin@carteles-demo.uy", "diasAtras": 90, "detalle": "Tótem de acceso", "equipo": "Tótem 4 m doble faz", "trabajo": "Instalación de tótem con base de hormigón y conexión eléctrica", "recibio": "Gerardo", "garantiaMeses": 12, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "1,2 x 4 m", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Clínica Dental Sonrisa", "tecnico": "rodrigo@carteles-demo.uy", "diasAtras": 60, "detalle": "Relevamiento para cartel nuevo", "trabajo": "Toma de medidas de fachada, fotos y consulta de habilitación municipal", "recibio": "Dra. Pérez", "extras": { "tipo_de_trabajo": "Relevamiento", "medidas": "Fachada 5 x 3 m" } },
+    { "cliente": "Panadería La Espiga", "tecnico": "martin@carteles-demo.uy", "diasAtras": 300, "detalle": "Cartel de PVC y vinilo", "equipo": "Cartel PVC 2 x 0,7 m", "trabajo": "Colocación de cartel en PVC impreso", "recibio": "Rosa", "garantiaMeses": 6, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "2 x 0,7 m" } },
+    { "cliente": "Hotel Costa Azul", "tecnico": "rodrigo@carteles-demo.uy", "diasAtras": 240, "detalle": "Letras corpóreas en azotea", "equipo": "Letras corpóreas azotea 8 m", "trabajo": "Instalación de letras corpóreas con estructura metálica en azotea", "recibio": "Administración", "garantiaMeses": 12, "extras": { "tipo_de_trabajo": "Instalación", "medidas": "8 x 1,5 m", "trabajo_en_altura": "Sí", "cartel_probado_encendido": "Sí" } }
+  ],
+  "hoy": [
+    { "cliente": "Óptica Centro", "tecnico": "martin@carteles-demo.uy", "detalle": "Mantenimiento: cartel bandera parpadea", "equipo": "Cartel bandera doble faz 0,6 x 0,6 m", "trabajo": "Cambio de fuente de 12 V y ajuste de conexiones", "recibio": "Andrea", "garantiaMeses": 3, "extras": { "tipo_de_trabajo": "Mantenimiento", "trabajo_en_altura": "No", "cartel_probado_encendido": "Sí" } },
+    { "cliente": "Clínica Dental Sonrisa", "tecnico": "martin@carteles-demo.uy", "detalle": "Instalación del cartel nuevo (relevado hace 2 meses)", "equipo": "Corpóreo acrílico fachada 3,5 x 0,6 m", "extras": { "tipo_de_trabajo": "Instalación", "medidas": "3,5 x 0,6 m" } },
+    { "cliente": "Estudio Contable Rivera", "tecnico": "martin@carteles-demo.uy", "detalle": "Placa de bronce y vinilo en puerta de vidrio", "extras": { "tipo_de_trabajo": "Instalación", "medidas": "Placa 0,4 x 0,3 m" } },
+    { "cliente": "Supermercado El Trébol", "tecnico": "rodrigo@carteles-demo.uy", "detalle": "Mantenimiento semestral de la caja de luz", "equipo": "Caja de luz frente 6 x 1,2 m", "extras": { "tipo_de_trabajo": "Mantenimiento" } },
+    { "cliente": "Hotel Costa Azul", "tecnico": "rodrigo@carteles-demo.uy", "detalle": "Relevamiento: agregar iluminación a las letras de azotea", "equipo": "Letras corpóreas azotea 8 m", "extras": { "tipo_de_trabajo": "Relevamiento" } }
+  ]
+}

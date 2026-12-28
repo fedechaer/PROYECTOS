@@ -61,7 +61,21 @@ dotnet user-secrets set "Super:Clave" "una-clave-larga"
 En el servidor: `Super__Email` y `Super__Clave` como variables de entorno. Si ya existe, no se toca.
 Con `Registro:Abierto = false` nadie puede darse de alta solo: las empresas las creás vos desde el panel.
 
-Tests (36 pruebas de punta a punta contra la API real):
+### Demo a medida para un prospecto
+
+Para mostrarle a una empresa "su" sistema (su nombre, color, vocabulario, campos y clientes de ejemplo con
+historial y la agenda de hoy), armá un JSON como [`ejemplos/demo-personalizada-ejemplo.json`](ejemplos/demo-personalizada-ejemplo.json)
+y levantá la app con:
+
+```bash
+dotnet run --Demo:Archivo=ruta/al/archivo.json
+```
+
+Se carga una sola vez (si la empresa ya existe no se toca) y convive con las empresas de prueba. **El archivo de
+cada prospecto se guarda fuera del repositorio**: es información comercial. El logo se sube después desde
+"Personalizar".
+
+Tests (37 pruebas de punta a punta contra la API real):
 
 ```bash
 cd saas/entregas-app

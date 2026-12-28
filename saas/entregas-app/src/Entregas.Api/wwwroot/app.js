@@ -28,7 +28,7 @@ const VOCAB = {
   ServicioTecnico: {
     entrega: "visita", entregas: "visitas", Entrega: "Visita", Entregas: "Visitas",
     chofer: "técnico", choferes: "técnicos", Chofer: "Técnico", Choferes: "Técnicos",
-    agenda: "Agenda", detalle: "Problema / pedido", detalleEj: "Ej: la estufa larga humo", accion: "Atender",
+    agenda: "Agenda", detalle: "Problema / pedido", detalleEj: "Ej: qué pidió el cliente", accion: "Atender",
     recibe: "Nombre de quien firma", comprobante: "Comprobante de servicio", servicio: true,
     estados: { Pendiente: "Pendiente", Entregado: "Terminado", Parcial: "Queda pendiente", Rechazado: "No se pudo" },
     iconos: { Entregado: "✅", Parcial: "🔧", Rechazado: "⛔" },

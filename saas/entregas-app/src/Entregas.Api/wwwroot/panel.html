@@ -67,7 +67,7 @@
       <label class="f">Dirección</label><input name="direccion" maxlength="200" placeholder="Solo si es cliente nuevo">
       <label class="f">Teléfono (para mandarle el comprobante)</label><input name="telefono" maxlength="30" placeholder="099 123 456">
     </div>
-    <div data-mod="equipo"><label class="f">Equipo</label><input name="equipo" list="listaEquipos" maxlength="150" placeholder="Ej: Estufa a leña Amesti 2"><datalist id="listaEquipos"></datalist></div>
+    <div data-mod="equipo"><label class="f">Equipo</label><input name="equipo" list="listaEquipos" maxlength="150" placeholder="Ej: marca y modelo, o qué se instala"><datalist id="listaEquipos"></datalist></div>
     <label class="f" data-t="detalle"></label><input name="detalle" required maxlength="300">
     <div id="extrasAlta"></div>
     <label class="f" data-t="Chofer"></label><select name="choferId" class="selChofer"></select>
@@ -174,8 +174,8 @@ async function init() {
 function pintarTextos() {
   aplicarMarca(marca);
   document.title = `${marca.nombre} · Panel`;
-  $("#btnNueva").textContent = `+ Nueva ${T.entrega}`;
-  $("#tituloNueva").textContent = `Nueva ${T.entrega}`;
+  $("#btnNueva").textContent = `+ Agregar ${T.entrega}`;
+  $("#tituloNueva").textContent = `Agregar ${T.entrega}`;
   $("#tabDia").textContent = `${T.Entregas} del día`;
   $("#vacio").textContent = `No hay ${T.entregas} para este día. Cargá una o importá la lista.`;
   $("#ayudaOrden").textContent = `el ${T.chofer} ve las ${T.entregas} en ese orden.`;
@@ -184,7 +184,7 @@ function pintarTextos() {
 
 async function cargar() {
   const f = fechaSel();
-  $("#titulo").textContent = `${T.agenda} del ${fechaLarga(f)}`;
+  $("#titulo").textContent = `${T.agenda[0].toUpperCase()}${T.agenda.slice(1)} del ${fechaLarga(f)}`;
   const [lista, t] = await Promise.all([api(`/api/entregas?fecha=${f}`), api(`/api/tablero?fecha=${f}`)]);
   entregas = lista;
   pintarTabla();
@@ -312,7 +312,7 @@ async function abrirCliente(id) {
     <div class="actions">
       ${c.telefono ? `<a class="btn wa" href="https://wa.me/${numeroWhatsApp(c.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       <button class="btn sec" id="btnEditarCliente">Editar datos</button>
-      <button class="btn" id="btnVisitaCliente">+ Nueva ${T.entrega}</button>
+      <button class="btn" id="btnVisitaCliente">+ Agregar ${T.entrega}</button>
       <button class="btn sec" onclick="dlgFichaCliente.close()">Cerrar</button>
     </div>`;
   $("#btnEditarCliente").onclick = () => editarCliente(c);
@@ -440,7 +440,7 @@ $("#formNueva").onsubmit = async e => {
     await api("/api/entregas", { method: "POST", body: {
       fecha: fechaSel(), clienteId: clienteElegido?.id ?? null, cliente: f.cliente, direccion: f.direccion, telefono: f.telefono,
       detalle: f.detalle, equipo: f.equipo, choferId: f.choferId ? +f.choferId : null, extras: leerExtras($("#extrasAlta")) } });
-    dlgNueva.close(); toast("Agregada a la agenda"); cargarClientes(); cargar();
+    dlgNueva.close(); toast("Listo, quedó en la agenda"); cargarClientes(); cargar();
   } catch (err) { toast(err.message, true); }
 };
 
@@ -524,7 +524,7 @@ function abrirChofer(c) {
   f.nombre.value = c?.nombre ?? "";
   f.email.value = c?.email ?? "";
   f.password.required = !c;
-  $("#tituloChofer").textContent = c ? `Editar ${T.chofer}` : `Nuevo ${T.chofer}`;
+  $("#tituloChofer").textContent = c ? `Editar ${T.chofer}` : `Agregar ${T.chofer}`;
   $("#lblClave").textContent = c ? "Nueva contraseña (opcional)" : "Contraseña inicial (mínimo 6)";
   $("#ayudaClave").textContent = c ? `Dejala vacía para no cambiarla. Si la cambiás, avisale al ${T.chofer}.` : "Después la puede cambiar desde su celular.";
   dlgChofer.showModal();

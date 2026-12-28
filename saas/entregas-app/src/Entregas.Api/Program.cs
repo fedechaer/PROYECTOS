@@ -95,6 +95,10 @@ using (var scope = app.Services.CreateScope())
     await Semilla.SuperAdminDesdeConfigAsync(central, app.Configuration);
     if (app.Configuration.GetValue("Demo:Sembrar", true))
         await Semilla.EjecutarAsync(central, scope.ServiceProvider.GetRequiredService<FabricaDb>());
+    // Demo a medida de un prospecto (el archivo vive fuera del repositorio): --Demo:Archivo=ruta.json
+    if (app.Configuration["Demo:Archivo"] is { Length: > 0 } demo)
+        await DemoPersonalizada.CargarAsync(central, scope.ServiceProvider.GetRequiredService<FabricaDb>(), demo,
+            app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Demo"));
 }
 
 app.UseForwardedHeaders();

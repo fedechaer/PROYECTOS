@@ -14,12 +14,14 @@ public sealed class App : WebApplicationFactory<Program>
     public string Carpeta => _carpeta;
 
     public int IntentosPorMinuto { get; init; } = 1000;
+    public string? DemoArchivo { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Datos:Carpeta", _carpeta);
         builder.UseSetting("Seguridad:IntentosPorMinuto", IntentosPorMinuto.ToString());
         builder.UseSetting("Respaldos:Activo", "false");
+        if (DemoArchivo is not null) builder.UseSetting("Demo:Archivo", DemoArchivo);
     }
 
     public async Task<HttpClient> LoginAsync(string email, string clave = "demo1234")

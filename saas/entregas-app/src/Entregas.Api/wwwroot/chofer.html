@@ -45,7 +45,7 @@
       <div id="bloqueTrabajo">
         <div data-mod="trabajoRealizado">
           <label class="f">Trabajo realizado</label>
-          <textarea id="trabajo" rows="3" maxlength="1000" placeholder="Ej: cambio de vidrio y burlete, limpieza de ducto"></textarea>
+          <textarea id="trabajo" rows="3" maxlength="1000" placeholder="Ej: qué se hizo, qué se cambió, qué quedó pendiente"></textarea>
         </div>
         <div data-mod="equipo">
           <label class="f">Equipo</label>
@@ -271,7 +271,7 @@ async function cargarAnteriores(id) {
     if (actual?.id !== id) return;
     $("#dNotas").innerHTML = r.notas ? `<div class="nota">${esc(r.notas)}</div>` : "";
     const hoy = hoyISO(), garantia = r.visitas.find(v => v.garantiaHasta && v.garantiaHasta >= hoy);
-    $("#dAnteriores").innerHTML = r.visitas.length ? `<details style="margin-top:8px"><summary><b>${r.visitas.length} visitas anteriores</b>
+    $("#dAnteriores").innerHTML = r.visitas.length ? `<details style="margin-top:8px"><summary><b>${r.visitas.length === 1 ? `1 ${T.entrega} anterior` : `${r.visitas.length} ${T.entregas} anteriores`}</b>
       ${garantia ? ` · <span class="etq ok">en garantía hasta ${fechaCorta(garantia.garantiaHasta)}</span>` : ""}</summary>
       ${r.visitas.map(v => `<div class="visita"><div class="cab"><b>${fechaCorta(v.fecha)}</b>${v.equipo ? `<span class="etq">${esc(v.equipo)}</span>` : ""}
         ${v.chofer ? `<span class="muted">${esc(v.chofer)}</span>` : ""}</div>
