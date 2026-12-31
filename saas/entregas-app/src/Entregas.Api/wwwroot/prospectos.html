@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14202b">
+<title>Prospectos · Gestión</title>
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="app.css">
+<style>
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .filtros button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:600;color:var(--muted)}
+  .filtros button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--brand)}
+  #grilla td{font-size:.9rem;vertical-align:top}#grilla tr.fila{cursor:pointer}#grilla tr.fila:hover td{background:#f7f9fb}
+  .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .nav a{color:inherit;opacity:.7;text-decoration:none;font-weight:600;margin-right:14px}.nav a.on{opacity:1;border-bottom:2px solid currentColor}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+  .paso{max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .etq.e-borrador{background:#eef1f4;color:#44515c}.etq.e-contactado{background:#e7f0fb;color:#1d4f91}
+  .etq.e-respondio{background:#fff4d6;color:#7a5200}.etq.e-propuesta_enviada{background:#efe7fb;color:#5b2d91}
+  .etq.e-en_prueba{background:#fff4d6;color:#7a5200}.etq.e-cliente{background:#e3f4ea;color:#17663a}
+  .etq.e-descartado,.etq.e-email_invalido,.etq.e-no_contactar{background:#f6e6e5;color:#8c2a22}
+  .vence{color:#b3261e;font-weight:700}
+  .acc{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  @media (max-width:800px){.oc{display:none}.dos,.tres{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo nav"><a href="/gestion.html">Empresas</a><a href="/prospectos.html" class="on">Prospectos</a></span>
+  <div class="right"><span class="sub" id="usuario"></span>
+    <button class="link" onclick="dlgFirma.showModal()">Firma</button>
+    <button class="link" onclick="salir()">Salir</button></div>
+</div></header>
+
+<main>
+  <div class="toolbar">
+    <h1>Prospectos</h1>
+    <input id="buscar" placeholder="Buscar empresa, rubro o contacto…" style="width:auto">
+    <label class="btn sec" style="cursor:pointer">Importar planilla<input type="file" id="fArchivo" accept=".csv,text/csv" hidden></label>
+    <a class="btn sec" href="/api/gestion/prospectos/exportar">Exportar</a>
+    <button class="btn" onclick="nuevo()">+ Nuevo</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="filtros" id="filtros"></div>
+  <div class="card" style="overflow-x:auto">
+    <table id="grilla">
+      <thead><tr><th>Empresa</th><th>Contacto</th><th>Estado</th><th>Último contacto</th><th>Seguimiento</th><th class="oc">Próximo paso</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="vacio" class="empty hidden"></div>
+  </div>
+</main>
+
+<dialog id="dlg" class="ancho">
+  <h3 id="dTitulo"></h3>
+  <div class="muted" id="dSub"></div>
+  <div class="acc" id="dAcciones"></div>
+  <form id="fP" class="form">
+    <div class="dos">
+      <div><label class="f">Empresa *</label><input name="empresa" required maxlength="150"></div>
+      <div><label class="f">Rubro</label><input name="segmento" maxlength="100"></div>
+      <div><label class="f">Contacto (email o teléfono que publica)</label><input name="contacto" maxlength="150"></div>
+      <div><label class="f">Canal</label><select name="canal"><option value="email">email</option><option value="whatsapp comercial">whatsapp comercial</option><option value="formulario web">formulario web</option><option value="">—</option></select></div>
+    </div>
+    <div class="tres">
+      <div><label class="f">Estado</label><select name="estado"></select></div>
+      <div><label class="f">Último contacto</label><input name="ultimoContacto" type="date"></div>
+      <div><label class="f">Seguimiento</label><input name="seguimiento" type="date"></div>
+    </div>
+    <label class="f">Próximo paso</label><input name="proximoPaso" maxlength="500">
+    <label class="f">Asunto</label><input name="asunto" maxlength="200">
+    <label class="f">Mensaje</label><textarea name="mensaje" rows="6" maxlength="4000"></textarea>
+    <div class="dos">
+      <div><label class="f">Zona</label><input name="zona" maxlength="150"></div>
+      <div><label class="f">Calificación (1 a 3)</label><input name="calificacion" type="number" min="1" max="3"></div>
+    </div>
+    <label class="f">Fuente (página donde publica el contacto)</label><input name="fuente" maxlength="300">
+    <label class="f">Por qué le sirve</label><textarea name="motivo" rows="2" maxlength="1000"></textarea>
+    <label class="f">Notas</label><textarea name="notas" rows="2" maxlength="2000"></textarea>
+    <div class="actions">
+      <button type="button" class="btn danger" id="bBorrar">Borrar</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn sec" onclick="dlg.close()">Cerrar</button>
+      <button class="btn">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgFirma">
+  <h3>Tu firma</h3>
+  <p class="muted">Se agrega al final de cada mail que se arma en Gmail. Queda guardada solo en este navegador.</p>
+  <textarea id="tFirma" rows="4" placeholder="--&#10;Tu nombre&#10;Tu teléfono"></textarea>
+  <div class="actions"><button class="btn sec" onclick="dlgFirma.close()">Cancelar</button>
+    <button class="btn" onclick="localStorage.firma = tFirma.value; dlgFirma.close(); toast('Firma guardada')">Guardar</button></div>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+let lista = [], filtro = "pendientes", actual = null;
+const NOMBRE = { borrador: "por enviar", contactado: "contactado", respondio: "respondió", propuesta_enviada: "propuesta enviada",
+  en_prueba: "en prueba", cliente: "cliente", descartado: "dijo que no", email_invalido: "rebotó", no_contactar: "no contactar" };
+const CERRADOS = ["descartado", "email_invalido", "no_contactar"];
+const hoy = hoyISO();
+const FILTROS = [
+  ["pendientes", "Para hacer hoy", p => p.estado === "borrador" || p.seguimientoVencido || p.estado === "respondio"],
+  ["borrador", "Por enviar", p => p.estado === "borrador"],
+  ["seguimiento", "Seguimiento vencido", p => p.seguimientoVencido],
+  ["contactado", "Contactados", p => p.estado === "contactado"],
+  ["interes", "Con interés", p => ["respondio", "propuesta_enviada", "en_prueba"].includes(p.estado)],
+  ["cliente", "Clientes", p => p.estado === "cliente"],
+  ["cerrados", "No / rebotes", p => CERRADOS.includes(p.estado)],
+  ["todos", "Todos", () => true],
+];
+$("#fP").estado.innerHTML = Object.entries(NOMBRE).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+tFirma.value = localStorage.firma || "";
+
+async function init() {
+  const yo = await sesion("Super");
+  $("#usuario").textContent = yo.nombre;
+  await cargar();
+}
+async function cargar() {
+  lista = await api("/api/gestion/prospectos");
+  const n = fn => lista.filter(fn).length;
+  const contactados = n(p => p.estado !== "borrador");
+  const respondieron = n(p => ["respondio", "propuesta_enviada", "en_prueba", "cliente", "descartado"].includes(p.estado));
+  const tasa = contactados ? Math.round(respondieron * 100 / contactados) : 0;
+  $("#kpis").innerHTML = `
+    <div class="kpi click" data-f="borrador"><small>Por enviar</small><b>${n(p => p.estado === "borrador")}</b></div>
+    <div class="kpi click" data-f="seguimiento"><small>Seguimientos vencidos</small><b>${n(p => p.seguimientoVencido)}</b></div>
+    <div class="kpi click" data-f="contactado"><small>Esperando respuesta</small><b>${n(p => p.estado === "contactado")}</b></div>
+    <div class="kpi click" data-f="interes"><small>Con interés</small><b>${n(FILTROS[4][2])}</b><span class="muted">${n(p => p.estado === "respondio")} sin responderles</span></div>
+    <div class="kpi"><small>Tasa de respuesta</small><b>${tasa}%</b><span class="muted">${respondieron} de ${contactados} · ${n(p => p.estado === "email_invalido")} rebotes</span></div>`;
+  pintar();
+}
+function pintar() {
+  $("#filtros").innerHTML = FILTROS.map(([k, t, fn]) => `<button data-f="${k}" class="${k === filtro ? "on" : ""}">${t} · ${lista.filter(fn).length}</button>`).join("");
+  const q = $("#buscar").value.trim().toLowerCase();
+  const fn = FILTROS.find(x => x[0] === filtro)[2];
+  const orden = p => p.estado === "respondio" ? 0 : p.seguimientoVencido ? 1 : p.estado === "borrador" ? 2 : 3;
+  const vista = lista.filter(fn).filter(p => !q || [p.empresa, p.segmento, p.contacto, p.zona].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => orden(a) - orden(b) || (b.ultimoContacto || "").localeCompare(a.ultimoContacto || "") || a.empresa.localeCompare(b.empresa));
+  $("#grilla tbody").innerHTML = vista.map(p => `
+    <tr class="fila" data-id="${p.id}">
+      <td><b>${esc(p.empresa)}</b><br><small class="muted">${esc(p.segmento || "")}${p.zona ? " · " + esc(p.zona) : ""}</small></td>
+      <td>${esc(p.contacto || "—")}<br><small class="muted">${esc(p.canal || "")}</small></td>
+      <td><span class="etq e-${p.estado}">${NOMBRE[p.estado]}</span></td>
+      <td class="n">${p.ultimoContacto ? fechaCorta(p.ultimoContacto) : "—"}${p.diasSinRespuesta !== null && p.estado === "contactado" ? `<br><small class="muted">hace ${p.diasSinRespuesta} d</small>` : ""}</td>
+      <td class="n ${p.seguimientoVencido ? "vence" : ""}">${p.seguimiento ? fechaCorta(p.seguimiento) : "—"}</td>
+      <td class="oc"><div class="paso muted" title="${esc(p.proximoPaso || "")}">${esc(p.proximoPaso || "")}</div></td>
+    </tr>`).join("");
+  $("#vacio").textContent = lista.length ? "No hay prospectos con ese filtro." : "Todavía no hay prospectos. Importá la planilla (saas/ventas/prospectos.csv) o cargá uno nuevo.";
+  $("#vacio").classList.toggle("hidden", vista.length > 0);
+}
+$("#buscar").oninput = pintar;
+$("#filtros").onclick = e => { if (e.target.dataset.f) { filtro = e.target.dataset.f; pintar(); } };
+$("#kpis").onclick = e => { const k = e.target.closest("[data-f]"); if (k) { filtro = k.dataset.f; pintar(); } };
+$("#grilla").onclick = e => { const tr = e.target.closest("tr.fila"); if (tr) abrir(lista.find(p => p.id === +tr.dataset.id)); };
+
+$("#fArchivo").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("archivo", f);
+  try {
+    const r = await api("/api/gestion/prospectos/importar", { method: "POST", body: fd });
+    toast(`Importados: ${r.nuevos} nuevos, ${r.actualizados} actualizados${r.conservados ? `, ${r.conservados} con tus cambios de acá` : ""}`);
+    await cargar();
+  } catch (err) { toast(err.message, true); }
+  e.target.value = "";
+};
+
+// ---------- Ficha ----------
+const gmailNuevo = p => "https://mail.google.com/mail/?view=cm&fs=1&tf=1"
+  + `&to=${encodeURIComponent(p.contacto)}&su=${encodeURIComponent(p.asunto)}`
+  + `&body=${encodeURIComponent((p.mensaje || "") + (localStorage.firma ? "\n\n" + localStorage.firma : ""))}`;
+const gmailHilo = p => `https://mail.google.com/mail/#search/${encodeURIComponent(p.contacto)}`;
+
+function abrir(p) {
+  actual = p;
+  $("#dTitulo").textContent = p ? p.empresa : "Nuevo prospecto";
+  $("#dSub").innerHTML = p ? `<span class="etq e-${p.estado}">${NOMBRE[p.estado]}</span>${p.fuente ? ` · <a href="${esc(p.fuente)}" target="_blank" rel="noopener">de dónde salió</a>` : ""}` : "";
+  const f = $("#fP"); f.reset();
+  for (const k of ["empresa", "segmento", "contacto", "canal", "estado", "ultimoContacto", "seguimiento", "proximoPaso", "asunto", "mensaje", "zona", "calificacion", "fuente", "motivo", "notas"])
+    f[k].value = p?.[k] ?? (k === "estado" ? "borrador" : k === "canal" ? "email" : "");
+  $("#bBorrar").classList.toggle("hidden", !p);
+  const a = [];
+  if (p && !CERRADOS.includes(p.estado)) {
+    if (p.esEmail && p.estado === "borrador") a.push(`<a class="btn" target="_blank" rel="noopener" href="${gmailNuevo(p)}">Armar mail en Gmail</a>`,
+      `<button type="button" class="btn sec" data-enviado>Ya lo mandé</button>`);
+    else if (p.esEmail) a.push(`<a class="btn sec" target="_blank" rel="noopener" href="${gmailHilo(p)}">Ver hilo en Gmail</a>`);
+    if (p.seguimientoVencido) a.push(`<button type="button" class="btn sec" data-enviado>Mandé el seguimiento</button>`);
+    if (!p.esEmail && p.mensaje) a.push(`<button type="button" class="btn sec" data-copiar>Copiar mensaje</button>`);
+    if (["respondio", "propuesta_enviada"].includes(p.estado)) a.push(`<a class="btn sec" href="/super.html?nueva=1">Crear empresa en prueba</a>`);
+  }
+  if (p?.estado === "no_contactar") a.push(`<span class="muted">Pidió que no lo contactemos: no se le escribe más.</span>`);
+  if (p?.estado === "email_invalido") a.push(`<span class="muted">El mail rebotó: no se reintenta.</span>`);
+  $("#dAcciones").innerHTML = a.join("");
+  if (!dlg.open) dlg.showModal();
+}
+function nuevo() { abrir(null); }
+$("#dAcciones").onclick = async e => {
+  if (e.target.closest("[data-copiar]")) { await navigator.clipboard.writeText(actual.mensaje); toast("Mensaje copiado"); }
+  if (e.target.closest("[data-enviado]")) {
+    try { const p = await api(`/api/gestion/prospectos/${actual.id}/enviado`, { method: "POST" });
+      toast(p.seguimiento ? `Listo: seguimiento el ${fechaCorta(p.seguimiento)}` : "Listo: anotado el seguimiento"); await cargar(); abrir(lista.find(x => x.id === p.id)); }
+    catch (err) { toast(err.message, true); }
+  }
+};
+$("#fP").onsubmit = async e => {
+  e.preventDefault();
+  const b = Object.fromEntries(new FormData(e.target));
+  for (const k in b) if (b[k] === "") b[k] = null;
+  if (b.calificacion) b.calificacion = +b.calificacion;
+  try {
+    const p = await api(actual ? `/api/gestion/prospectos/${actual.id}` : "/api/gestion/prospectos", { method: actual ? "PUT" : "POST", body: b });
+    toast("Guardado"); await cargar(); abrir(lista.find(x => x.id === p.id));
+  } catch (err) { toast(err.message, true); }
+};
+$("#bBorrar").onclick = async () => {
+  if (!confirm(`¿Borrar a ${actual.empresa} de los prospectos?`)) return;
+  await api(`/api/gestion/prospectos/${actual.id}`, { method: "DELETE" }); dlg.close(); await cargar();
+};
+
+init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+</script>
+</body>
+</html>

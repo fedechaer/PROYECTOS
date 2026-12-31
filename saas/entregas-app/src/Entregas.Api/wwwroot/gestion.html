@@ -18,12 +18,13 @@
   .msj{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px}
   .msj .resp{background:#f3f6f8;border-radius:8px;padding:8px 10px;margin-top:8px}
   .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .nav a{color:inherit;opacity:.7;text-decoration:none;font-weight:600;margin-right:14px}.nav a.on{opacity:1;border-bottom:2px solid currentColor}
   @media (max-width:800px){.oc{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
-  <span class="logo">Gestión</span>
+  <span class="logo nav"><a href="/gestion.html" class="on">Empresas</a><a href="/prospectos.html">Prospectos</a></span>
   <div class="right"><span class="sub" id="usuario"></span>
     <a class="link" href="/super.html" style="color:inherit">Configuración</a>
     <button class="link" onclick="cambiarClave()">Contraseña</button>

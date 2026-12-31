@@ -16,6 +16,7 @@ public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
     public DbSet<SuperAdmin> SuperAdmins => Set<SuperAdmin>();
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<Mensaje> Mensajes => Set<Mensaje>();
+    public DbSet<Prospecto> Prospectos => Set<Prospecto>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -42,6 +43,11 @@ public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
         {
             e.HasIndex(x => new { x.EmpresaId, x.Fecha });
             e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Prospecto>(e =>
+        {
+            e.HasIndex(x => x.Clave).IsUnique();
+            e.HasIndex(x => x.Estado);
         });
     }
 
@@ -166,6 +172,38 @@ public class Mensaje
     public DateTime? RespondidoEn { get; set; }
     /// <summary>La empresa ya vio la respuesta.</summary>
     public bool Leido { get; set; }
+}
+
+/// <summary>
+/// Empresa a la que se le escribió (o se le va a escribir) para ofrecerle la app. Solo la ve el súper administrador.
+/// Los estados son los de la planilla saas/ventas/prospectos.csv, que se puede importar y exportar tal cual.
+/// </summary>
+public class Prospecto
+{
+    public int Id { get; set; }
+    /// <summary>Para no duplicar al importar: el contacto en minúsculas o, si no tiene, el nombre.</summary>
+    public string Clave { get; set; } = "";
+    public string Empresa { get; set; } = "";
+    public string? Segmento { get; set; }
+    public string? Zona { get; set; }
+    /// <summary>De dónde salió el contacto (la página de la empresa donde lo publica).</summary>
+    public string? Fuente { get; set; }
+    public string? Canal { get; set; }
+    public string? Contacto { get; set; }
+    public int? Calificacion { get; set; }
+    public string? Motivo { get; set; }
+    public string Estado { get; set; } = "borrador";
+    public DateOnly? UltimoContacto { get; set; }
+    public DateOnly? Seguimiento { get; set; }
+    public string? ProximoPaso { get; set; }
+    public string? Asunto { get; set; }
+    public string? Mensaje { get; set; }
+    public string? Notas { get; set; }
+    /// <summary>Si pasó a ser cliente (o está en prueba): la empresa creada.</summary>
+    public int? EmpresaId { get; set; }
+    public DateTime ActualizadoEn { get; set; } = DateTime.UtcNow;
+    /// <summary>Lo tocaste en la web después de la última importación: importar no pisa su estado.</summary>
+    public bool EditadoEnGestion { get; set; }
 }
 
 public enum ModoFirma { Obligatoria, Opcional, No }

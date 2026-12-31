@@ -125,7 +125,8 @@ app.Use(async (ctx, next) =>
 {
     var p = ctx.Request.Path;
     var esGestion = p.StartsWithSegments("/api/super") || p.StartsWithSegments("/api/gestion")
-                    || p.StartsWithSegments("/gestion.html") || p.StartsWithSegments("/super.html");
+                    || p.StartsWithSegments("/gestion.html") || p.StartsWithSegments("/super.html")
+                    || p.StartsWithSegments("/prospectos.html");
     if (esGestion && !Gestion.EsHostGestion(ctx)) { ctx.Response.StatusCode = StatusCodes.Status404NotFound; return; }
         await next();
 });
@@ -144,6 +145,7 @@ app.MapEmpresa();
 app.MapImportarHistorial();
 app.MapSuper();
 app.MapGestion();
+app.MapProspectos();
 
 // Para chequear que la app está viva (lo usa el script de actualización antes de dar por buena una versión).
 app.MapGet("/salud", async (CentralDb central) =>

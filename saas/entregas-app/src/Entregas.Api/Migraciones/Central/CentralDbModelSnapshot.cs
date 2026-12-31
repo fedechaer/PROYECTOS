@@ -211,6 +211,82 @@ namespace Entregas.Api.Migraciones.Central
                     b.ToTable("Pagos");
                 });
 
+            modelBuilder.Entity("Entregas.Api.Datos.Prospecto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ActualizadoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Asunto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Calificacion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Canal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Contacto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EditadoEnGestion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Empresa")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("EmpresaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Fuente")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mensaje")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motivo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notas")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProximoPaso")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Segmento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Seguimiento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("UltimoContacto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Zona")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Clave")
+                        .IsUnique();
+
+                    b.HasIndex("Estado");
+
+                    b.ToTable("Prospectos");
+                });
+
             modelBuilder.Entity("Entregas.Api.Datos.SuperAdmin", b =>
                 {
                     b.Property<int>("Id")

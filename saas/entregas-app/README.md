@@ -254,3 +254,11 @@ La guía para mandarle a la empresa está en [`manual/`](manual/).
 En el servidor responde en **otra dirección** (`Gestion__Host`, por defecto `admin.<dominio>`). En la dirección
 de las empresas no existe: ni las pantallas, ni la API, ni el login del súper administrador. En la PC, sin
 `Gestion:Host`, responde en `localhost`.
+
+### Prospectos (`prospectos.html`)
+Pestaña de la gestión para la venta: todas las empresas a las que se les escribió, con su estado (por enviar,
+contactado, respondió, propuesta, en prueba, cliente, dijo que no, rebotó, no contactar), el último contacto y la
+fecha de seguimiento. **La app no manda correos:** "Armar mail en Gmail" abre el mail listo en tu Gmail, lo revisás
+y lo mandás vos, y con "Ya lo mandé" queda contactado con seguimiento a 7 días. Se importa y exporta con el mismo
+formato que `saas/ventas/prospectos.csv` (importar no duplica, actualiza por contacto, y nunca saca a nadie de
+"no contactar").
