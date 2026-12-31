@@ -84,6 +84,7 @@
     </section>
 
     <section data-sec="acciones" class="hidden">
+      <div id="ambiente"></div>
       <div class="switch"><span><b>Entrar como soporte</b><small>Ves y usás el panel de la empresa como su administrador. Lo que hagas queda en el historial como "(soporte)".</small></span>
         <button type="button" class="btn sec" id="btnEntrar">Entrar</button></div>
       <div class="switch"><span><b>Descargar respaldo</b><small>ZIP con la base de la empresa (SQLite) y sus fotos, firmas y logo. Sirve para entregarle sus datos o guardarlo aparte.</small></span>
@@ -149,6 +150,7 @@ function pintar() {
     <div class="row empresa-fila ${e.activa ? "" : "suspendida"}">
       <div><span class="punto" style="background:${esc(e.color)}"></span><b>${esc(e.nombre)}</b>
         ${e.activa ? "" : `<span class="etq gris">suspendida</span>`}
+        ${e.ambiente === "Prueba" ? `<span class="etq ${e.pruebaVencida ? "vencida" : "prueba"}">${e.pruebaVencida ? "prueba vencida" : "en prueba"}${e.pruebaHasta ? " · hasta " + fechaCorta(e.pruebaHasta) : ""}</span>` : `<span class="etq ok">producción</span>`}
         <br><small class="muted">${e.rubro === "ServicioTecnico" ? "Servicio técnico" : "Reparto"} · ${e.usuarios} usuarios · ${e.clientes} clientes · ${e.visitas} registros
         · última actividad: ${e.ultimaActividad ? fechaCorta(e.ultimaActividad) : "—"}</small></div>
       <div style="display:flex;gap:6px"><button class="btn sec sm" data-entrar="${e.id}">Entrar</button><button class="btn sm" data-editar="${e.id}">Configurar</button></div>
@@ -197,7 +199,10 @@ async function abrir(id) {
   $("#vocab").innerHTML = VOCAB_CLAVES.map(([k, r, s]) => `<div><label class="f">${esc(serv ? s : r)}</label>
     <input data-vocab="${k}" maxlength="40" value="${esc(actual.vocabulario[k] || "")}" placeholder="${esc(serv ? s : r)}"></div>`).join("");
   $("#btnRespaldo").href = `/api/super/empresas/${id}/respaldo`;
-  $("#carpeta").textContent = `Carpeta: datos/empresas/${actual.carpeta}`;
+  $("#carpeta").textContent = actual.ambiente === "Prueba"
+    ? `Usando la base de prueba (carpeta ${actual.carpeta}). La de producción se crea al confirmar.`
+    : `Usando la base de producción: datos/empresas/${actual.carpeta}`;
+  pintarAmbiente();
   $("#tabs").querySelector('[data-tab="marca"]').click();
   dlgEmpresa.showModal();
 }
@@ -207,6 +212,32 @@ F().oninput = e => {
   if (e.target.name === "color") f.colorTxt.value = f.color.value;
 };
 $("#btnEntrar").onclick = () => entrar(actual.id);
+
+// ---------- Prueba → producción ----------
+function pintarAmbiente() {
+  const a = $("#ambiente");
+  if (actual.ambiente !== "Prueba") { a.innerHTML = `<div class="switch"><span><b>En producción</b><small>Trabaja contra la base real.</small></span><span class="etq ok">producción</span></div>`; return; }
+  a.innerHTML = `
+    <div class="switch"><span><b>Fin de la prueba</b><small>Solo informativo: se muestra en el aviso de la empresa. No corta el acceso.</small></span>
+      <span style="display:flex;gap:6px"><input type="date" id="pruebaHasta" value="${actual.pruebaHasta || ""}"><button type="button" class="btn sec sm" id="btnHasta">Cambiar</button></span></div>
+    <div class="switch"><span><b>Pasar a producción</b><small>Crea la base real y la empresa empieza a usarla al instante. La base de prueba queda guardada.</small>
+      <select id="conservar" style="margin-top:6px">
+        <option value="Base">Llevar usuarios, clientes e historial importado (recomendado)</option>
+        <option value="Todo">Llevar todo, también lo que cargaron en la prueba</option>
+        <option value="Usuarios">Solo los usuarios: arrancan de cero</option>
+      </select></span>
+      <button type="button" class="btn" id="btnProduccion">Pasar</button></div>`;
+  $("#btnHasta").onclick = async () => {
+    try { actual = await api(`/api/super/empresas/${actual.id}`, { method: "PUT", body: { pruebaHasta: $("#pruebaHasta").value } });
+          toast("Fecha actualizada"); await cargar(); } catch (err) { toast(err.message, true); }
+  };
+  $("#btnProduccion").onclick = async () => {
+    const op = $("#conservar");
+    if (!confirm(`¿Pasar ${actual.nombre} a producción?\n\n${op.selectedOptions[0].text}.\n\nNo se puede deshacer desde acá (la base de prueba queda guardada).`)) return;
+    try { await api(`/api/super/empresas/${actual.id}/produccion`, { method: "POST", body: { conservar: op.value } });
+          toast("Listo: ya está en producción"); await cargar(); abrir(actual.id); } catch (err) { toast(err.message, true); }
+  };
+}
 
 function filaCampo(c = {}) {
   return `<div class="campo-fila" data-clave="${esc(c.clave || "")}">

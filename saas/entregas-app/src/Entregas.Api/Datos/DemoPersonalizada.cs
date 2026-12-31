@@ -104,6 +104,9 @@ public static class DemoPersonalizada
             Encabezado = ed.Encabezado is null ? "Oscuro" : Marca.Opcion(ed.Encabezado, Marca.Encabezados, "Encabezado"),
             Bordes = ed.Bordes is null ? "Redondeados" : Marca.Opcion(ed.Bordes, Marca.Bordes, "Esquinas"),
             Carpeta = Almacen.NombreCarpeta(ed.Nombre),
+            // La demo de un prospecto es su prueba: si la toma, se pasa a producción desde el panel.
+            Ambiente = Ambiente.Prueba,
+            PruebaHasta = Reloj.Hoy.AddDays(Endpoints.Empresas.DiasPrueba),
         };
         emp.Modulos = ed.Modulos ?? Modulos.PorDefecto(ed.Rubro);
         emp.Campos = Configuracion.ValidarCampos(ed.Campos, []);

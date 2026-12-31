@@ -14,7 +14,8 @@ public static class SuperEndpoints
     public record ConfigReq(
         string? Nombre, Rubro? Rubro, bool? Activa,
         string? Color, string? Fuente, string? Encabezado, string? Bordes,
-        Modulos? Modulos, List<CampoExtra>? Campos, Dictionary<string, string>? Vocabulario);
+        Modulos? Modulos, List<CampoExtra>? Campos, Dictionary<string, string>? Vocabulario, DateOnly? PruebaHasta = null);
+    public record ProduccionReq(Conservar? Conservar);
 
     public static void MapSuper(this WebApplication app)
     {
@@ -30,7 +31,8 @@ public static class SuperEndpoints
                 var ultima = await db.Entregas.Where(x => x.CerradaEn != null).MaxAsync(x => (DateTime?)x.CerradaEn);
                 lista.Add(new
                 {
-                    e.Id, e.Nombre, e.Carpeta, e.Rubro, e.Activa, e.Color, e.CreadaEn,
+                    e.Id, e.Nombre, e.Carpeta, e.Rubro, e.Activa, e.Color, e.CreadaEn, e.Ambiente, e.PruebaHasta,
+                    pruebaVencida = e.Ambiente == Ambiente.Prueba && e.PruebaHasta < Reloj.Hoy,
                     usuarios = await db.Usuarios.CountAsync(u => u.Activo),
                     clientes = await db.Clientes.CountAsync(),
                     visitas = await db.Entregas.CountAsync(),
@@ -65,6 +67,12 @@ public static class SuperEndpoints
                 if (r.Modulos is null) e.Modulos = Modulos.PorDefecto(rubro); // al cambiar de rubro, módulos típicos del rubro
             }
             if (r.Activa is bool activa) e.Activa = activa;
+            if (r.PruebaHasta is DateOnly hasta)
+            {
+                if (e.Ambiente != Ambiente.Prueba) return Error("La empresa ya está en producción");
+                if (hasta < Reloj.Hoy.AddDays(-1) || hasta > Reloj.Hoy.AddDays(180)) return Error("Fecha de fin de prueba inválida");
+                e.PruebaHasta = hasta; // extender (o acortar) la prueba
+            }
             if (r.Modulos is not null) e.Modulos = r.Modulos;
             if (r.Campos is not null) e.Campos = Configuracion.ValidarCampos(r.Campos, e.Campos);
             if (r.Vocabulario is not null) e.Vocabulario = Configuracion.ValidarVocabulario(r.Vocabulario);
@@ -91,7 +99,16 @@ public static class SuperEndpoints
             var e = await central.Empresas.FirstOrDefaultAsync(x => x.Id == id);
             if (e is null) return Results.NotFound();
             using (fabrica.Abrir(id)) { } // se asegura de que la base exista
-            return Results.File(Respaldos.ZipDeEmpresa(almacen, e.Carpeta), "application/zip", $"{e.Carpeta}-{Reloj.Hoy:yyyy-MM-dd}.zip");
+            return Results.File(Respaldos.ZipDeEmpresa(almacen, fabrica.Carpeta(id)), "application/zip", $"{e.Carpeta}-{Reloj.Hoy:yyyy-MM-dd}.zip");
+        });
+
+        // Terminó la prueba y la empresa sigue: desde ahora usa la base de producción.
+        g.MapPost("/empresas/{id:int}/produccion", async (int id, ProduccionReq r, CentralDb central, Ambientes ambientes) =>
+        {
+            var e = await central.Empresas.FirstOrDefaultAsync(x => x.Id == id);
+            if (e is null) return Results.NotFound();
+            var error = await ambientes.PasarAProduccionAsync(central, e, r.Conservar ?? Conservar.Base);
+            return error is null ? Results.Ok(Detalle(e)) : Error(error, 409);
         });
 
         // Volver del modo soporte al panel de súper administrador.
@@ -108,6 +125,6 @@ public static class SuperEndpoints
     static object Detalle(Empresa e) => new
     {
         e.Id, e.Nombre, e.Carpeta, e.Rubro, e.Activa, e.Color, e.Fuente, e.Encabezado, e.Bordes,
-        TieneLogo = e.LogoArchivo != null, e.Modulos, e.Campos, e.Vocabulario,
+        TieneLogo = e.LogoArchivo != null, e.Modulos, e.Campos, e.Vocabulario, e.Ambiente, e.PruebaHasta,
     };
 }

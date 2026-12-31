@@ -223,3 +223,19 @@ Decisiones de diseño:
 6. **Reporte mensual** armado (el Excel ya se exporta).
 7. Marca por subdominio (`araujo.tuapp.uy`) para que también la pantalla de login salga con su logo.
 8. Términos de uso y política de privacidad, y registro de las bases de datos ante la URCDP (Ley 18.331).
+
+## Prueba y producción
+
+Cada empresa tiene **dos bases separadas**: la de prueba (las semanas gratis) y la de producción.
+
+- Toda empresa nueva arranca **en prueba** por 28 días y trabaja contra `datos/prueba/empresas/<carpeta>/`. Arriba
+  de cada pantalla ve el aviso "Período de prueba hasta …".
+- Desde el panel de súper administrador (**Configurar → Acciones**) se extiende la fecha o se aprieta **Pasar a
+  producción**. Ahí se elige qué se lleva: usuarios, clientes e historial importado (lo normal), todo, o solo los
+  usuarios. Se crea la base real en `datos/empresas/<carpeta>/` y la empresa la usa al instante, sin volver a
+  loguearse. La base de prueba queda guardada.
+- Las carpetas se configuran en `Datos:Carpeta` (producción) y `Datos:CarpetaPrueba` (prueba; puede ser otro disco).
+- Las empresas creadas antes de esto quedaron en producción.
+
+Se usa desde el navegador (PC o celular), sin instalar nada. En el celular se puede "Agregar a pantalla de inicio".
+La guía para mandarle a la empresa está en [`manual/`](manual/).

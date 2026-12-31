@@ -1,0 +1,118 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía rápida</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font:10.5pt/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1b2631;margin:0}
+h1{font-size:22pt;margin:0 0 2mm;color:#14202b}
+h2{font-size:14pt;margin:7mm 0 2mm;padding-bottom:1.5mm;border-bottom:2px solid #b5401e;color:#14202b}
+h3{font-size:11pt;margin:4mm 0 1mm}
+p{margin:1mm 0 2mm}
+.sub{color:#5d6b78;font-size:11pt;margin-bottom:5mm}
+ol,ul{margin:1mm 0 2mm;padding-left:5mm}li{margin:.6mm 0}
+.fila{display:flex;gap:6mm;align-items:flex-start;margin:2mm 0}
+.fila>div{flex:1}
+img{border:1px solid #d9dee3;border-radius:2mm;display:block}
+.pc{width:100%}.cel{width:54mm}.dlg{width:68mm}
+.nota{background:#f3f6f8;border-left:3px solid #b5401e;padding:2mm 3mm;border-radius:1mm;font-size:9.5pt}
+.salto{break-before:page}
+.fila,.par,table,img{break-inside:avoid}h2,h3{break-after:avoid}
+.par{display:flex;gap:5mm}
+table{border-collapse:collapse;width:100%;font-size:9.8pt}td{padding:1.6mm 2mm;border-bottom:1px solid #e3e7eb;vertical-align:top}td:first-child{font-weight:600;width:38%}
+</style></head><body>
+
+<h1>Guía rápida</h1>
+<div class="sub">Registro de trabajos: cómo se usa en la oficina y en el celular del técnico.</div>
+
+<p>La oficina agenda las visitas. Cada técnico las ve en su celular y, al terminar, las cierra con fotos, la firma del cliente y la hora. El cliente recibe el comprobante por WhatsApp y todo queda en el historial del cliente.</p>
+
+<h2>1. Cómo entrar</h2>
+<div class="fila">
+  <div>
+    <ol>
+      <li>Abran el link que les pasamos, desde la PC o desde el celular. Funciona en el navegador: <b>no hay que instalar nada</b>.</li>
+      <li>Ingresen con su email y contraseña.</li>
+      <li>En el celular conviene dejarlo a mano: en el menú del navegador, <b>"Agregar a pantalla de inicio"</b>. Queda un ícono como el de cualquier app.</li>
+    </ol>
+    <p class="nota">Cada persona tiene su propio usuario. La oficina ve todo; cada técnico ve solo sus visitas.</p>
+  </div>
+  <img class="cel" src="img/01-ingresar.png">
+</div>
+
+<div class="salto"></div>
+<h2>2. En la oficina (PC)</h2>
+<h3>La agenda del día</h3>
+<p>Las visitas del día con su estado (pendiente, terminado, queda pendiente, no se pudo), el técnico asignado y la hora de cierre. Con la fecha de arriba se ven otros días. Con las flechas se ordena el recorrido.</p>
+<img class="pc" src="img/02-panel.png" style="width:165mm">
+
+<h3>Agregar una visita</h3>
+<div class="fila">
+  <div><ol>
+    <li>Tocar <b>+ Agregar visita</b>.</li>
+    <li>Escribir el nombre o el teléfono del cliente. Si ya existe, aparece solo; si es nuevo, completar dirección y teléfono.</li>
+    <li>Poner el equipo y qué pidió el cliente.</li>
+    <li>Elegir el técnico y <b>Guardar</b>. Al técnico le aparece enseguida en el celular.</li>
+  </ol></div>
+  <img class="dlg" src="img/03-nueva.png">
+</div>
+
+<div class="salto"></div>
+<h3>Ficha del cliente</h3>
+<p>En la lista de clientes, <b>Ver</b> abre todo lo que se le hizo: fechas, equipos, trabajos, garantías y comprobantes. Desde ahí se le agenda otra visita o se le escribe por WhatsApp.</p>
+<img class="pc" src="img/04-ficha-cliente.png" style="width:125mm">
+
+<div class="par">
+  <div style="flex:1">
+    <h3>Agregar un técnico</h3>
+    <p>En <b>Técnicos → + Agregar</b>: nombre, email y una contraseña inicial. Si alguien se olvida la contraseña, desde ahí mismo se le pone una nueva.</p>
+    <img src="img/05-tecnico-nuevo.png" style="width:70mm">
+  </div>
+  <div style="flex:1">
+    <h3>Cargar la planilla que ya usan</h3>
+    <p>En <b>Importar → Planilla de clientes e historial</b> se sube el Excel. Antes de cargar muestra qué va a entrar; los clientes repetidos se unen solos.</p>
+    <img src="img/06-importar.png" style="width:85mm">
+  </div>
+</div>
+<p class="nota">También se puede bajar todo a Excel con <b>Exportar Excel</b>.</p>
+
+<div class="salto"></div>
+<h2>3. En el celular del técnico</h2>
+<div class="par">
+  <div>
+    <h3>Mis visitas</h3>
+    <p>Las del día, en el orden del recorrido.</p>
+    <img class="cel" src="img/07-tecnico-lista.png">
+  </div>
+  <div>
+    <h3>Atender</h3>
+    <p>Dirección con mapa, teléfono y lo que se le hizo antes al cliente. Sacar las fotos de antes.</p>
+    <img class="cel" src="img/08-visita.png">
+  </div>
+  <div>
+    <h3>Cerrar</h3>
+    <p>Elegir el resultado y escribir qué se hizo. Después, fotos de después, nombre y firma del cliente y <b>Confirmar</b>.</p>
+    <img class="cel" src="img/09b-firma.png">
+  </div>
+</div>
+
+<div class="salto"></div>
+<div class="par">
+  <div style="flex:1">
+    <h3>Mandar el comprobante</h3>
+    <p>Al confirmar, un botón abre WhatsApp con el mensaje listo para el cliente. <b>Siguiente</b> vuelve a la lista.</p>
+    <img class="cel" src="img/10-listo.png" style="width:46mm">
+  </div>
+  <div style="flex:1">
+    <h3>Lo que recibe el cliente</h3>
+    <p>Un comprobante con la marca de la empresa, el trabajo, las fotos y la firma. Lo puede guardar en PDF.</p>
+    <img class="cel" src="img/11-comprobante.png" style="width:46mm">
+  </div>
+</div>
+
+<h2>4. Preguntas rápidas</h2>
+<table>
+<tr><td>¿Y si no hay señal?</td><td>Se cierra igual. Queda guardado en el celular y se envía solo cuando vuelve la conexión.</td></tr>
+<tr><td>Me equivoqué al cerrar una visita</td><td>La oficina la abre y toca <b>Corregir…</b> con el motivo. Queda registrado quién lo cambió y cuándo.</td></tr>
+<tr><td>Me olvidé la contraseña</td><td>La oficina le pone una nueva desde <b>Técnicos</b>. Después cada uno la cambia en <b>Contraseña</b>.</td></tr>
+<tr><td>¿Lo que cargamos en la prueba se pierde?</td><td>No. Al pasar a uso normal se llevan los usuarios, los clientes y el historial de la planilla.</td></tr>
+<tr><td>Algo no anda o quieren cambiar algo</td><td>Escríbanle a Federico: <b>+598 99 075 625</b>.</td></tr>
+</table>
+</body></html>

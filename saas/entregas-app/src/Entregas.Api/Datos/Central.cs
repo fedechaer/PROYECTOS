@@ -21,6 +21,7 @@ public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
         {
             e.HasIndex(x => x.Carpeta).IsUnique();
             e.Property(x => x.Rubro).HasConversion<string>();
+            e.Property(x => x.Ambiente).HasConversion<string>(); // la migración deja en Produccion a las que ya existían
         });
         b.Entity<Cuenta>(e =>
         {
@@ -47,6 +48,14 @@ public class Empresa
     /// <summary>Si no paga o deja de usarlo: nadie de la empresa puede entrar, pero los datos quedan.</summary>
     public bool Activa { get; set; } = true;
     public Rubro Rubro { get; set; } = Rubro.Reparto;
+
+    /// <summary>
+    /// Prueba: las semanas gratis, contra la base de prueba. Produccion: la base real. Son dos bases separadas
+    /// (y pueden estar en discos distintos: Datos:Carpeta y Datos:CarpetaPrueba).
+    /// </summary>
+    public Ambiente Ambiente { get; set; } = Ambiente.Prueba;
+    /// <summary>Hasta cuándo va la prueba (solo informativo: se muestra en el panel; no corta el acceso).</summary>
+    public DateOnly? PruebaHasta { get; set; }
 
     // Marca
     public string Color { get; set; } = Marca.ColorPorDefecto;
@@ -101,6 +110,8 @@ public class SuperAdmin
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
 }
+
+public enum Ambiente { Prueba, Produccion }
 
 public enum ModoFirma { Obligatoria, Opcional, No }
 

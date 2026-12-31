@@ -72,6 +72,50 @@ public class SuperTests
     }
 
     [Fact]
+    public async Task Pasar_de_prueba_a_produccion_lleva_usuarios_clientes_e_historial()
+    {
+        using var app = new App();
+        var super = await app.LoginAsync("super@demo.uy");
+        var r = await super.PostAsJsonAsync("/api/super/empresas",
+            new { nombre = "Frio Sur", rubro = "ServicioTecnico", adminNombre = "Ana", adminEmail = "ana@friosur.uy", adminClave = "secreta1" });
+        var id = (await Leer(r)).GetProperty("id").GetInt32();
+        var ana = await app.LoginAsync("ana@friosur.uy", "secreta1");
+        Assert.Equal("Prueba", (await Leer(await ana.GetAsync("/api/auth/yo"))).GetProperty("marca").GetProperty("ambiente").GetString());
+        Assert.Equal(HttpStatusCode.Created, (await ana.PostAsJsonAsync("/api/choferes", new { nombre = "Raúl", email = "raul@friosur.uy", password = "secreta1" })).StatusCode);
+
+        // Historial de su planilla + una visita cargada probando.
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent("cliente;direccion;telefono;fecha;trabajo\nMaría Pérez;Rivera 1234;099111222;10/05/2025;Carga de gas"), "texto" },
+            { new StringContent("true"), "confirmar" },
+        };
+        Assert.Equal(HttpStatusCode.OK, (await ana.PostAsync("/api/importar/historial", form)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await ana.PostAsJsonAsync("/api/entregas", new { cliente = "Cliente de prueba", direccion = "Calle 1", detalle = "Probando" })).StatusCode);
+
+        // Extender la prueba.
+        var hasta = DateOnly.FromDateTime(DateTime.Today.AddDays(40)).ToString("yyyy-MM-dd");
+        Assert.Equal(hasta, (await Leer(await super.PutAsJsonAsync($"/api/super/empresas/{id}", new { pruebaHasta = hasta }))).GetProperty("pruebaHasta").GetString());
+
+        var p = await super.PostAsJsonAsync($"/api/super/empresas/{id}/produccion", new { conservar = "Base" });
+        Assert.Equal(HttpStatusCode.OK, p.StatusCode);
+        Assert.Equal("Produccion", (await Leer(p)).GetProperty("ambiente").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, (await super.PostAsJsonAsync($"/api/super/empresas/{id}/produccion", new { conservar = "Base" })).StatusCode);
+
+        // La sesión abierta sigue andando y ya apunta a producción: clientes sí, la visita de prueba no, el historial sí.
+        Assert.Equal("Produccion", (await Leer(await ana.GetAsync("/api/auth/yo"))).GetProperty("marca").GetProperty("ambiente").GetString());
+        var prod = Path.Combine(app.Carpeta, "empresas", "frio-sur", "datos.db");
+        Assert.True(File.Exists(prod));
+        Assert.Contains("María Pérez", Nombres(prod));
+        var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+        Assert.Empty((await Leer(await ana.GetAsync($"/api/entregas?fecha={hoy}"))).EnumerateArray());
+        var maria = (await Leer(await ana.GetAsync("/api/clientes"))).EnumerateArray().First(c => c.GetProperty("nombre").GetString() == "María Pérez");
+        Assert.True((await Leer(await ana.GetAsync($"/api/clientes/{maria.GetProperty("id").GetInt32()}/historial"))).GetProperty("visitas").GetArrayLength() >= 1);
+        // Los usuarios conservan su login; la base de prueba quedó guardada.
+        await app.LoginAsync("raul@friosur.uy", "secreta1");
+        Assert.True(File.Exists(Path.Combine(app.Carpeta, "prueba", "empresas", "frio-sur", "datos.db")));
+    }
+
+    [Fact]
     public async Task Super_crea_una_empresa_y_su_administrador_entra()
     {
         using var app = new App();
@@ -88,7 +132,10 @@ public class SuperTests
             new { nombre = "Reparaciones Araujo", rubro = "ServicioTecnico", adminNombre = "Lorena", adminEmail = "lorena@araujo.uy", adminClave = "secreta1" });
         Assert.Equal(HttpStatusCode.Created, r.StatusCode);
         Assert.Equal("reparaciones-araujo", (await Leer(r)).GetProperty("carpeta").GetString());
-        Assert.True(File.Exists(Path.Combine(app.Carpeta, "empresas", "reparaciones-araujo", "datos.db")));
+        // Toda empresa nueva arranca en prueba, contra la base de prueba.
+        Assert.Equal("Prueba", (await Leer(await super.GetAsync("/api/super/empresas/" + (await IdEmpresaAsync(super, "Reparaciones Araujo"))))).GetProperty("ambiente").GetString());
+        Assert.True(File.Exists(Path.Combine(app.Carpeta, "prueba", "empresas", "reparaciones-araujo", "datos.db")));
+        Assert.False(File.Exists(Path.Combine(app.Carpeta, "empresas", "reparaciones-araujo", "datos.db")));
 
         var lorena = await app.LoginAsync("lorena@araujo.uy", "secreta1");
         var yo = await Leer(await lorena.GetAsync("/api/auth/yo"));

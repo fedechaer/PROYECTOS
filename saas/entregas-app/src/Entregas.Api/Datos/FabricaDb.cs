@@ -13,12 +13,17 @@ public class FabricaDb(Almacen almacen, IDbContextFactory<CentralDb> central)
     readonly ConcurrentDictionary<int, string> carpetas = new();
     readonly ConcurrentDictionary<string, object> migradas = new();
 
+    /// <summary>Clave de datos de la empresa (ver Almacen): su carpeta, en el ambiente en que está hoy.</summary>
     public string Carpeta(int empresaId) => carpetas.GetOrAdd(empresaId, id =>
     {
         using var c = central.CreateDbContext();
-        return c.Empresas.Where(e => e.Id == id).Select(e => e.Carpeta).FirstOrDefault()
-               ?? throw new InvalidOperationException($"No existe la empresa {id}");
+        var e = c.Empresas.Where(e => e.Id == id).Select(e => new { e.Carpeta, e.Ambiente }).FirstOrDefault()
+                ?? throw new InvalidOperationException($"No existe la empresa {id}");
+        return Almacen.Clave(e.Carpeta, e.Ambiente);
     });
+
+    /// <summary>Después de cambiar de ambiente: la próxima vez se vuelve a leer a qué base apunta.</summary>
+    public void Olvidar(int empresaId) => carpetas.TryRemove(empresaId, out _);
 
     /// <summary>Base de la empresa del tenant (el de la sesión, o uno fijo).</summary>
     public AppDb Abrir(ITenant tenant)
@@ -42,6 +47,17 @@ public class FabricaDb(Almacen almacen, IDbContextFactory<CentralDb> central)
     }
 
     public AppDb Abrir(int empresaId, string nombre = "Sistema") => Abrir(new TenantFijo(empresaId, nombre));
+
+    /// <summary>Abre una base por su clave de datos, sin importar en qué ambiente esté hoy la empresa.</summary>
+    public AppDb AbrirClave(int empresaId, string clave)
+    {
+        var ruta = almacen.BaseEmpresa(clave);
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        var opciones = new DbContextOptionsBuilder<AppDb>().UseSqlite($"Data Source={ruta};Pooling=False").Options;
+        var db = new AppDb(opciones, new TenantFijo(empresaId)) { Carpeta = clave };
+        db.Database.Migrate();
+        return db;
+    }
 }
 
 // Para "dotnet ef migrations add": arma las bases sin levantar la app.

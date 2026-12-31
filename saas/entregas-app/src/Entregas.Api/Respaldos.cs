@@ -33,16 +33,17 @@ public class Respaldos(Almacen almacen, IDbContextFactory<CentralDb> central, IC
         var fecha = Reloj.Hoy.ToString("yyyy-MM-dd");
         Copiar(Path.Combine(almacen.Raiz, "central.db"), Path.Combine(almacen.CarpetaRespaldos("_central"), $"{fecha}.db"));
         await using var c = await central.CreateDbContextAsync();
-        foreach (var carpeta in await c.Empresas.Select(e => e.Carpeta).ToListAsync())
+        foreach (var e in await c.Empresas.Select(e => new { e.Carpeta, e.Ambiente }).ToListAsync())
         {
-            var origen = almacen.BaseEmpresa(carpeta);
-            if (File.Exists(origen)) Copiar(origen, Path.Combine(almacen.CarpetaRespaldos(carpeta), $"{fecha}.db"));
+            var clave = Almacen.Clave(e.Carpeta, e.Ambiente); // la base que está usando hoy
+            var origen = almacen.BaseEmpresa(clave);
+            if (File.Exists(origen)) Copiar(origen, Path.Combine(almacen.CarpetaRespaldos(clave), $"{fecha}.db"));
         }
-        // Borra los viejos.
-        var raiz = Path.Combine(almacen.Raiz, "respaldos");
-        foreach (var f in Directory.EnumerateFiles(raiz, "*.db", SearchOption.AllDirectories)
-                     .Where(f => File.GetCreationTimeUtc(f) < DateTime.UtcNow.AddDays(-dias)))
-            File.Delete(f);
+        // Borra los viejos (de producción y de prueba).
+        foreach (var raiz in new[] { almacen.Raiz, almacen.RaizPrueba }.Distinct().Select(r => Path.Combine(r, "respaldos")).Where(Directory.Exists))
+            foreach (var f in Directory.EnumerateFiles(raiz, "*.db", SearchOption.AllDirectories)
+                         .Where(f => File.GetCreationTimeUtc(f) < DateTime.UtcNow.AddDays(-dias)))
+                File.Delete(f);
         log.LogInformation("Respaldo diario listo ({Fecha})", fecha);
     }
 

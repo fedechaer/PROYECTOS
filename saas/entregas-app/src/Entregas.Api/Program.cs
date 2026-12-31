@@ -12,12 +12,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Datos locales (configurable en appsettings: Datos:Carpeta): una base central + una base y carpeta por empresa.
+// Datos locales: una base central + una base y carpeta por empresa. Datos:Carpeta es producción y
+// Datos:CarpetaPrueba la de las empresas en prueba (por defecto datos/prueba; puede ser otro disco).
 builder.Services.AddSingleton(sp =>
 {
     var env = sp.GetRequiredService<IWebHostEnvironment>();
-    var carpeta = sp.GetRequiredService<IConfiguration>()["Datos:Carpeta"] ?? "datos";
-    return new Almacen(Path.Combine(env.ContentRootPath, carpeta));
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var carpeta = cfg["Datos:Carpeta"] ?? "datos";
+    var prueba = cfg["Datos:CarpetaPrueba"];
+    return new Almacen(Path.Combine(env.ContentRootPath, carpeta),
+        string.IsNullOrWhiteSpace(prueba) ? null : Path.Combine(env.ContentRootPath, prueba));
 });
 builder.Services.AddHttpContextAccessor();
 
@@ -32,6 +36,7 @@ builder.Services.AddDataProtection()
 // que la conexión original fue https (cookie Secure). Solo se confía en el proxy local.
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+builder.Services.AddSingleton<Ambientes>();
 builder.Services.AddScoped<ITenant, TenantDesdeSesion>();
 builder.Services.AddDbContextFactory<CentralDb>((sp, o) => o.UseSqlite(sp.GetRequiredService<Almacen>().CadenaCentral));
 builder.Services.AddSingleton<FabricaDb>();

@@ -1,0 +1,10 @@
+{
+  "name": "Registro de trabajos",
+  "short_name": "Trabajos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14202b",
+  "lang": "es-UY",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -140,6 +140,9 @@ public static class Sesiones
 /// <summary>Alta de empresas: registro self-service y panel de súper administrador.</summary>
 public static class Empresas
 {
+    /// <summary>Semanas gratis: toda empresa nueva arranca en el ambiente de prueba por estos días.</summary>
+    public const int DiasPrueba = 28;
+
     public static async Task<(Empresa, Usuario)> CrearAsync(CentralDb central, FabricaDb fabrica, string nombre, Rubro rubro,
         string adminNombre, string adminEmail, string adminClave)
     {
@@ -147,7 +150,7 @@ public static class Empresas
         var carpeta = baseCarpeta;
         for (var i = 2; await central.Empresas.AnyAsync(e => e.Carpeta == carpeta); i++) carpeta = $"{baseCarpeta}-{i}";
 
-        var emp = new Empresa { Nombre = nombre, Carpeta = carpeta, Rubro = rubro };
+        var emp = new Empresa { Nombre = nombre, Carpeta = carpeta, Rubro = rubro, Ambiente = Ambiente.Prueba, PruebaHasta = Reloj.Hoy.AddDays(DiasPrueba) };
         emp.Modulos = Modulos.PorDefecto(rubro);
         central.Empresas.Add(emp);
         await central.SaveChangesAsync();

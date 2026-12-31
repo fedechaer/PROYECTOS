@@ -36,6 +36,7 @@ public static class Semilla
     static async Task<Empresa> NuevaEmpresaAsync(CentralDb central, Empresa e)
     {
         e.Carpeta = Almacen.NombreCarpeta(e.Nombre);
+        e.Ambiente = Ambiente.Produccion; // las empresas de ejemplo no tienen prueba que vencer
         if (string.IsNullOrEmpty(e.ModulosJson)) e.Modulos = Modulos.PorDefecto(e.Rubro);
         central.Empresas.Add(e);
         await central.SaveChangesAsync();

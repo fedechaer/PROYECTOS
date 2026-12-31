@@ -53,6 +53,10 @@ namespace Entregas.Api.Migraciones.Central
                     b.Property<bool>("Activa")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Ambiente")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Bordes")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -89,6 +93,9 @@ namespace Entregas.Api.Migraciones.Central
 
                     b.Property<string>("Nombre")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("PruebaHasta")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Rubro")

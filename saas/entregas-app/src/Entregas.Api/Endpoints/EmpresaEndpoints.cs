@@ -7,10 +7,10 @@ namespace Entregas.Api.Endpoints;
 
 /// <summary>Todo lo que las pantallas necesitan para verse y comportarse como esa empresa.</summary>
 public record MarcaDto(string Nombre, Rubro Rubro, string Color, string Fuente, bool TieneLogo, string Encabezado, string Bordes,
-    Modulos Modulos, List<CampoExtra> Campos, Dictionary<string, string> Vocabulario)
+    Modulos Modulos, List<CampoExtra> Campos, Dictionary<string, string> Vocabulario, Ambiente Ambiente, DateOnly? PruebaHasta)
 {
     public static MarcaDto De(Empresa e) => new(e.Nombre, e.Rubro, e.Color, e.Fuente, e.LogoArchivo != null, e.Encabezado, e.Bordes,
-        e.Modulos, e.Campos, e.Vocabulario);
+        e.Modulos, e.Campos, e.Vocabulario, e.Ambiente, e.PruebaHasta);
 }
 
 /// <summary>

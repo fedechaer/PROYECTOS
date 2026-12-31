@@ -31,24 +31,41 @@ public class TenantDesdeSesion(IHttpContextAccessor acc) : ITenant
 /// <summary>
 /// Dónde viven los datos en disco:
 ///   datos/central.db                       empresas, configuración y a qué empresa pertenece cada email
-///   datos/empresas/{carpeta}/datos.db       base de cada empresa
+///   datos/empresas/{carpeta}/datos.db       base de producción de cada empresa
 ///   datos/empresas/{carpeta}/archivos/      sus fotos, firmas y logo
 ///   datos/respaldos/{carpeta}/AAAA-MM-DD.db respaldos diarios
+///   {CarpetaPrueba}/empresas/{carpeta}/...  lo mismo, para las empresas en prueba (por defecto datos/prueba)
 /// Cada carpeta de empresa se puede copiar, subir a la nube, entregar o borrar sin tocar a las demás.
+///
+/// En el resto del código una empresa se identifica por su "clave de datos": la carpeta sola (producción) o
+/// "prueba:{carpeta}" (prueba). Así todo lo que guarda o lee archivos va solo a la base y carpeta correctas.
 /// </summary>
 public class Almacen
 {
-    public Almacen(string carpeta)
+    public const string PrefijoPrueba = "prueba:";
+
+    public Almacen(string carpeta, string? carpetaPrueba = null)
     {
         Raiz = Path.GetFullPath(carpeta);
+        RaizPrueba = Path.GetFullPath(carpetaPrueba ?? Path.Combine(carpeta, "prueba"));
         Directory.CreateDirectory(Path.Combine(Raiz, "empresas"));
+        Directory.CreateDirectory(Path.Combine(RaizPrueba, "empresas"));
     }
 
     public string Raiz { get; }
+    public string RaizPrueba { get; }
     public string CadenaCentral => $"Data Source={Path.Combine(Raiz, "central.db")}";
-    public string CarpetaEmpresa(string carpeta) => Path.Combine(Raiz, "empresas", carpeta);
-    public string BaseEmpresa(string carpeta) => Path.Combine(CarpetaEmpresa(carpeta), "datos.db");
-    public string CarpetaRespaldos(string carpeta) => Path.Combine(Raiz, "respaldos", carpeta);
+
+    /// <summary>Clave de datos de una empresa según el ambiente en que está.</summary>
+    public static string Clave(string carpeta, Ambiente ambiente) => ambiente == Ambiente.Prueba ? PrefijoPrueba + carpeta : carpeta;
+
+    (string raiz, string carpeta) Resolver(string clave) => clave.StartsWith(PrefijoPrueba)
+        ? (RaizPrueba, clave[PrefijoPrueba.Length..])
+        : (Raiz, clave);
+
+    public string CarpetaEmpresa(string clave) { var (r, c) = Resolver(clave); return Path.Combine(r, "empresas", c); }
+    public string BaseEmpresa(string clave) => Path.Combine(CarpetaEmpresa(clave), "datos.db");
+    public string CarpetaRespaldos(string clave) { var (r, c) = Resolver(clave); return Path.Combine(r, "respaldos", c); }
 
     static readonly Dictionary<string, string> Extensiones = new()
     {

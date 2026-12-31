@@ -37,13 +37,13 @@ public static class ComprobanteEndpoints
         g.MapGet("/{token}/firma", async (string token, FabricaDb fabrica, CentralDb central, Almacen almacen) =>
         {
             var (emp, db, e) = await BuscarAsync(fabrica, central, token);
-            using (db) return Archivo(almacen, emp?.Carpeta, e?.FirmaArchivo);
+            using (db) return Archivo(almacen, db?.Carpeta, e?.FirmaArchivo);
         });
 
         g.MapGet("/{token}/fotos/{id:int}", async (string token, int id, FabricaDb fabrica, CentralDb central, Almacen almacen) =>
         {
             var (emp, db, e) = await BuscarAsync(fabrica, central, token);
-            using (db) return Archivo(almacen, emp?.Carpeta, e?.Fotos.FirstOrDefault(f => f.Id == id && f.Vigente)?.Archivo);
+            using (db) return Archivo(almacen, db?.Carpeta, e?.Fotos.FirstOrDefault(f => f.Id == id && f.Vigente)?.Archivo);
         });
 
         g.MapGet("/{token}/logo", async (string token, FabricaDb fabrica, CentralDb central, Almacen almacen) =>

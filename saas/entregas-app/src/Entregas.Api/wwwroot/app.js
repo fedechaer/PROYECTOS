@@ -155,7 +155,18 @@ async function sesion(rolEsperado) {
   aplicarMarca(yo.marca);
   if (rolEsperado && yo.rol !== rolEsperado) { location.href = yo.rol === "Admin" ? "/panel.html" : "/chofer.html"; throw new Error("redirigiendo"); }
   if (yo.soporte) bandaSoporte(yo);
+  bandaPrueba(yo.marca);
   return yo;
+}
+
+// Aviso discreto mientras la empresa usa la base de prueba: lo que carguen ahora no va a la base real.
+function bandaPrueba(m) {
+  if (!m || m.ambiente !== "Prueba") return;
+  const b = document.createElement("div");
+  b.className = "banda-prueba";
+  const hasta = m.pruebaHasta ? ` hasta el ${new Date(m.pruebaHasta + "T12:00").toLocaleDateString("es-UY", { day: "numeric", month: "long" })}` : "";
+  b.textContent = `Período de prueba${hasta}. Usalo con datos reales: al confirmar se pasan sus usuarios y clientes.`;
+  document.body.prepend(b);
 }
 
 // Aviso arriba cuando el súper administrador está dentro de una empresa.
