@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14202b">
+<title>Gestión</title>
+<link rel="icon" href="/icono.svg">
+<link rel="stylesheet" href="app.css">
+<style>
+  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .filtros button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:600;color:var(--muted)}
+  .filtros button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--brand)}
+  #grilla td{font-size:.9rem}#grilla tr.fila{cursor:pointer}#grilla tr.fila:hover td{background:#f7f9fb}
+  .n{font-variant-numeric:tabular-nums}
+  .burbuja{display:inline-block;min-width:22px;text-align:center;border-radius:99px;background:#b3261e;color:#fff;font-weight:700;font-size:.78rem;padding:2px 7px}
+  .msj{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px}
+  .msj .resp{background:#f3f6f8;border-radius:8px;padding:8px 10px;margin-top:8px}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:800px){.oc{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo">Gestión</span>
+  <div class="right"><span class="sub" id="usuario"></span>
+    <a class="link" href="/super.html" style="color:inherit">Configuración</a>
+    <button class="link" onclick="cambiarClave()">Contraseña</button>
+    <button class="link" onclick="salir()">Salir</button></div>
+</div></header>
+
+<main>
+  <div class="toolbar">
+    <h1>Empresas</h1>
+    <input id="buscar" placeholder="Buscar empresa o contacto…" style="width:auto">
+    <a class="btn" href="/super.html?nueva=1">+ Nueva empresa</a>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="filtros" id="filtros"></div>
+  <div class="card" style="overflow-x:auto">
+    <table id="grilla">
+      <thead><tr><th>Empresa</th><th>Estado</th><th>Con nosotros</th><th class="oc">Mensualidad</th><th>Pagos</th>
+        <th class="oc">Último pago</th><th class="oc">Uso (30 días)</th><th>Mensajes</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="vacio" class="empty hidden">No hay empresas con ese filtro.</div>
+  </div>
+</main>
+
+<dialog id="dlg" class="ancho">
+  <h3 id="dTitulo"></h3>
+  <div class="muted" id="dSub"></div>
+  <div class="tabs linea" id="dTabs">
+    <button data-t="resumen" class="on">Resumen</button><button data-t="pagos">Pagos</button>
+    <button data-t="mensajes">Mensajes</button><button data-t="acciones">Acciones</button>
+  </div>
+
+  <section data-s="resumen">
+    <form id="fFicha" class="form">
+      <div class="dos">
+        <div><label class="f">Contacto</label><input name="contactoNombre" maxlength="100" placeholder="Nombre y rol"></div>
+        <div><label class="f">Teléfono</label><input name="contactoTelefono" maxlength="30" placeholder="099 123 456"></div>
+        <div><label class="f">Email</label><input name="contactoEmail" maxlength="150"></div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+          <div><label class="f">Mensualidad (sin IVA)</label><input name="mensualidad" type="number" min="0" step="1"></div>
+          <div><label class="f">Moneda</label><select name="moneda"><option>USD</option><option>UYU</option></select></div></div>
+      </div>
+      <label class="f">Notas</label><textarea name="notasGestion" rows="3" maxlength="2000" placeholder="Lo que acordaron, qué módulos pidió, próximos pasos…"></textarea>
+      <div id="dCuenta" style="margin:8px 0"></div>
+      <div class="actions"><button class="btn">Guardar</button></div>
+    </form>
+  </section>
+
+  <section data-s="pagos" class="hidden">
+    <form id="fPago" class="form" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end">
+      <div><label class="f">Fecha</label><input name="fecha" type="date" required></div>
+      <div><label class="f">Concepto</label><select name="concepto"><option value="Mensualidad">Mensualidad</option><option value="Instalacion">Instalación</option><option value="Otro">Otro</option></select></div>
+      <div><label class="f">Mes que paga</label><input name="periodo" type="month"></div>
+      <div><label class="f">Monto</label><input name="monto" type="number" min="1" step="0.01" required></div>
+      <div style="grid-column:span 3"><label class="f">Nota</label><input name="nota" maxlength="300" placeholder="Transferencia, factura…"></div>
+      <button class="btn">Anotar pago</button>
+    </form>
+    <table style="margin-top:12px"><thead><tr><th>Fecha</th><th>Concepto</th><th>Mes</th><th>Monto</th><th>Nota</th><th></th></tr></thead><tbody id="dPagos"></tbody></table>
+  </section>
+
+  <section data-s="mensajes" class="hidden"><div id="dMensajes"></div></section>
+
+  <section data-s="acciones" class="hidden">
+    <div class="switch"><span><b>Configurar</b><small>Módulos, campos propios, vocabulario, marca, prueba y pase a producción.</small></span><a class="btn sec" id="aConfig">Abrir</a></div>
+    <div class="switch"><span><b>Entrar como soporte</b><small>Ves el panel de la empresa como su oficina.</small></span><button type="button" class="btn sec" id="bEntrar">Entrar</button></div>
+    <div class="switch"><span><b>Descargar respaldo</b><small>ZIP con su base y sus fotos.</small></span><a class="btn sec" id="aRespaldo">Descargar</a></div>
+  </section>
+
+  <div class="actions"><button type="button" class="btn sec" onclick="dlg.close()">Cerrar</button></div>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+let filas = [], filtro = "todas", actual = null;
+const mon = (v, m = "USD") => `${m === "UYU" ? "$" : "US$"} ${Number(v).toLocaleString("es-UY", { maximumFractionDigits: 2 })}`;
+const mesNombre = p => new Date(p + "-15").toLocaleDateString("es-UY", { month: "short", year: "2-digit" });
+const antiguedad = f => {
+  if (f.ambiente === "Prueba") return f.diasDesdeAlta <= 1 ? "desde hoy" : `${f.diasDesdeAlta} días (alta)`;
+  const m = f.cuenta.mesesCliente ?? 0;
+  return m < 1 ? "este mes" : m === 1 ? "1 mes" : m < 12 ? `${m} meses` : `${Math.floor(m / 12)} año${m >= 24 ? "s" : ""}${m % 12 ? " y " + (m % 12) + " m" : ""}`;
+};
+// Nueva: en prueba desde hace menos de 30 días, o cliente (producción) desde hace menos de 30 días.
+const diasDesde = iso => Math.floor((Date.now() - new Date(iso + "T12:00")) / 864e5);
+const esNueva = f => f.ambiente === "Produccion" ? (f.cuenta.clienteDesde ? diasDesde(f.cuenta.clienteDesde) <= 30 : false) : f.diasDesdeAlta <= 30;
+const debe = f => f.ambiente === "Produccion" && f.activa && f.cuenta.adeudados.length > 0;
+
+const FILTROS = [
+  ["todas", "Todas", () => true],
+  ["prueba", "En prueba", f => f.ambiente === "Prueba"],
+  ["produccion", "En producción", f => f.ambiente === "Produccion" && f.activa],
+  ["deben", "Deben", debe],
+  ["mensajes", "Con mensajes", f => f.sinResponder > 0],
+  ["nuevas", "Nuevas (30 días)", esNueva],
+  ["suspendidas", "Suspendidas", f => !f.activa],
+];
+
+async function init() {
+  const yo = await sesion("Super");
+  $("#usuario").textContent = yo.nombre;
+  await cargar();
+  const id = +new URLSearchParams(location.search).get("id");
+  if (id) abrir(id);
+}
+
+async function cargar() {
+  filas = await api("/api/gestion/empresas");
+  const prod = filas.filter(f => f.ambiente === "Produccion" && f.activa);
+  const mes = new Date().toISOString().slice(0, 7);
+  const porMoneda = arr => Object.entries(arr.reduce((a, [m, v]) => (a[m] = (a[m] || 0) + v, a), {}));
+  const ingreso = porMoneda(prod.map(f => [f.moneda, f.mensualidad])).map(([m, v]) => mon(v, m)).join(" + ") || "—";
+  const venceSemana = filas.filter(f => f.ambiente === "Prueba" && f.diasPrueba !== null && f.diasPrueba <= 7).length;
+  const msjs = filas.reduce((a, f) => a + f.sinResponder, 0);
+  $("#kpis").innerHTML = `
+    <div class="kpi click" data-f="produccion"><small>En producción</small><b>${prod.length}</b></div>
+    <div class="kpi click" data-f="prueba"><small>En prueba</small><b>${filas.filter(f => f.ambiente === "Prueba").length}</b>${venceSemana ? `<span class="muted">${venceSemana} vence${venceSemana > 1 ? "n" : ""} esta semana</span>` : ""}</div>
+    <div class="kpi"><small>Ingreso mensual</small><b style="font-size:1.35rem">${ingreso}</b><span class="muted">sin IVA</span></div>
+    <div class="kpi click" data-f="deben"><small>Deben</small><b>${filas.filter(debe).length}</b><span class="muted">${filas.filter(debe).reduce((a, f) => a + f.cuenta.adeudados.length, 0)} mensualidades</span></div>
+    <div class="kpi click" data-f="mensajes"><small>Mensajes sin responder</small><b>${msjs}</b></div>`;
+  pintar();
+}
+
+function estado(f) {
+  if (!f.activa) return `<span class="etq gris">suspendida</span>`;
+  if (f.ambiente === "Produccion") return `<span class="etq ok">producción</span>`;
+  if (f.diasPrueba === null) return `<span class="etq prueba">en prueba</span>`;
+  return f.diasPrueba < 0 ? `<span class="etq vencida">prueba vencida</span>`
+    : `<span class="etq prueba">prueba · ${f.diasPrueba === 0 ? "vence hoy" : `quedan ${f.diasPrueba} d`}</span>`;
+}
+function pagos(f) {
+  if (f.ambiente !== "Produccion") return `<span class="muted">${f.cuenta.instalacionPaga ? "instalación paga" : "—"}</span>`;
+  const a = f.cuenta.adeudados;
+  return a.length === 0 ? `<span class="etq ok">al día</span>`
+    : `<span class="etq vencida" title="${a.map(mesNombre).join(", ")}">debe ${a.length} ${a.length === 1 ? "mes" : "meses"}</span>`;
+}
+
+function pintar() {
+  $("#filtros").innerHTML = FILTROS.map(([k, n, fn]) => `<button data-f="${k}" class="${k === filtro ? "on" : ""}">${n} · ${filas.filter(fn).length}</button>`).join("");
+  const q = $("#buscar").value.trim().toLowerCase();
+  const fn = FILTROS.find(x => x[0] === filtro)[2];
+  const lista = filas.filter(fn).filter(f => !q || (f.nombre + " " + (f.contactoNombre || "")).toLowerCase().includes(q))
+    .sort((a, b) => b.sinResponder - a.sinResponder || (debe(b) - debe(a)) || a.nombre.localeCompare(b.nombre));
+  $("#grilla tbody").innerHTML = lista.map(f => `
+    <tr class="fila" data-id="${f.id}">
+      <td><span class="punto" style="background:${esc(f.color)}"></span><b>${esc(f.nombre)}</b> ${esNueva(f) ? `<span class="etq">nueva</span>` : ""}
+        <br><small class="muted">${f.rubro === "ServicioTecnico" ? "Servicio técnico" : "Reparto"}${f.contactoNombre ? " · " + esc(f.contactoNombre) : ""}${f.contactoTelefono ? " · " + esc(f.contactoTelefono) : ""}</small></td>
+      <td>${estado(f)}</td>
+      <td class="n">${antiguedad(f)}</td>
+      <td class="n oc">${mon(f.mensualidad, f.moneda)}</td>
+      <td>${pagos(f)}</td>
+      <td class="n oc">${f.cuenta.ultimoPago ? `${fechaCorta(f.cuenta.ultimoPago.fecha)}<br><small class="muted">${mon(f.cuenta.ultimoPago.monto, f.cuenta.ultimoPago.moneda)}</small>` : "—"}</td>
+      <td class="n oc">${f.usuarios} usuario${f.usuarios === 1 ? "" : "s"} · ${f.cerradas30} cierre${f.cerradas30 === 1 ? "" : "s"}<br><small class="muted">última: ${f.ultimaActividad ? fechaCorta(f.ultimaActividad) : "—"}</small></td>
+      <td>${f.sinResponder ? `<span class="burbuja">${f.sinResponder}</span>` : `<span class="muted">—</span>`}</td>
+    </tr>`).join("");
+  $("#vacio").classList.toggle("hidden", lista.length > 0);
+}
+$("#buscar").oninput = pintar;
+$("#filtros").onclick = e => { if (e.target.dataset.f) { filtro = e.target.dataset.f; pintar(); } };
+$("#kpis").onclick = e => { const k = e.target.closest("[data-f]"); if (k) { filtro = k.dataset.f; pintar(); } };
+$("#grilla").onclick = e => { const tr = e.target.closest("tr.fila"); if (tr) abrir(+tr.dataset.id); };
+
+// ---------- Ficha de una empresa ----------
+$("#dTabs").onclick = e => { if (e.target.dataset.t) tab(e.target.dataset.t); };
+function tab(t) {
+  document.querySelectorAll("#dTabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll("#dlg [data-s]").forEach(s => s.classList.toggle("hidden", s.dataset.s !== t));
+}
+
+async function abrir(id, pestaña) {
+  actual = await api(`/api/gestion/empresas/${id}`);
+  const f = filas.find(x => x.id === id);
+  const sin = actual.mensajes.filter(m => !m.respuesta).length;
+  $("#dTitulo").textContent = actual.nombre;
+  $("#dSub").innerHTML = `${f ? estado(f) : ""} · alta ${fechaCorta(actual.creadaEn.slice(0, 10))}${actual.enProduccionDesde ? ` · cliente desde ${fechaCorta(actual.enProduccionDesde)}` : ""}`;
+  $("#dTabs [data-t=mensajes]").innerHTML = `Mensajes${sin ? ` <span class="burbuja">${sin}</span>` : ""}`;
+  const ff = $("#fFicha");
+  for (const k of ["contactoNombre", "contactoTelefono", "contactoEmail", "mensualidad", "moneda", "notasGestion"]) ff[k].value = actual[k] ?? "";
+  const c = actual.cuenta;
+  $("#dCuenta").innerHTML = actual.ambiente !== "Produccion"
+    ? `<p class="muted">En prueba: las mensualidades empiezan a contar cuando pase a producción.</p>`
+    : `<p>${c.adeudados.length ? `<span class="etq vencida">Debe: ${c.adeudados.map(mesNombre).join(", ")}</span>` : `<span class="etq ok">Al día</span>`}
+       ${c.instalacionPaga ? "" : ` <span class="etq gris">instalación sin pagar</span>`}
+       <span class="muted"> · cobrado en total: ${Object.entries(c.totalCobrado).map(([m, v]) => mon(v, m)).join(" + ") || "—"}</span></p>`;
+  const fp = $("#fPago");
+  fp.reset(); fp.fecha.value = new Date().toISOString().slice(0, 10);
+  fp.periodo.value = c.adeudados[0] || new Date().toISOString().slice(0, 7); fp.monto.value = actual.mensualidad;
+  $("#dPagos").innerHTML = actual.pagos.map(p => `<tr><td>${fechaCorta(p.fecha)}</td>
+    <td>${{ Mensualidad: "Mensualidad", Instalacion: "Instalación", Otro: "Otro" }[p.concepto]}</td>
+    <td>${p.periodo ? mesNombre(p.periodo) : "—"}</td><td class="n">${mon(p.monto, p.moneda)}</td><td>${esc(p.nota || "")}</td>
+    <td><button class="btn danger sm" data-borrar="${p.id}" title="Borrar">✕</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="muted">Todavía no hay pagos anotados.</td></tr>`;
+  $("#dMensajes").innerHTML = actual.mensajes.map(m => `<div class="msj">
+      <small class="muted">${esc(m.de)} · ${new Date(m.fecha).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" })}</small>
+      <div>${esc(m.texto)}</div>
+      ${m.respuesta ? `<div class="resp"><small class="muted">Respondiste ${new Date(m.respondidoEn).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" })}</small><div>${esc(m.respuesta)}</div></div>`
+        : `<div style="margin-top:8px"><textarea rows="2" maxlength="2000" data-resp="${m.id}" placeholder="Respuesta (la ven en su panel, en Ayuda)"></textarea>
+           <button class="btn sm" data-responder="${m.id}" style="margin-top:6px">Responder</button></div>`}
+    </div>`).join("") || `<p class="muted">No mandaron consultas. Las que manden desde "Ayuda" en su panel aparecen acá.</p>`;
+  $("#aConfig").href = `/super.html?id=${id}`;
+  $("#aRespaldo").href = `/api/super/empresas/${id}/respaldo`;
+  tab(pestaña || (sin ? "mensajes" : "resumen"));
+  if (!dlg.open) dlg.showModal();
+}
+
+$("#fFicha").onsubmit = async e => {
+  e.preventDefault();
+  const b = Object.fromEntries(new FormData(e.target)); b.mensualidad = b.mensualidad === "" ? null : +b.mensualidad;
+  try { await api(`/api/gestion/empresas/${actual.id}`, { method: "PUT", body: b }); toast("Guardado"); await cargar(); abrir(actual.id, "resumen"); }
+  catch (err) { toast(err.message, true); }
+};
+$("#fPago").concepto.onchange = e => $("#fPago").periodo.disabled = e.target.value !== "Mensualidad";
+$("#fPago").onsubmit = async e => {
+  e.preventDefault();
+  const b = Object.fromEntries(new FormData(e.target)); b.monto = +b.monto;
+  if (b.concepto !== "Mensualidad") delete b.periodo;
+  try { await api(`/api/gestion/empresas/${actual.id}/pagos`, { method: "POST", body: b }); toast("Pago anotado"); await cargar(); abrir(actual.id, "pagos"); }
+  catch (err) { toast(err.message, true); }
+};
+$("#dPagos").onclick = async e => {
+  const id = e.target.dataset.borrar; if (!id || !confirm("¿Borrar este pago?")) return;
+  await api(`/api/gestion/pagos/${id}`, { method: "DELETE" }); await cargar(); abrir(actual.id, "pagos");
+};
+$("#dMensajes").onclick = async e => {
+  const id = e.target.dataset.responder; if (!id) return;
+  const respuesta = document.querySelector(`[data-resp="${id}"]`).value;
+  try { await api(`/api/gestion/mensajes/${id}/responder`, { method: "POST", body: { respuesta } }); toast("Respondido"); await cargar(); abrir(actual.id, "mensajes"); }
+  catch (err) { toast(err.message, true); }
+};
+$("#bEntrar").onclick = async () => { await api(`/api/super/empresas/${actual.id}/entrar`, { method: "POST" }); location.href = "/panel.html"; };
+
+init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+</script>
+</body>
+</html>

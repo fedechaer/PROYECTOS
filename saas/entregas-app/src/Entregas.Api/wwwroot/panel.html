@@ -14,6 +14,7 @@
 <header class="top"><div class="in">
   <a class="logo" data-marca href="/panel.html"></a>
   <div class="right"><span class="sub" id="usuario"></span>
+    <button class="link" id="btnAyuda">Ayuda <span id="ayudaNueva" class="burbuja hidden"></span></button>
     <button class="link" id="btnMarca">Personalizar</button>
     <button class="link" onclick="cambiarClave()">Contraseña</button>
     <button class="link" onclick="salir()">Salir</button></div>
@@ -155,6 +156,16 @@
         <p class="muted" style="margin-top:6px">Así se ve el panel, la app del celular y el comprobante que recibe el cliente.</p></div></div>
     <div class="actions"><button type="button" class="btn sec" onclick="dlgMarca.close()">Cancelar</button><button class="btn">Guardar</button></div>
   </form>
+</dialog>
+
+<dialog id="dlgAyuda" class="ancho">
+  <h3>Ayuda</h3>
+  <p class="muted">¿Algo no anda, una duda o querés que agreguemos algo? Escribinos y te respondemos por acá.</p>
+  <form id="formAyuda" class="form" method="dialog">
+    <textarea id="textoAyuda" rows="3" maxlength="2000" required placeholder="Contanos qué necesitás"></textarea>
+    <div class="actions"><button type="button" class="btn sec" onclick="dlgAyuda.close()">Cerrar</button><button class="btn">Enviar</button></div>
+  </form>
+  <div id="mensajesAyuda" style="margin-top:12px"></div>
 </dialog>
 
 <script src="app.js"></script>
@@ -607,7 +618,28 @@ $("#formMarca").onsubmit = async e => {
 // Se actualiza solo cada 30 s para ver lo que van cerrando en la calle.
 setInterval(() => { if (!document.hidden && !document.querySelector("dialog[open]")) cargar().catch(() => {}); }, 30000);
 
-init().catch(e => e.message !== "redirigiendo" && toast(e.message, true));
+// ---------- Ayuda: consultas a soporte ----------
+async function novedadesAyuda() {
+  const n = (await api("/api/soporte/novedades").catch(() => ({ respuestas: 0 }))).respuestas;
+  $("#ayudaNueva").textContent = n; $("#ayudaNueva").classList.toggle("hidden", !n);
+}
+async function pintarAyuda() {
+  const lista = await api("/api/soporte");
+  $("#mensajesAyuda").innerHTML = lista.map(m => `<div class="msj" style="border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px">
+    <small class="muted">${esc(m.de)} · ${new Date(m.fecha).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" })}</small><div>${esc(m.texto)}</div>
+    ${m.respuesta ? `<div style="background:var(--brand2);border-radius:8px;padding:8px 10px;margin-top:8px"><small class="muted">Respuesta${m.nueva ? " · nueva" : ""}</small><div>${esc(m.respuesta)}</div></div>`
+      : `<small class="muted">Esperando respuesta</small>`}</div>`).join("");
+  novedadesAyuda();
+}
+$("#btnAyuda").onclick = async () => { $("#textoAyuda").value = ""; dlgAyuda.showModal(); await pintarAyuda(); };
+$("#formAyuda").onsubmit = async e => {
+  e.preventDefault();
+  try { await api("/api/soporte", { method: "POST", body: { texto: $("#textoAyuda").value } });
+        $("#textoAyuda").value = ""; toast("Enviado. Te respondemos por acá."); await pintarAyuda(); }
+  catch (err) { toast(err.message, true); }
+};
+
+init().then(novedadesAyuda).catch(e => e.message !== "redirigiendo" && toast(e.message, true));
 </script>
 </body>
 </html>

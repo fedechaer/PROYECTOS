@@ -1,5 +1,6 @@
 # Lo genera instalar.sh en /etc/caddy/Caddyfile. Caddy saca y renueva solo el certificado HTTPS (Let's Encrypt).
-__DOMINIO__ {
+# Las dos direcciones van a la misma app; la app decide qué muestra en cada una (Gestion__Host).
+__DOMINIO__, __GESTION__ {
 	encode zstd gzip
 
 	header {

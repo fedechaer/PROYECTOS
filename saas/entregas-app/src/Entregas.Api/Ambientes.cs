@@ -62,6 +62,7 @@ public class Ambientes(Almacen almacen, FabricaDb fabrica, ILogger<Ambientes> lo
 
         e.Ambiente = Ambiente.Produccion;
         e.PruebaHasta = null;
+        e.EnProduccionDesde = Reloj.Hoy;
         await central.SaveChangesAsync();
         fabrica.Olvidar(e.Id);
         log.LogInformation("{Empresa} pasó a producción ({Conservar})", e.Carpeta, conservar);

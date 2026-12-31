@@ -239,3 +239,18 @@ Cada empresa tiene **dos bases separadas**: la de prueba (las semanas gratis) y 
 
 Se usa desde el navegador (PC o celular), sin instalar nada. En el celular se puede "Agregar a pantalla de inicio".
 La guía para mandarle a la empresa está en [`manual/`](manual/).
+
+## Web de gestión (solo para el súper administrador)
+
+`gestion.html` es la pantalla de inicio del súper administrador:
+- **Grilla de empresas:** estado (prueba con días restantes o vencida, producción, suspendida), cuánto hace que son
+  clientes, mensualidad, si están al día o cuántos meses deben, último pago, uso de los últimos 30 días y
+  mensajes sin responder.
+- **Arriba:** totales (en producción, en prueba, ingreso mensual, deudores, mensajes) y filtros.
+- **Ficha de cada empresa:** contacto, mensualidad acordada y notas. Ahí también se anotan los pagos a mano (no hay
+  cobros online) y se responden las consultas que la empresa manda desde **Ayuda** en su panel. La configuración
+  técnica (módulos, marca, prueba y pase a producción) sigue en `super.html` ("Configuración").
+
+En el servidor responde en **otra dirección** (`Gestion__Host`, por defecto `admin.<dominio>`). En la dirección
+de las empresas no existe: ni las pantallas, ni la API, ni el login del súper administrador. En la PC, sin
+`Gestion:Host`, responde en `localhost`.

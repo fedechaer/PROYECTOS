@@ -73,7 +73,19 @@ namespace Entregas.Api.Migraciones.Central
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ContactoEmail")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactoNombre")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContactoTelefono")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("EnProduccionDesde")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Encabezado")
@@ -87,12 +99,22 @@ namespace Entregas.Api.Migraciones.Central
                     b.Property<string>("LogoArchivo")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("Mensualidad")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ModulosJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Moneda")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NotasGestion")
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly?>("PruebaHasta")
@@ -112,6 +134,81 @@ namespace Entregas.Api.Migraciones.Central
                         .IsUnique();
 
                     b.ToTable("Empresas");
+                });
+
+            modelBuilder.Entity("Entregas.Api.Datos.Mensaje", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("De")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Leido")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("RespondidoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Respuesta")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Fecha");
+
+                    b.ToTable("Mensajes");
+                });
+
+            modelBuilder.Entity("Entregas.Api.Datos.Pago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Concepto")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Moneda")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nota")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Periodo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RegistradoEn")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Fecha");
+
+                    b.ToTable("Pagos");
                 });
 
             modelBuilder.Entity("Entregas.Api.Datos.SuperAdmin", b =>
@@ -141,6 +238,24 @@ namespace Entregas.Api.Migraciones.Central
                 });
 
             modelBuilder.Entity("Entregas.Api.Datos.Cuenta", b =>
+                {
+                    b.HasOne("Entregas.Api.Datos.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Entregas.Api.Datos.Mensaje", b =>
+                {
+                    b.HasOne("Entregas.Api.Datos.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Entregas.Api.Datos.Pago", b =>
                 {
                     b.HasOne("Entregas.Api.Datos.Empresa", null)
                         .WithMany()

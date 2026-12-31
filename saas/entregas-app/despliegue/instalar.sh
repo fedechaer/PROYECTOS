@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Prepara un VPS Ubuntu (22.04 o 24.04) para la app: .NET, Caddy (HTTPS), usuario, carpetas, servicio y respaldos.
-# Se corre UNA vez, como root, en el servidor:   sudo bash instalar.sh [dominio]
+# Se corre UNA vez, como root, en el servidor:   sudo bash instalar.sh [dominio] [dominio-de-gestion]
+# La web de gestión (solo para vos) queda en otra dirección: por defecto admin.<dominio>.
 # Sin dominio usa uno gratis con la IP del servidor (ej: 203-0-113-10.sslip.io), también con HTTPS.
 # Se puede volver a correr: no borra datos ni pisa la configuración existente.
 set -euo pipefail
 
 DOMINIO="${1:-}"
+GESTION="${2:-}"
 APP=/opt/entregas
 DATOS=/var/lib/entregas/datos
 CONF=/etc/entregas
@@ -35,7 +37,8 @@ if [[ -z "$DOMINIO" ]]; then
   [[ -n "$IP" ]] || error "No pude averiguar la IP pública. Pasá el dominio: sudo bash instalar.sh tu-dominio"
   DOMINIO="${IP//./-}.sslip.io"
 fi
-paso "Dominio: $DOMINIO"
+GESTION="${GESTION:-admin.$DOMINIO}"
+paso "Dominio: $DOMINIO · gestión: $GESTION"
 
 # ---------- Paquetes ----------
 paso "Instalando .NET 8 (runtime de ASP.NET Core), Caddy, rclone y sqlite3"
@@ -54,7 +57,7 @@ fi
 # ---------- Usuario y carpetas ----------
 paso "Usuario 'entregas' y carpetas"
 id entregas >/dev/null 2>&1 || useradd --system --home-dir /var/lib/entregas --shell /usr/sbin/nologin entregas
-install -d -o entregas -g entregas -m 750 /var/lib/entregas "$DATOS"
+install -d -o entregas -g entregas -m 750 /var/lib/entregas "$DATOS" /var/lib/entregas/prueba
 install -d -o root -g root -m 755 "$APP" "$APP/versiones"
 install -d -o root -g entregas -m 750 "$CONF"
 install -m 755 "$AQUI/actualizar.sh" "$APP/actualizar.sh"
@@ -75,6 +78,8 @@ if [[ ! -f "$CONF/entregas.env" ]]; then
   cat > "$CONF/entregas.env" <<ENV
 # Configuración de producción. NO subir a git.
 Datos__Carpeta=$DATOS
+Datos__CarpetaPrueba=/var/lib/entregas/prueba
+Gestion__Host=$GESTION
 Demo__Sembrar=false
 Registro__Abierto=false
 Super__Nombre=${SUPER_NOMBRE:-Soporte}
@@ -93,7 +98,7 @@ paso "Servicio de la app y HTTPS"
 install -m 644 "$AQUI/entregas.service" /etc/systemd/system/entregas.service
 systemctl daemon-reload
 systemctl enable entregas >/dev/null
-sed "s/__DOMINIO__/$DOMINIO/" "$AQUI/Caddyfile.plantilla" > /etc/caddy/Caddyfile
+sed "s/__DOMINIO__/$DOMINIO/; s/__GESTION__/$GESTION/" "$AQUI/Caddyfile.plantilla" > /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 systemctl enable caddy >/dev/null
 systemctl reload-or-restart caddy
@@ -128,7 +133,8 @@ fi
 
 paso "Listo"
 cat <<FIN
-Servidor preparado para https://$DOMINIO
+Servidor preparado para https://$DOMINIO (empresas) y https://$GESTION (tu gestión)
+Si usás dominio propio, el DNS de $GESTION tiene que apuntar a este servidor igual que $DOMINIO.
 
 Falta subir la app. Desde TU computadora (carpeta saas/entregas-app/despliegue):
   Windows:   .\\publicar.ps1 -Servidor root@IP-DEL-SERVIDOR

@@ -151,7 +151,7 @@ async function salir() {
 // Carga el usuario logueado y lo manda a su pantalla si está en la equivocada.
 async function sesion(rolEsperado) {
   const yo = await api("/api/auth/yo");
-  if (yo.rol === "Super") { if (rolEsperado !== "Super") { location.href = "/super.html"; throw new Error("redirigiendo"); } return yo; }
+  if (yo.rol === "Super") { if (rolEsperado !== "Super") { location.href = "/gestion.html"; throw new Error("redirigiendo"); } return yo; }
   aplicarMarca(yo.marca);
   if (rolEsperado && yo.rol !== rolEsperado) { location.href = yo.rol === "Admin" ? "/panel.html" : "/chofer.html"; throw new Error("redirigiendo"); }
   if (yo.soporte) bandaSoporte(yo);
@@ -173,8 +173,8 @@ function bandaPrueba(m) {
 function bandaSoporte(yo) {
   const b = document.createElement("div");
   b.className = "banda-soporte";
-  b.innerHTML = `Modo soporte · estás viendo <b>${esc(yo.empresa)}</b> <button class="sec">Volver a empresas</button>`;
-  b.querySelector("button").onclick = async () => { await api("/api/super/volver", { method: "POST" }); location.href = "/super.html"; };
+  b.innerHTML = `Modo soporte · estás viendo <b>${esc(yo.empresa)}</b> <button class="sec">Volver a gestión</button>`;
+  b.querySelector("button").onclick = async () => { await api("/api/super/volver", { method: "POST" }); location.href = "/gestion.html"; };
   document.body.prepend(b);
 }
 

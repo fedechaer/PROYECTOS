@@ -16,6 +16,30 @@ public static class Semilla
         sa.PasswordHash = Claves.Hash(sa, ClaveDemo);
         central.SuperAdmins.Add(sa);
         await central.SaveChangesAsync();
+        await GestionAsync(central);
+    }
+
+    /// <summary>Para ver la web de gestión con algo: antigüedad, pagos (uno al día y otro que debe) y una consulta.</summary>
+    static async Task GestionAsync(CentralDb central)
+    {
+        var hoy = Reloj.Hoy;
+        var mes = (int m) => hoy.AddMonths(m).ToString("yyyy-MM");
+        var reparto = await central.Empresas.FirstAsync(e => e.Nombre == "Distribuidora Ejemplo");
+        var service = await central.Empresas.FirstAsync(e => e.Nombre == "Service Ejemplo");
+        reparto.EnProduccionDesde = hoy.AddMonths(-4);
+        reparto.ContactoNombre = "Andrés (dueño)";
+        reparto.ContactoTelefono = "099 100 200";
+        service.EnProduccionDesde = hoy.AddMonths(-2);
+        service.ContactoNombre = "Laura (oficina)";
+        service.ContactoTelefono = "099 300 400";
+        central.Pagos.Add(new Pago { EmpresaId = reparto.Id, Fecha = hoy.AddMonths(-4), Monto = 100, Concepto = ConceptoPago.Instalacion });
+        for (var i = -4; i <= 0; i++)
+            central.Pagos.Add(new Pago { EmpresaId = reparto.Id, Fecha = hoy.AddMonths(i), Monto = 100, Periodo = mes(i) });
+        central.Pagos.Add(new Pago { EmpresaId = service.Id, Fecha = hoy.AddMonths(-2), Monto = 100, Concepto = ConceptoPago.Instalacion });
+        central.Pagos.Add(new Pago { EmpresaId = service.Id, Fecha = hoy.AddMonths(-2), Monto = 100, Periodo = mes(-2) });
+        central.Mensajes.Add(new Mensaje { EmpresaId = service.Id, De = "Laura", Fecha = DateTime.UtcNow.AddHours(-3),
+            Texto = "Hola, ¿se puede agregar un campo para el número de serie del equipo?" });
+        await central.SaveChangesAsync();
     }
 
     /// <summary>

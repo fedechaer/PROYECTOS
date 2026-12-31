@@ -22,7 +22,8 @@ public static class AuthEndpoints
         {
             var email = (r.Email ?? "").Trim().ToLowerInvariant();
 
-            var sa = await central.SuperAdmins.FirstOrDefaultAsync(x => x.Email == email);
+            // El súper administrador solo entra por la dirección de gestión (si está configurada).
+            var sa = Gestion.EsHostGestion(http) ? await central.SuperAdmins.FirstOrDefaultAsync(x => x.Email == email) : null;
             if (sa is not null)
             {
                 if (!Claves.Coincide(sa.PasswordHash, r.Password)) return Error("Email o contraseña incorrectos", 401);

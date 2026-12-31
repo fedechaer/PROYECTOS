@@ -47,7 +47,7 @@
 </div>
 <script src="app.js"></script>
 <script>
-const ir = yo => location.href = yo.rol === "Super" ? "/super.html" : yo.rol === "Admin" ? "/panel.html" : "/chofer.html";
+const ir = yo => location.href = yo.rol === "Super" ? "/gestion.html" : yo.rol === "Admin" ? "/panel.html" : "/chofer.html";
 
 // Si ya hay sesión, directo a su pantalla.
 api("/api/auth/yo", { sinRedirigir: true }).then(ir).catch(() => {});

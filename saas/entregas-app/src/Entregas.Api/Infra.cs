@@ -308,3 +308,13 @@ public static class Acciones
     public const string Reabierta = "Reabierta";
     public const string Historial = "Importada de la planilla";
 }
+
+/// <summary>Dónde responde la web de gestión (ver Gestion:Host en appsettings).</summary>
+public static class Gestion
+{
+    public static bool EsHostGestion(HttpContext ctx)
+    {
+        var host = ctx.RequestServices.GetRequiredService<IConfiguration>()["Gestion:Host"];
+        return string.IsNullOrWhiteSpace(host) || string.Equals(ctx.Request.Host.Host, host.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+}

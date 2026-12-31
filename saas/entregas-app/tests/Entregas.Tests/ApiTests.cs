@@ -15,6 +15,7 @@ public sealed class App : WebApplicationFactory<Program>
 
     public int IntentosPorMinuto { get; init; } = 1000;
     public string? DemoArchivo { get; init; }
+    public string? GestionHost { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -22,6 +23,7 @@ public sealed class App : WebApplicationFactory<Program>
         builder.UseSetting("Seguridad:IntentosPorMinuto", IntentosPorMinuto.ToString());
         builder.UseSetting("Respaldos:Activo", "false");
         if (DemoArchivo is not null) builder.UseSetting("Demo:Archivo", DemoArchivo);
+        if (GestionHost is not null) builder.UseSetting("Gestion:Host", GestionHost);
     }
 
     public async Task<HttpClient> LoginAsync(string email, string clave = "demo1234")

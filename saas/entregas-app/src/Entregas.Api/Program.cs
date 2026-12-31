@@ -119,6 +119,17 @@ app.Use(async (ctx, next) =>
     }
 });
 
+// Web de gestión aparte: con Gestion:Host (ej: admin.midominio.uy) lo del súper administrador solo responde en esa
+// dirección, y en la dirección de las empresas no existe. Sin configurar (en la PC) responde en cualquiera.
+app.Use(async (ctx, next) =>
+{
+    var p = ctx.Request.Path;
+    var esGestion = p.StartsWithSegments("/api/super") || p.StartsWithSegments("/api/gestion")
+                    || p.StartsWithSegments("/gestion.html") || p.StartsWithSegments("/super.html");
+    if (esGestion && !Gestion.EsHostGestion(ctx)) { ctx.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+        await next();
+});
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
@@ -132,6 +143,7 @@ app.MapComprobantes();
 app.MapEmpresa();
 app.MapImportarHistorial();
 app.MapSuper();
+app.MapGestion();
 
 // Para chequear que la app está viva (lo usa el script de actualización antes de dar por buena una versión).
 app.MapGet("/salud", async (CentralDb central) =>

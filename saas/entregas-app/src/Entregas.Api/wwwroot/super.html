@@ -9,8 +9,9 @@
 </head>
 <body>
 <header class="top"><div class="in">
-  <span class="logo">Empresas</span>
+  <span class="logo">Configuración</span>
   <div class="right"><span class="sub" id="usuario"></span>
+    <a class="link" href="/gestion.html" style="color:inherit">← Gestión</a>
     <button class="link" onclick="cambiarClave()">Contraseña</button>
     <button class="link" onclick="salir()">Salir</button></div>
 </div></header>
@@ -130,6 +131,9 @@ async function init() {
   const yo = await sesion("Super");
   $("#usuario").textContent = yo.nombre;
   await cargar();
+  const q = new URLSearchParams(location.search);
+  if (q.get("id")) abrir(+q.get("id"));
+  if (q.get("nueva")) $("#btnNueva").click();
 }
 
 async function cargar() {

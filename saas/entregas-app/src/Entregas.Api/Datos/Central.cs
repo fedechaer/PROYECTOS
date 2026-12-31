@@ -14,6 +14,8 @@ public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
     public DbSet<Empresa> Empresas => Set<Empresa>();
     public DbSet<Cuenta> Cuentas => Set<Cuenta>();
     public DbSet<SuperAdmin> SuperAdmins => Set<SuperAdmin>();
+    public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<Mensaje> Mensajes => Set<Mensaje>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -30,6 +32,17 @@ public class CentralDb(DbContextOptions<CentralDb> options) : DbContext(options)
             e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Cascade);
         });
         b.Entity<SuperAdmin>(e => e.HasIndex(x => x.Email).IsUnique());
+        b.Entity<Pago>(e =>
+        {
+            e.HasIndex(x => new { x.EmpresaId, x.Fecha });
+            e.Property(x => x.Concepto).HasConversion<string>();
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Mensaje>(e =>
+        {
+            e.HasIndex(x => new { x.EmpresaId, x.Fecha });
+            e.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     /// <summary>¿El email ya lo usa alguien (de cualquier empresa, o un súper administrador)?</summary>
@@ -56,6 +69,17 @@ public class Empresa
     public Ambiente Ambiente { get; set; } = Ambiente.Prueba;
     /// <summary>Hasta cuándo va la prueba (solo informativo: se muestra en el panel; no corta el acceso).</summary>
     public DateOnly? PruebaHasta { get; set; }
+    /// <summary>Desde cuándo usa la base de producción (desde ahí se cuentan las mensualidades).</summary>
+    public DateOnly? EnProduccionDesde { get; set; }
+
+    // Ficha comercial: la ve y la edita solo el súper administrador (web de gestión).
+    public string? ContactoNombre { get; set; }
+    public string? ContactoTelefono { get; set; }
+    public string? ContactoEmail { get; set; }
+    /// <summary>Mensualidad acordada (sin IVA). Cada empresa puede tener la suya.</summary>
+    public decimal Mensualidad { get; set; } = 100;
+    public string Moneda { get; set; } = "USD";
+    public string? NotasGestion { get; set; }
 
     // Marca
     public string Color { get; set; } = Marca.ColorPorDefecto;
@@ -112,6 +136,37 @@ public class SuperAdmin
 }
 
 public enum Ambiente { Prueba, Produccion }
+
+public enum ConceptoPago { Mensualidad, Instalacion, Otro }
+
+/// <summary>Un pago que registra a mano el súper administrador (no hay cobros online).</summary>
+public class Pago
+{
+    public int Id { get; set; }
+    public int EmpresaId { get; set; }
+    public DateOnly Fecha { get; set; }
+    public decimal Monto { get; set; }
+    public string Moneda { get; set; } = "USD";
+    public ConceptoPago Concepto { get; set; } = ConceptoPago.Mensualidad;
+    /// <summary>Mes que paga (AAAA-MM), para las mensualidades.</summary>
+    public string? Periodo { get; set; }
+    public string? Nota { get; set; }
+    public DateTime RegistradoEn { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Consulta que una empresa le manda a soporte desde su panel, con la respuesta.</summary>
+public class Mensaje
+{
+    public int Id { get; set; }
+    public int EmpresaId { get; set; }
+    public string De { get; set; } = "";
+    public string Texto { get; set; } = "";
+    public DateTime Fecha { get; set; } = DateTime.UtcNow;
+    public string? Respuesta { get; set; }
+    public DateTime? RespondidoEn { get; set; }
+    /// <summary>La empresa ya vio la respuesta.</summary>
+    public bool Leido { get; set; }
+}
 
 public enum ModoFirma { Obligatoria, Opcional, No }
 
